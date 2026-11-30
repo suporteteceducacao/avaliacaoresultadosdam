@@ -562,14 +562,17 @@ function logout() {
 
 /* CARREGAR DADOS SOMENTE QUANDO TODOS OS FILTROS FOREM SELECIONADOS */
 async function carregarDadosFiltro() {
+  const f = getFiltros();
+  
+  // Se faltar algum filtro, avisa o usuário mas mantém a tabela pronta para digitação com 35 linhas vazias
   if (!filtrosCompletos()) {
-    document.getElementById('textoFiltro').innerHTML = 'Selecione todos os 4 filtros na barra lateral para carregar.';
+    document.getElementById('textoFiltro').innerHTML = 'Selecione todos os 4 filtros na barra lateral para carregar os registros existentes.';
+    totalLinhasAtual = CONFIG.LINHAS_PADRAO;
     renderizarTabela([]);
     atualizarProgresso(0);
     return;
   }
 
-  const f = getFiltros();
   document.getElementById('textoFiltro').innerHTML = `<strong>${f.escola}</strong> · Turma <strong>${f.turma}</strong> · <strong>${f.disciplina}</strong> · <strong>${f.serie}</strong>`;
 
   setLoading(true);
@@ -578,6 +581,7 @@ async function carregarDadosFiltro() {
     if (!resp.success) throw new Error(resp.message || 'Erro na API');
     dadosGlobais = resp.data || [];
     
+    // Filtra apenas os dados correspondentes aos 4 seletores escolhidos
     const filtrados = dadosGlobais.filter(r =>
       r.Escola === f.escola &&
       r.Turma === f.turma &&
@@ -585,6 +589,7 @@ async function carregarDadosFiltro() {
       r.Serie === f.serie
     );
 
+    // Garante que sempre haverá espaço para digitar (mínimo 35 linhas ou os salvos + margem)
     totalLinhasAtual = Math.max(CONFIG.LINHAS_PADRAO, filtrados.length + 5);
     renderizarTabela(filtrados);
     atualizarProgresso(filtrados.length);
@@ -593,7 +598,10 @@ async function carregarDadosFiltro() {
   } catch (err) {
     console.error(err);
     document.getElementById('statusApi').innerHTML = `<i class="bi bi-circle-fill text-danger"></i> Erro`;
-    toastErr('Falha ao buscar dados.');
+    // Mesmo se a API falhar, libera a tabela vazia para não travar a digitação
+    totalLinhasAtual = CONFIG.LINHAS_PADRAO;
+    renderizarTabela([]);
+    toastErr('Falha ao buscar dados do servidor.');
   } finally {
     setLoading(false);
   }
