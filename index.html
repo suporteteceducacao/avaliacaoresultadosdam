@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema de Avaliação</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+  body { background:#f4f6f9; font-family: system-ui, sans-serif; }
+  .sidebar {
+    width: 280px; min-height: 100vh; background:#1f2937; color:#fff;
+    padding: 1rem; position: sticky; top: 0;
+  }
+  .sidebar h5 { color:#fff; border-bottom:1px solid #374151; padding-bottom:.5rem; }
+  .sidebar label { color:#d1d5db; font-size:.85rem; margin-top:.75rem; }
+  .sidebar select { font-size:.9rem; }
+  .content { flex:1; padding:1.5rem; min-width:0; }
+  .nav-tabs .nav-link { color:#495057; }
+  .nav-tabs .nav-link.active { background:#fff; border-bottom-color:#fff; font-weight:600; }
+  .card { border:none; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .table-wrap { overflow-x:auto; background:#fff; border-radius:.5rem; }
+  .cell-q {
+    width:28px; height:28px; padding:0; border:1px solid #ced4da;
+    background:#fff; color:#6c757d; font-weight:600; font-size:.75rem;
+    border-radius:4px; cursor:pointer; display:inline-flex;
+    align-items:center; justify-content:center; transition:.1s;
+  }
+  .cell-q.on { background:#198754; color:#fff; border-color:#198754; }
+  .cell-q:hover { transform:scale(1.08); }
+  table.alunos th, table.alunos td { vertical-align: middle; text-align:center; padding:.25rem .3rem !important; font-size:.85rem; }
+  table.alunos th:nth-child(1), table.alunos td:nth-child(1) { text-align:left; min-width:140px; }
+  .btn-xs { padding:.15rem .4rem; font-size:.72rem; }
+  .stat-card { border-left:4px solid #0d6efd; }
+  .stat-card h3 { margin:0; font-weight:700; }
+  .stat-card small { color:#6c757d; text-transform:uppercase; font-size:.7rem; letter-spacing:.5px; }
+  .chart-box { position:relative; height:280px; }
+  .badge-envio { font-size:.75rem; }
+  .toast-container { position: fixed; top: 1rem; right: 1rem; z-index: 9999; }
+</style>
+</head>
+<body>
+<div class="d-flex">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar">
+    <h5>🎯 Filtros</h5>
+
+    <label>Escola</label>
+    <select class="form-select form-select-sm" id="selEscola">
+      <option value="">Todas</option>
+    </select>
+
+    <label>Turma</label>
+    <select class="form-select form-select-sm" id="selTurma">
+      <option value="">Todas</option>
+    </select>
+
+    <label>Disciplina</label>
+    <select class="form-select form-select-sm" id="selDisciplina">
+      <option value="">Todas</option>
+    </select>
+
+    <label>Série / Etapa</label>
+    <select class="form-select form-select-sm" id="selSerie">
+      <option value="">Todas</option>
+    </select>
+
+    <hr class="text-secondary">
+    <button class="btn btn-primary btn-sm w-100 mb-2" onclick="recarregarTudo()">
+      🔄 Recarregar dados
+    </button>
+    <button class="btn btn-outline-light btn-sm w-100" onclick="exportarXLSX()">
+      ⬇️ Exportar .xlsx
+    </button>
+    <div class="mt-3 text-center" style="font-size:.75rem;color:#9ca3af" id="statusApi">—</div>
+  </aside>
+
+  <!-- ============ CONTEÚDO ============ -->
+  <main class="content">
+    <ul class="nav nav-tabs mb-3" id="mainTabs" role="tablist">
+      <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-insercao">📝 Inserção de Respostas</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-dashboard">📊 Dashboard</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-gerenciamento">🗂️ Gerenciamento</button></li>
+    </ul>
+
+    <div class="tab-content">
+
+      <!-- ---------- CARD 1: INSERÇÃO ---------- -->
+      <section class="tab-pane fade show active" id="tab-insercao">
+        <div class="alert alert-info py-2" id="resumoFiltro">Selecione os filtros na barra lateral para começar.</div>
+
+        <div class="table-wrap p-2">
+          <table class="table table-sm table-hover alunos mb-0" id="tabelaAlunos">
+            <thead class="table-light">
+              <tr id="theadRow"><th>Aluno</th></tr>
+            </thead>
+            <tbody id="tbodyAlunos"></tbody>
+          </table>
+        </div>
+
+        <div class="mt-3 d-flex gap-2">
+          <button class="btn btn-success" onclick="salvarTodos()">💾 Salvar Todos</button>
+          <button class="btn btn-secondary" onclick="limparTabela()">🧹 Limpar Tabela</button>
+        </div>
+      </section>
+
+      <!-- ---------- CARD 2: DASHBOARD ---------- -->
+      <section class="tab-pane fade" id="tab-dashboard">
+        <div class="row g-3 mb-3">
+          <div class="col-md-4">
+            <div class="card stat-card p-3"><small>Total de Avaliações</small><h3 id="dashTotal">0</h3></div>
+          </div>
+          <div class="col-md-4">
+            <div class="card stat-card p-3" style="border-left-color:#198754"><small>Média de Acertos</small><h3 id="dashMedia">0</h3></div>
+          </div>
+          <div class="col-md-4">
+            <div class="card stat-card p-3" style="border-left-color:#ffc107"><small>Percentual de Acerto</small><h3 id="dashPct">0%</h3></div>
+          </div>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-lg-6">
+            <div class="card p-3">
+              <h6 class="mb-3">Acertos por Questão</h6>
+              <div class="chart-box"><canvas id="chartQuestoes"></canvas></div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="card p-3">
+              <h6 class="mb-3">Desempenho por Turma</h6>
+              <div class="chart-box"><canvas id="chartTurmas"></canvas></div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="card p-3">
+              <h6 class="mb-3">Acertos vs Erros</h6>
+              <div class="chart-box"><canvas id="chartPizza"></canvas></div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="card p-3">
+              <h6 class="mb-3">Acertos por Disciplina</h6>
+              <div class="chart-box"><canvas id="chartDisciplinas"></canvas></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- CARD 3: GERENCIAMENTO ---------- -->
+      <section class="tab-pane fade" id="tab-gerenciamento">
+        <div class="row g-3 mb-3">
+          <div class="col-md-3">
+            <div class="card stat-card p-3"><small>Escolas</small><h3 id="gerEscolas">0</h3></div>
+          </div>
+          <div class="col-md-3">
+            <div class="card stat-card p-3" style="border-left-color:#6f42c1"><small>Turmas</small><h3 id="gerTurmas">0</h3></div>
+          </div>
+          <div class="col-md-3">
+            <div class="card stat-card p-3" style="border-left-color:#198754"><small>Total Enviado</small><h3 id="gerEnviados">0</h3></div>
+          </div>
+          <div class="col-md-3">
+            <div class="card stat-card p-3" style="border-left-color:#ffc107"><small>% Envio Global</small><h3 id="gerPctGlobal">0%</h3></div>
+          </div>
+        </div>
+
+        <div class="card p-3">
+          <h6 class="mb-3">Relatório por Escola / Turma / Disciplina / Série</h6>
+          <div class="table-responsive">
+            <table class="table table-sm table-striped mb-0" id="tabelaGerenciamento">
+              <thead class="table-light">
+                <tr>
+                  <th>Escola</th><th>Turma</th><th>Disciplina</th><th>Série</th>
+                  <th>Enviados</th><th>% Envio</th><th>Média Acertos</th><th>% Acerto</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<div class="toast-container" id="toastBox"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+/* =========================================================
+   CONFIGURAÇÃO — ALTERE AQUI A URL DO APPS SCRIPT
+   ========================================================= */
+const CONFIG = {
+  API_URL: 'COLE_AQUI_SUA_URL_DO_APPS_SCRIPT',
+  TOTAL_QUESTOES: 24,
+  TOTAL_ALUNOS: 35,
+  ESCOLAS: ['Escola Municipal A', 'Escola Municipal B', 'Escola Estadual C'],
+  TURMAS: ['A','B','C','D','E'],
+  DISCIPLINAS: ['Língua Portuguesa','Matemática'],
+  SERIES: ['4º Ano','8º Ano']
+};
+
+/* ================== ESTADO ================== */
+let dadosGlobais = [];
+let charts = {};
+
+/* ================== UTIL ================== */
+function toast(msg, tipo='success') {
+  const el = document.createElement('div');
+  el.className = `toast align-items-center text-bg-${tipo} border-0 show mb-2`;
+  el.innerHTML = `<div class="d-flex"><div class="toast-body">${msg}</div></div>`;
+  document.getElementById('toastBox').appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+async function api(action, payload = {}) {
+  const res = await fetch(CONFIG.API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action, ...payload })
+  });
+  return await res.json();
+}
+
+/* ================== INICIALIZAÇÃO ================== */
+window.addEventListener('DOMContentLoaded', () => {
+  preencherSelects();
+  construirCabecalhoTabela();
+  construirLinhasAlunos();
+  document.querySelectorAll('.sidebar select').forEach(s => s.addEventListener('change', recarregarTudo));
+  carregarTudo();
+  document.getElementById('statusApi').textContent = '🟢 API configurada';
+  document.getElementById('statusApi').style.color = '#4ade80';
+});
+
+function preencherSelects() {
+  const map = { selEscola: CONFIG.ESCOLAS, selTurma: CONFIG.TURMAS, selDisciplina: CONFIG.DISCIPLINAS, selSerie: CONFIG.SERIES };
+  for (const [id, arr] of Object.entries(map)) {
+    const sel = document.getElementById(id);
+    arr.forEach(v => { const o = document.createElement('option'); o.value = v; o.textContent = v; sel.appendChild(o); });
+  }
+}
+
+function construirCabecalhoTabela() {
+  const tr = document.getElementById('theadRow');
+  for (let q = 1; q <= CONFIG.TOTAL_QUESTOES; q++) {
+    const th = document.createElement('th');
+    th.textContent = 'Q' + q;
+    th.style.fontSize = '.7rem';
+    tr.appendChild(th);
+  }
+  const thA = document.createElement('th');
+  thA.textContent = 'Ações';
+  thA.style.minWidth = '160px';
+  tr.appendChild(thA);
+}
+
+function construirLinhasAlunos() {
+  const tbody = document.getElementById('tbodyAlunos');
+  tbody.innerHTML = '';
+  for (let i = 0; i < CONFIG.TOTAL_ALUNOS; i++) {
+    const tr = document.createElement('tr');
+    tr.dataset.id = '';
+    tr.dataset.index = i;
+
+    // Nome
+    const tdNome = document.createElement('td');
+    tdNome.innerHTML = `<input class="form-control form-control-sm" placeholder="Aluno ${i+1}">`;
+    tr.appendChild(tdNome);
+
+    // 24 questões
+    for (let q = 0; q < CONFIG.TOTAL_QUESTOES; q++) {
+      const td = document.createElement('td');
+      const btn = document.createElement('button');
+      btn.className = 'cell-q';
+      btn.dataset.q = q;
+      btn.textContent = '0';
+      btn.onclick = () => toggleCell(btn);
+      td.appendChild(btn);
+      tr.appendChild(td);
+    }
+
+    // Ações
+    const tdA = document.createElement('td');
+    tdA.innerHTML = `
+      <button class="btn btn-success btn-xs" onclick="salvarLinha(this)">Salvar</button>
+      <button class="btn btn-warning btn-xs" onclick="editarLinha(this)">Editar</button>
+      <button class="btn btn-danger btn-xs" onclick="excluirLinha(this)">Excluir</button>
+    `;
+    tr.appendChild(tdA);
+    tbody.appendChild(tr);
+  }
+}
+
+/* ================== INTERAÇÃO DE CÉLULAS ================== */
+function toggleCell(btn) {
+  const on = btn.classList.toggle('on');
+  btn.textContent = on ? '1' : '0';
+}
+
+function getLinhaData(tr) {
+  const aluno = tr.querySelector('input').value.trim();
+  const respostas = [...tr.querySelectorAll('.cell-q')].map(b => b.classList.contains('on') ? 1 : 0);
+  return { aluno, respostas, id: tr.dataset.id || null };
+}
+
+/* ================== SALVAR / EDITAR / EXCLUIR (LINHA) ================== */
+async function salvarLinha(btn) {
+  const tr = btn.closest('tr');
+  const { aluno, respostas, id } = getLinhaData(tr);
+  const filtros = getFiltros();
+
+  if (!filtros.escola || !filtros.turma || !filtros.disciplina || !filtros.serie)
+    return toast('Selecione todos os filtros na barra lateral.', 'danger');
+  if (!aluno) return toast('Informe o nome do aluno.', 'danger');
+
+  try {
+    const payload = { ...filtros, aluno, respostas };
+    let r;
+    if (id) {
+      r = await api('update', { id, ...payload });
+    } else {
+      r = await api('save', payload);
+      if (r.success) tr.dataset.id = r.id;
+    }
+    if (r.success) {
+      toast('Salvo com sucesso!', 'success');
+      tr.style.background = '#e7f5ec';
+      setTimeout(() => tr.style.background = '', 1200);
+      carregarTudo();
+    } else {
+      toast('Erro: ' + (r.message || 'falha'), 'danger');
+    }
+  } catch (e) {
+    toast('Erro de conexão. Verifique a URL da API.', 'danger');
+  }
+}
+
+async function editarLinha(btn) {
+  const tr = btn.closest('tr');
+  const id = tr.dataset.id;
+  if (!id) return toast('Esta linha ainda não foi salva. Use Salvar primeiro.', 'warning');
+
+  try {
+    const r = await api('list', getFiltros());
+    const reg = (r.data || []).find(x => x.ID === id);
+    if (!reg) return toast('Registro não encontrado.', 'danger');
+
+    tr.querySelector('input').value = reg.Aluno || '';
+    [...tr.querySelectorAll('.cell-q')].forEach((b, i) => {
+      const v = Number(reg['Q' + (i + 1)]) || 0;
+      b.classList.toggle('on', v === 1);
+      b.textContent = v;
+    });
+    toast('Linha carregada para edição. Altere e clique em Salvar.', 'info');
+  } catch {
+    toast('Erro ao carregar.', 'danger');
+  }
+}
+
+async function excluirLinha(btn) {
+  const tr = btn.closest('tr');
+  const id = tr.dataset.id;
+  if (!id) {
+    // Só limpa localmente
+    tr.querySelector('input').value = '';
+    [...tr.querySelectorAll('.cell-q')].forEach(b => { b.classList.remove('on'); b.textContent = '0'; });
+    return toast('Linha limpa.', 'secondary');
+  }
+  if (!confirm('Excluir definitivamente esta resposta da planilha?')) return;
+
+  try {
+    const r = await api('delete', { id });
+    if (r.success) {
+      tr.dataset.id = '';
+      tr.querySelector('input').value = '';
+      [...tr.querySelectorAll('.cell-q')].forEach(b => { b.classList.remove('on'); b.textContent = '0'; });
+      toast('Registro excluído.', 'success');
+      carregarTudo();
+    } else toast('Erro: ' + r.message, 'danger');
+  } catch { toast('Erro de conexão.', 'danger'); }
+}
+
+async function salvarTodos() {
+  const filtros = getFiltros();
+  if (!filtros.escola || !filtros.turma || !filtros.disciplina || !filtros.serie)
+    return toast('Selecione todos os filtros.', 'danger');
+
+  const rows = [...document.querySelectorAll('#tbodyAlunos tr')];
+  let ok = 0, fail = 0;
+  for (const tr of rows) {
+    const { aluno, respostas, id } = getLinhaData(tr);
+    if (!aluno) continue;
+    try {
+      const payload = { ...filtros, aluno, respostas };
+      if (id) await api('update', { id, ...payload });
+      else {
+        const r = await api('save', payload);
+        if (r.success) tr.dataset.id = r.id;
+      }
+      ok++;
+    } catch { fail++; }
+  }
+  toast(`${ok} salvos, ${fail} falhas.`, ok ? 'success' : 'danger');
+  carregarTudo();
+}
+
+function limparTabela() {
+  if (!confirm('Limpar todas as linhas da tabela (não afeta a planilha)?')) return;
+  document.querySelectorAll('#tbodyAlunos tr').forEach(tr => {
+    tr.dataset.id = '';
+    tr.querySelector('input').value = '';
+    tr.querySelectorAll('.cell-q').forEach(b => { b.classList.remove('on'); b.textContent = '0'; });
+  });
+}
+
+/* ================== FILTROS ================== */
+function getFiltros() {
+  return {
+    escola: document.getElementById('selEscola').value,
+    turma: document.getElementById('selTurma').value,
+    disciplina: document.getElementById('selDisciplina').value,
+    serie: document.getElementById('selSerie').value
+  };
+}
+
+function atualizarResumoFiltro() {
+  const f = getFiltros();
+  const el = document.getElementById('resumoFiltro');
+  if (!f.escola && !f.turma && !f.disciplina && !f.serie) {
+    el.textContent = 'Selecione os filtros na barra lateral para começar.';
+    return;
+  }
+  el.innerHTML = `📌 <strong>${f.escola || '—'}</strong> · Turma <strong>${f.turma || '—'}</strong> · <strong>${f.disciplina || '—'}</strong> · <strong>${f.serie || '—'}</strong>`;
+}
+
+/* ================== CARREGAMENTO ================== */
+async function carregarTudo() {
+  atualizarResumoFiltro();
+  try {
+    const r = await api('all');
+    dadosGlobais = r.success ? r.data : [];
+    preencherLinhasComDadosExistentes();
+    renderDashboard();
+    renderGerenciamento();
+  } catch {
+    toast('Não foi possível carregar. Verifique a API.', 'danger');
+  }
+}
+
+function recarregarTudo() { carregarTudo(); }
+
+function preencherLinhasComDadosExistentes() {
+  const f = getFiltros();
+  const filtrados = dadosGlobais.filter(d =>
+    (!f.escola || d.Escola === f.escola) &&
+    (!f.turma || d.Turma === f.turma) &&
+    (!f.disciplina || d.Disciplina === f.disciplina) &&
+    (!f.serie || d.Serie === f.serie)
+  );
+
+  const linhas = [...document.querySelectorAll('#tbodyAlunos tr')];
+  linhas.forEach(tr => {
+    tr.dataset.id = '';
+    tr.querySelector('input').value = '';
+    tr.querySelectorAll('.cell-q').forEach(b => { b.classList.remove('on'); b.textContent = '0'; });
+  });
+
+  filtrados.forEach((reg, i) => {
+    if (i >= linhas.length) return;
+    const tr = linhas[i];
+    tr.dataset.id = reg.ID || '';
+    tr.querySelector('input').value = reg.Aluno || '';
+    [...tr.querySelectorAll('.cell-q')].forEach((b, q) => {
+      const v = Number(reg['Q' + (q + 1)]) || 0;
+      b.classList.toggle('on', v === 1);
+      b.textContent = v;
+    });
+  });
+}
+
+/* ================== DASHBOARD ================== */
+function renderDashboard() {
+  const f = getFiltros();
+  const base = dadosGlobais.filter(d =>
+    (!f.escola || d.Escola === f.escola) &&
+    (!f.turma || d.Turma === f.turma) &&
+    (!f.disciplina || d.Disciplina === f.disciplina) &&
+    (!f.serie || d.Serie === f.serie)
+  );
+
+  const total = base.length;
+  const somaAcertos = base.reduce((acc, r) => acc + somarQuestoes(r), 0);
+  const media = total ? (somaAcertos / total).toFixed(1) : '0';
+  const pct = total ? ((somaAcertos / (total * CONFIG.TOTAL_QUESTOES)) * 100).toFixed(1) : '0';
+
+  document.getElementById('dashTotal').textContent = total;
+  document.getElementById('dashMedia').textContent = media;
+  document.getElementById('dashPct').textContent = pct + '%';
+
+  // Acertos por questão
+  const porQuestao = Array.from({ length: CONFIG.TOTAL_QUESTOES }, (_, i) =>
+    base.reduce((acc, r) => acc + (Number(r['Q' + (i+1)]) || 0), 0)
+  );
+  desenharChart('chartQuestoes', 'bar', {
+    labels: porQuestao.map((_, i) => 'Q' + (i+1)),
+    datasets: [{ label: 'Acertos', data: porQuestao, backgroundColor: '#0d6efd' }]
+  });
+
+  // Por turma (todas as turmas do filtro de escola/série/disciplina)
+  const gruposTurma = {};
+  dadosGlobais.filter(d =>
+    (!f.escola || d.Escola === f.escola) &&
+    (!f.disciplina || d.Disciplina === f.disciplina) &&
+    (!f.serie || d.Serie === f.serie)
+  ).forEach(d => {
+    const k = d.Turma || '—';
+    gruposTurma[k] = gruposTurma[k] || { soma: 0, total: 0 };
+    gruposTurma[k].soma += somarQuestoes(d);
+    gruposTurma[k].total += 1;
+  });
+  const turmasLabels = Object.keys(gruposTurma).sort();
+  const turmasValores = turmasLabels.map(t => gruposTurma[t].total ? (gruposTurma[t].soma / gruposTurma[t].total).toFixed(1) : 0);
+  desenharChart('chartTurmas', 'bar', {
+    labels: turmasLabels,
+    datasets: [{ label: 'Média de acertos', data: turmasValores, backgroundColor: '#6f42c1' }]
+  });
+
+  // Pizza acertos vs erros
+  const erros = total * CONFIG.TOTAL_QUESTOES - somaAcertos;
+  desenharChart('chartPizza', 'doughnut', {
+    labels: ['Acertos', 'Erros'],
+    datasets: [{ data: [somaAcertos, erros], backgroundColor: ['#198754', '#dc3545'] }]
+  });
+
+  // Por disciplina
+  const gruposDisc = {};
+  dadosGlobais.filter(d => !f.escola || d.Escola === f.escola).forEach(d => {
+    const k = d.Disciplina || '—';
+    gruposDisc[k] = gruposDisc[k] || { soma: 0, total: 0 };
+    gruposDisc[k].soma += somarQuestoes(d);
+    gruposDisc[k].total += 1;
+  });
+  const dLabels = Object.keys(gruposDisc).sort();
+  const dValores = dLabels.map(d => gruposDisc[d].total ? (gruposDisc[d].soma / gruposDisc[d].total).toFixed(1) : 0);
+  desenharChart('chartDisciplinas', 'bar', {
+    labels: dLabels,
+    datasets: [{ label: 'Média de acertos', data: dValores, backgroundColor: '#fd7e14' }]
+  });
+}
+
+function desenharChart(id, tipo, data) {
+  if (charts[id]) charts[id].destroy();
+  const ctx = document.getElementById(id).getContext('2d');
+  charts[id] = new Chart(ctx, {
+    type: tipo,
+    data,
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: tipo === 'doughnut' } },
+      scales: tipo === 'doughnut' ? {} : { y: { beginAtZero: true } }
+    }
+  });
+}
+
+/* ================== GERENCIAMENTO ================== */
+function renderGerenciamento() {
+  const totalEscolas = new Set(dadosGlobais.map(d => d.Escola)).size;
+  const totalTurmas = new Set(dadosGlobais.map(d => d.Escola + '|' + d.Turma)).size;
+  const totalEnviados = dadosGlobais.length;
+  const pctGlobal = ((totalEnviados / (totalEscolas * CONFIG.TURMAS.length * CONFIG.DISCIPLINAS.length * CONFIG.SERIES.length || 1)) * 100).toFixed(1);
+
+  document.getElementById('gerEscolas').textContent = totalEscolas;
+  document.getElementById('gerTurmas').textContent = totalTurmas;
+  document.getElementById('gerEnviados').textContent = totalEnviados;
+  document.getElementById('gerPctGlobal').textContent = pctGlobal + '%';
+
+  // Agrupar
+  const grupos = {};
+  dadosGlobais.forEach(d => {
+    const k = [d.Escola, d.Turma, d.Disciplina, d.Serie].join('||');
+    if (!grupos[k]) grupos[k] = { escola: d.Escola, turma: d.Turma, disciplina: d.Disciplina, serie: d.Serie, enviados: 0, soma: 0 };
+    grupos[k].enviados++;
+    grupos[k].soma += somarQuestoes(d);
+  });
+
+  const tbody = document.querySelector('#tabelaGerenciamento tbody');
+  tbody.innerHTML = '';
+  Object.values(grupos).sort((a, b) => (a.escola + a.turma + a.disciplina + a.serie).localeCompare(b.escola + b.turma + b.disciplina + b.serie))
+    .forEach(g => {
+      const pctEnvio = ((g.enviados / CONFIG.TOTAL_ALUNOS) * 100).toFixed(1);
+      const media = (g.soma / g.enviados).toFixed(1);
+      const pctAcerto = ((g.soma / (g.enviados * CONFIG.TOTAL_QUESTOES)) * 100).toFixed(1);
+      const badgeClass = pctEnvio >= 80 ? 'success' : pctEnvio >= 50 ? 'warning' : 'danger';
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${g.escola}</td><td>${g.turma}</td><td>${g.disciplina}</td><td>${g.serie}</td>
+        <td>${g.enviados} / ${CONFIG.TOTAL_ALUNOS}</td>
+        <td><span class="badge bg-${badgeClass} badge-envio">${pctEnvio}%</span></td>
+        <td>${media}</td>
+        <td>${pctAcerto}%</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+  if (!Object.keys(grupos).length) {
+    tbody.innerHTML = `<tr><td colspan="8" class="text-center text-muted py-3">Nenhum dado enviado ainda.</td></tr>`;
+  }
+}
+
+/* ================== EXPORTAR XLSX ================== */
+function exportarXLSX() {
+  if (!dadosGlobais.length) return toast('Sem dados para exportar.', 'warning');
+  const ws = XLSX.utils.json_to_sheet(dadosGlobais);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Respostas');
+  const nome = `avaliacao_${new Date().toISOString().slice(0,10)}.xlsx`;
+  XLSX.writeFile(wb, nome);
+  toast('Arquivo exportado: ' + nome, 'success');
+}
+
+/* ================== HELPERS ================== */
+function somarQuestoes(reg) {
+  let s = 0;
+  for (let q = 1; q <= CONFIG.TOTAL_QUESTOES; q++) s += Number(reg['Q' + q]) || 0;
+  return s;
+}
+</script>
+</body>
+</html>
