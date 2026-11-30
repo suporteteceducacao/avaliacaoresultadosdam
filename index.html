@@ -600,16 +600,11 @@ async function carregarDadosFiltro() {
 
   setLoading(true);
   try {
-    const resp = await api('all');
+    // Faz a requisição filtrada diretamente no servidor (muito mais rápida)
+    const resp = await api('list', f);
     if (!resp.success) throw new Error(resp.message || 'Erro na API');
-    dadosGlobais = resp.data || [];
     
-    const filtrados = dadosGlobais.filter(r =>
-      r.Escola === f.escola &&
-      r.Turma === f.turma &&
-      r.Disciplina === f.disciplina &&
-      r.Serie === f.serie
-    );
+    const filtrados = resp.data || [];
 
     totalLinhasAtual = Math.max(CONFIG.LINHAS_PADRAO, filtrados.length + 5);
     renderizarTabela(filtrados);
