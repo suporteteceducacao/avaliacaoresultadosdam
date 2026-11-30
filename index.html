@@ -3,260 +3,197 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sistema de Avaliação</title>
-<meta name="description" content="Sistema de avaliação escolar com inserção, dashboard e acompanhamento">
+<title>Sistema de Avaliação — Lançamento Rápido</title>
 
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.0/dist/sweetalert2.min.css" rel="stylesheet">
 
 <style>
-  :root{
-    --primary:#4f46e5; --primary-dark:#4338ca; --accent:#06b6d4;
-    --bg:#f8fafc; --text:#1e293b; --muted:#64748b; --border:#e2e8f0;
-    --success:#10b981; --danger:#ef4444; --warning:#f59e0b; --sidebar:#0f172a;
-  }
-  *{box-sizing:border-box}
-  html,body{margin:0;min-height:100vh}
-  body{
-    background:var(--bg); color:var(--text);
-    font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
-    display:flex; flex-direction:column;
+  :root {
+    --primary: #4f46e5; --primary-dark: #4338ca; --accent: #06b6d4;
+    --bg: #f8fafc; --text: #1e293b; --muted: #64748b; --border: #cbd5e1;
+    --success: #10b981; --danger: #ef4444; --warning: #f59e0b; --sidebar: #0f172a;
   }
 
-  /* Skip link (acessibilidade) */
-  .skip-link{
-    position:absolute; left:-999px; top:0; z-index:9999;
-    background:var(--primary); color:#fff; padding:.75rem 1.25rem;
-    border-radius:0 0 .5rem 0; font-weight:600; text-decoration:none;
-  }
-  .skip-link:focus{left:0}
-
-  /* ---------- HOME ---------- */
-  #view-home{
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    min-height:100vh; padding:2rem;
-    background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
-  }
-  #view-home .brand{color:#fff; text-align:center; margin-bottom:3rem}
-  #view-home .brand h1{font-size:2.5rem; font-weight:800; letter-spacing:-1px; margin:0}
-  #view-home .brand p{opacity:.85; margin-top:.5rem}
-  .home-cards{
-    display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
-    gap:1.5rem; max-width:1050px; width:100%;
-  }
-  .home-card{
-    background:#fff; border-radius:1rem; padding:2rem; text-align:center;
-    cursor:pointer; border:none; box-shadow:0 10px 30px rgba(0,0,0,.15);
-    transition:transform .3s cubic-bezier(0.4,0,0.2,1), box-shadow .3s;
-    font-family:inherit;
-  }
-  .home-card:hover{transform:translateY(-8px); box-shadow:0 20px 40px rgba(0,0,0,.25)}
-  .home-card:focus-visible{outline:3px solid #fff; outline-offset:3px}
-  .home-card .icon-wrap{
-    width:80px; height:80px; margin:0 auto 1rem; border-radius:50%;
-    display:flex; align-items:center; justify-content:center;
-    font-size:2.5rem; color:#fff;
-  }
-  .home-card h3{font-weight:700; margin:0 0 .5rem; color:var(--text); font-size:1.15rem}
-  .home-card p{color:var(--muted); font-size:.9rem; margin:0}
-
-  /* ---------- LOGIN ---------- */
-  #view-login{
-    display:none; min-height:100vh; align-items:center; justify-content:center;
-    background:linear-gradient(135deg,#667eea 0%,#764ba2 100%); padding:2rem;
-  }
-  #view-login.active{display:flex}
-  .login-card{
-    background:#fff; border-radius:1rem; padding:2.5rem; max-width:420px; width:100%;
-    box-shadow:0 20px 60px rgba(0,0,0,.25);
-  }
-  .login-card h2{text-align:center; font-weight:700; margin:0}
-  .login-card .icon-wrap{
-    width:64px; height:64px; margin:0 auto .75rem; border-radius:50%;
-    display:flex; align-items:center; justify-content:center;
-    background:linear-gradient(135deg,#4f46e5,#7c3aed); color:#fff; font-size:1.75rem;
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100vh; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    display: flex; flex-direction: column;
   }
 
-  /* ---------- APP ---------- */
-  #view-app{display:none; flex:1}
-  #view-app.active{display:flex; flex-direction:column}
-  .app-main{display:flex; flex:1; min-height:calc(100vh - 60px)}
+  /* Acessibilidade */
+  .skip-link {
+    position: absolute; left: -999px; top: 0; z-index: 9999;
+    background: var(--primary); color: #fff; padding: .75rem 1.25rem;
+    border-radius: 0 0 .5rem 0; font-weight: 600; text-decoration: none;
+  }
+  .skip-link:focus { left: 0; outline: 3px solid var(--accent); }
 
-  /* Mobile menu button */
-  .mobile-menu-btn{
-    display:none; position:fixed; top:1rem; left:1rem; z-index:99;
-    width:48px; height:48px; border-radius:50%; background:var(--primary);
-    color:#fff; border:none; align-items:center; justify-content:center;
-    font-size:1.4rem; box-shadow:0 4px 16px rgba(79,70,229,.4); cursor:pointer;
+  /* HOME & LOGIN */
+  #view-home, #view-login {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 100vh; padding: 2rem;
+    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
   }
+  #view-login { display: none; }
+  #view-login.active { display: flex; }
 
-  /* Sidebar */
-  .sidebar{
-    width:280px; background:var(--sidebar); color:#fff;
-    padding:1rem; transition:width .3s ease, padding .3s ease;
-    overflow:hidden; position:sticky; top:0; height:100vh;
-    display:flex; flex-direction:column; flex-shrink:0;
+  .home-cards {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem; max-width: 1050px; width: 100%;
   }
-  .sidebar.collapsed{width:72px; padding:.5rem}
-  .sidebar.collapsed .sidebar-content{opacity:0; pointer-events:none; transition:opacity .2s}
-  .sidebar.collapsed .sidebar-header h5{display:none}
-  .sidebar-content{transition:opacity .2s; opacity:1}
-  .sidebar-header{
-    display:flex; align-items:center; justify-content:space-between;
-    padding-bottom:1rem; border-bottom:1px solid rgba(255,255,255,.1);
-    margin-bottom:1rem; min-height:44px; gap:.5rem;
+  .home-card {
+    background: #fff; border-radius: 1rem; padding: 2rem; text-align: center;
+    cursor: pointer; border: none; box-shadow: 0 10px 25px rgba(0,0,0,.12);
+    transition: transform .25s ease, box-shadow .25s ease;
   }
-  .sidebar-header h5{margin:0; color:#fff; font-weight:700; font-size:1rem; white-space:nowrap}
-  .hamburger-btn{
-    background:transparent; border:none; color:#fff; font-size:1.5rem;
-    cursor:pointer; padding:.35rem .5rem; border-radius:.4rem;
-    transition:background .2s; flex-shrink:0;
-  }
-  .hamburger-btn:hover,.hamburger-btn:focus-visible{background:rgba(255,255,255,.1); outline:2px solid var(--accent)}
-  .sidebar label{
-    color:#cbd5e1; font-size:.72rem; font-weight:700; text-transform:uppercase;
-    letter-spacing:.6px; margin-top:.75rem; margin-bottom:.25rem; display:block;
-  }
-  .sidebar select{
-    background:#1e293b; border:1px solid #334155; color:#fff; font-size:.875rem;
-  }
-  .sidebar select:focus{
-    background:#1e293b; color:#fff; border-color:var(--accent);
-    box-shadow:0 0 0 .2rem rgba(6,182,212,.25);
-  }
-  .sidebar select option{background:#1e293b; color:#fff}
-
-  /* Content */
-  .content{flex:1; padding:2rem; min-width:0; max-width:100%; overflow-x:auto; outline:none}
-  .content:focus{outline:none}
-
-  /* Tabs */
-  .nav-tabs{border:none; gap:.5rem}
-  .nav-tabs .nav-link{
-    border:none; border-radius:.5rem .5rem 0 0; color:var(--muted);
-    font-weight:600; padding:.75rem 1.25rem; transition:all .2s;
-  }
-  .nav-tabs .nav-link:hover{color:var(--primary); background:rgba(79,70,229,.05)}
-  .nav-tabs .nav-link.active{color:var(--primary); background:#fff; border-bottom:3px solid var(--primary)}
-  .nav-tabs .nav-link:focus-visible{outline:2px solid var(--primary); outline-offset:2px}
-
-  /* Cards */
-  .card-modern{
-    background:#fff; border-radius:.75rem;
-    box-shadow:0 4px 12px rgba(0,0,0,.06); border:1px solid var(--border);
+  .home-card:hover { transform: translateY(-6px); box-shadow: 0 20px 35px rgba(0,0,0,.2); }
+  .home-card:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+  .home-card .icon-wrap {
+    width: 72px; height: 72px; margin: 0 auto 1rem; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem; color: #fff;
   }
 
-  /* Alert moderno */
-  .alert-info-modern{
-    background:linear-gradient(135deg,#eff6ff,#f0f9ff);
-    border:1px solid #bae6fd; color:#075985;
-    border-radius:.75rem; padding:.75rem 1rem;
-    display:flex; align-items:center; gap:.75rem; font-size:.9rem;
+  .login-card {
+    background: #fff; border-radius: 1rem; padding: 2.5rem; max-width: 420px; width: 100%;
+    box-shadow: 0 20px 50px rgba(0,0,0,.2);
   }
 
-  /* Tabela */
-  .table-wrap{
-    overflow-x:auto; background:#fff; border-radius:.75rem;
-    box-shadow:0 4px 12px rgba(0,0,0,.06); border:1px solid var(--border);
-  }
-  table.alunos{margin:0; min-width:100%}
-  table.alunos th, table.alunos td{
-    vertical-align:middle; text-align:center;
-    padding:.35rem .4rem !important; font-size:.85rem;
-  }
-  table.alunos th:first-child, table.alunos td:first-child{
-    text-align:left; min-width:160px; position:sticky; left:0;
-    background:#fff; z-index:2;
-  }
-  table.alunos thead th{
-    font-size:.7rem; text-transform:uppercase; letter-spacing:.5px;
-    color:var(--muted); font-weight:700; background:#f8fafc;
-    position:sticky; top:0; z-index:1;
-  }
-  table.alunos thead th:first-child{background:#f8fafc; z-index:3}
+  /* APP */
+  #view-app { display: none; flex: 1; flex-direction: column; }
+  #view-app.active { display: flex; }
+  .app-main { display: flex; flex: 1; min-height: calc(100vh - 56px); position: relative; }
 
-  /* Células */
-  .cell-q{
-    width:32px; height:32px; padding:0; border:1.5px solid var(--border);
-    background:#fff; font-weight:700; font-size:.85rem; text-align:center;
-    border-radius:.4rem; transition:all .15s; font-family:inherit;
-  }
-  .cell-q:focus{
-    outline:none; border-color:var(--primary);
-    box-shadow:0 0 0 3px rgba(79,70,229,.18);
-  }
-  .cell-q.val-1{background:#d1fae5; color:#065f46; border-color:var(--success)}
-  .cell-q.val-0{background:#fee2e2; color:#991b1b; border-color:var(--danger)}
-  .cell-q[readonly]{cursor:not-allowed; opacity:.85}
-
-  /* Estados da linha */
-  tr.row-saved{opacity:.75}
-  tr.row-saved td, tr.row-saved td:first-child{background:#f1f5f9 !important}
-  tr.row-editing td, tr.row-editing td:first-child{background:#fff7ed !important}
-
-  /* Botões */
-  .btn{font-weight:600; border-radius:.5rem; transition:all .2s}
-  .btn:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
-  .btn-xs{padding:.25rem .5rem; font-size:.75rem}
-  .btn-primary{background:var(--primary); border-color:var(--primary)}
-  .btn-primary:hover{background:var(--primary-dark); border-color:var(--primary-dark)}
-
-  /* Stats */
-  .stat-card{
-    background:#fff; border-radius:.75rem; padding:1.25rem;
-    border-left:4px solid var(--primary);
-    box-shadow:0 4px 12px rgba(0,0,0,.06);
-  }
-  .stat-card h3{margin:0; font-weight:800; font-size:1.75rem}
-  .stat-card small{
-    color:var(--muted); text-transform:uppercase; font-size:.7rem;
-    font-weight:700; letter-spacing:.5px;
+  .mobile-menu-btn {
+    display: none; position: fixed; top: .75rem; left: .75rem; z-index: 110;
+    width: 44px; height: 44px; border-radius: 50%; background: var(--primary);
+    color: #fff; border: none; align-items: center; justify-content: center;
+    font-size: 1.3rem; box-shadow: 0 4px 12px rgba(79,70,229,.4);
   }
 
-  .chart-box{position:relative; height:280px}
+  .sidebar {
+    width: 270px; background: var(--sidebar); color: #fff;
+    padding: 1.25rem; transition: width .3s ease;
+    position: sticky; top: 0; height: 100vh;
+    display: flex; flex-direction: column; flex-shrink: 0; overflow-y: auto;
+  }
+  .sidebar.collapsed { width: 68px; padding: .75rem .5rem; }
+  .sidebar.collapsed .sidebar-content,
+  .sidebar.collapsed .sidebar-header h5 { display: none; }
+  .sidebar-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,.12); margin-bottom: 1rem;
+  }
+  .hamburger-btn {
+    background: transparent; border: none; color: #fff; font-size: 1.4rem;
+    cursor: pointer; padding: .25rem .5rem; border-radius: .4rem;
+  }
+  .hamburger-btn:hover { background: rgba(255,255,255,.1); }
+
+  .content { flex: 1; padding: 1.75rem; min-width: 0; overflow-x: auto; outline: none; }
+
+  /* CARDS & STATS */
+  .card-modern {
+    background: #fff; border-radius: .75rem;
+    box-shadow: 0 4px 12px rgba(0,0,0,.05); border: 1px solid var(--border);
+  }
+  .stat-card {
+    background: #fff; border-radius: .75rem; padding: 1.25rem;
+    border-left: 4px solid var(--primary); box-shadow: 0 4px 12px rgba(0,0,0,.05);
+  }
+  .stat-card h3 { margin: 0; font-weight: 800; font-size: 1.75rem; }
+  .stat-card small { color: var(--muted); text-transform: uppercase; font-size: .7rem; font-weight: 700; }
+  .chart-box { position: relative; height: 270px; }
+
+  /* TABELA OTIMIZADA SEM ALUNO */
+  .table-wrap {
+    overflow: auto; background: #fff; border-radius: .75rem;
+    box-shadow: 0 4px 15px rgba(0,0,0,.05); border: 1px solid var(--border);
+    max-height: 68vh;
+  }
+  table.respostas-grid { margin: 0; border-collapse: separate; border-spacing: 0; width: 100%; }
+  table.respostas-grid th, table.respostas-grid td {
+    vertical-align: middle; text-align: center;
+    padding: .4rem .35rem !important; font-size: .85rem;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  /* Coluna fixa de identificação do registro (#01) */
+  table.respostas-grid th:first-child,
+  table.respostas-grid td:first-child {
+    position: sticky; left: 0; background: #fff; z-index: 3;
+    min-width: 85px; font-weight: 700; color: var(--muted);
+    border-right: 2px solid var(--border);
+  }
+  /* Coluna fixa de ações à direita */
+  table.respostas-grid th:last-child,
+  table.respostas-grid td:last-child {
+    position: sticky; right: 0; background: #fff; z-index: 3;
+    min-width: 130px; border-left: 2px solid var(--border);
+  }
+  table.respostas-grid thead th {
+    font-size: .72rem; text-transform: uppercase; color: var(--muted);
+    font-weight: 700; background: #f1f5f9; position: sticky; top: 0; z-index: 2;
+  }
+  table.respostas-grid thead th:first-child,
+  table.respostas-grid thead th:last-child { z-index: 4; background: #f1f5f9; }
+
+  /* Células de digitação */
+  .cell-q {
+    width: 34px; height: 34px; padding: 0; border: 1.5px solid var(--border);
+    background: #fff; font-weight: 700; font-size: .95rem; text-align: center;
+    border-radius: .35rem; transition: all .1s ease;
+  }
+  .cell-q:focus {
+    outline: none; border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(79,70,229,0.28);
+    background: #eef2ff; transform: scale(1.06);
+  }
+  .cell-q.val-1 { background: #d1fae5; color: #065f46; border-color: var(--success); }
+  .cell-q.val-0 { background: #fee2e2; color: #991b1b; border-color: var(--danger); }
+  .cell-q[readonly] { cursor: not-allowed; opacity: .85; }
+
+  /* Estados das linhas */
+  tr.row-saved td,
+  tr.row-saved td:first-child,
+  tr.row-saved td:last-child { background-color: #f8fafc !important; }
+  tr.row-editing td,
+  tr.row-editing td:first-child,
+  tr.row-editing td:last-child { background-color: #fffbeb !important; }
+
+  .badge-nota {
+    display: inline-block; min-width: 48px; padding: .25rem .4rem;
+    border-radius: .35rem; font-weight: 700; font-size: .78rem;
+    background: #e2e8f0; color: var(--text);
+  }
 
   /* Progresso */
-  .progress-modern{height:10px; border-radius:999px; background:#e2e8f0; overflow:hidden}
-  .progress-modern .progress-bar{
-    background:linear-gradient(90deg,#10b981,#06b6d4); transition:width .5s ease;
+  .progress-modern { height: 10px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+  .progress-modern .progress-bar { background: linear-gradient(90deg, #10b981, #06b6d4); transition: width .4s ease; }
+
+  .app-footer {
+    background: #fff; padding: .85rem 2rem; border-top: 1px solid var(--border);
+    color: var(--muted); font-size: .82rem; display: flex; justify-content: space-between;
   }
 
-  /* Rodapé */
-  .app-footer{
-    background:#fff; padding:1rem 2rem; border-top:1px solid var(--border);
-    color:var(--muted); font-size:.85rem;
-    display:flex; align-items:center; justify-content:space-between;
-    flex-wrap:wrap; gap:.5rem;
+  .loading-overlay {
+    position: fixed; inset: 0; background: rgba(255,255,255,.82);
+    display: none; align-items: center; justify-content: center;
+    z-index: 5000; backdrop-filter: blur(2px);
   }
-  .app-footer a{color:var(--primary); text-decoration:none; font-weight:600}
-  .app-footer a:hover{text-decoration:underline}
-  .app-footer a:focus-visible{outline:2px solid var(--primary); outline-offset:2px; border-radius:3px}
+  .loading-overlay.active { display: flex; }
 
-  /* Loading */
-  .loading-overlay{
-    position:fixed; inset:0; background:rgba(255,255,255,.85);
-    display:none; align-items:center; justify-content:center;
-    z-index:5000; backdrop-filter:blur(2px);
-  }
-  .loading-overlay.active{display:flex}
-
-  .fade-in{animation:fadeIn .3s ease}
-  @keyframes fadeIn{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
-
-  /* Mobile */
-  @media (max-width:768px){
-    #view-home .brand h1{font-size:1.75rem}
-    .content{padding:1rem; padding-top:4rem}
-    .mobile-menu-btn{display:flex}
-    .sidebar{
-      position:fixed; inset:0 auto 0 0; width:280px; z-index:100;
-      transform:translateX(-100%); transition:transform .3s;
+  @media (max-width: 768px) {
+    .mobile-menu-btn { display: flex; }
+    .sidebar {
+      position: fixed; inset: 0 auto 0 0; width: 270px; z-index: 120;
+      transform: translateX(-100%); transition: transform .3s ease;
     }
-    .sidebar.mobile-open{transform:translateX(0)}
-    .sidebar.collapsed{width:280px; padding:1rem}
-    .sidebar.collapsed .sidebar-content{opacity:1; pointer-events:auto}
-    .app-footer{flex-direction:column; text-align:center}
+    .sidebar.mobile-open { transform: translateX(0); }
+    .content { padding: 1rem; padding-top: 3.75rem; }
   }
 </style>
 </head>
@@ -264,209 +201,210 @@
 
 <a href="#main-content" class="skip-link">Ir para o conteúdo principal</a>
 
-<div class="loading-overlay" id="loadingOverlay" aria-live="polite" aria-label="Carregando">
-  <div class="spinner-border" role="status" style="width:3rem;height:3rem;color:var(--primary)">
+<div class="loading-overlay" id="loadingOverlay" aria-live="polite">
+  <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
     <span class="visually-hidden">Carregando...</span>
   </div>
 </div>
 
 <!-- ================== HOME ================== -->
-<section id="view-home" role="main" aria-label="Tela inicial">
-  <div class="brand">
-    <h1><i class="bi bi-mortarboard-fill" aria-hidden="true"></i> Sistema de Avaliação</h1>
-    <p>Escolha o que deseja fazer</p>
+<section id="view-home" aria-label="Tela inicial">
+  <div class="text-center text-white mb-5">
+    <h1 class="fw-bold display-6"><i class="bi bi-mortarboard-fill"></i> Sistema de Avaliação</h1>
+    <p class="opacity-75">Lançamento rápido de respostas por turma e disciplina</p>
   </div>
   <div class="home-cards">
-    <button class="home-card" onclick="abrirSecao('insercao')" aria-label="Inserir respostas dos alunos">
-      <div class="icon-wrap" style="background:linear-gradient(135deg,#4f46e5,#7c3aed)" aria-hidden="true">
-        <i class="bi bi-pencil-square"></i>
+    <button class="home-card" onclick="abrirSecao('insercao')">
+      <div class="icon-wrap" style="background: linear-gradient(135deg, #4f46e5, #7c3aed)">
+        <i class="bi bi-grid-3x3-gap-fill"></i>
       </div>
-      <h3>Inserir Respostas</h3>
-      <p>Preencha as respostas (0 = erro, 1 = acerto)</p>
+      <h3 class="h5 fw-bold mb-1">Inserir Respostas</h3>
+      <p class="text-muted small mb-0">Digitação contínua (0 = erro, 1 = acerto)</p>
     </button>
-    <button class="home-card" onclick="abrirSecao('dashboard')" aria-label="Ver dashboard com gráficos">
-      <div class="icon-wrap" style="background:linear-gradient(135deg,#06b6d4,#0891b2)" aria-hidden="true">
+    <button class="home-card" onclick="abrirSecao('dashboard')">
+      <div class="icon-wrap" style="background: linear-gradient(135deg, #06b6d4, #0891b2)">
         <i class="bi bi-bar-chart-line-fill"></i>
       </div>
-      <h3>Dashboard</h3>
-      <p>Gráficos e indicadores de desempenho</p>
+      <h3 class="h5 fw-bold mb-1">Dashboard</h3>
+      <p class="text-muted small mb-0">Indicadores e gráficos de desempenho</p>
     </button>
-    <button class="home-card" onclick="solicitarLogin()" aria-label="Acompanhar — acesso restrito">
-      <div class="icon-wrap" style="background:linear-gradient(135deg,#f59e0b,#d97706)" aria-hidden="true">
+    <button class="home-card" onclick="solicitarLogin()">
+      <div class="icon-wrap" style="background: linear-gradient(135deg, #f59e0b, #d97706)">
         <i class="bi bi-shield-lock-fill"></i>
       </div>
-      <h3>Acompanhar</h3>
-      <p>Relatórios e gerenciamento (acesso restrito)</p>
+      <h3 class="h5 fw-bold mb-1">Acompanhar</h3>
+      <p class="text-muted small mb-0">Relatórios consolidados (Acesso restrito)</p>
     </button>
   </div>
 </section>
 
 <!-- ================== LOGIN ================== -->
 <section id="view-login" aria-label="Tela de login">
-  <div class="login-card fade-in">
-    <div class="text-center mb-3">
-      <div class="icon-wrap" aria-hidden="true"><i class="bi bi-shield-lock-fill"></i></div>
-      <h2>Acesso Restrito</h2>
-      <p class="text-muted small mb-0">Digite suas credenciais para continuar</p>
+  <div class="login-card">
+    <div class="text-center mb-4">
+      <div class="mx-auto mb-3" style="width:60px; height:60px; background:var(--primary); color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.5rem;">
+        <i class="bi bi-shield-lock"></i>
+      </div>
+      <h2 class="h4 fw-bold">Acesso Restrito</h2>
+      <p class="text-muted small">Insira suas credenciais administrativas</p>
     </div>
-    <form id="loginForm" onsubmit="fazerLogin(event)" novalidate>
+    <form id="loginForm" onsubmit="fazerLogin(event)">
       <div class="mb-3">
-        <label for="loginUser" class="form-label">Usuário</label>
-        <input type="text" class="form-control" id="loginUser" autocomplete="username" required autofocus>
+        <label for="loginUser" class="form-label small fw-bold">Usuário</label>
+        <input type="text" class="form-control" id="loginUser" required autocomplete="username">
       </div>
       <div class="mb-3">
-        <label for="loginPass" class="form-label">Senha</label>
-        <input type="password" class="form-control" id="loginPass" autocomplete="current-password" required>
+        <label for="loginPass" class="form-label small fw-bold">Senha</label>
+        <input type="password" class="form-control" id="loginPass" required autocomplete="current-password">
       </div>
-      <button type="submit" class="btn btn-primary w-100 mb-2">
-        <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Entrar
-      </button>
-      <button type="button" class="btn btn-outline-secondary w-100" onclick="voltarHome()">
-        <i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar
-      </button>
+      <button type="submit" class="btn btn-primary w-100 mb-2">Entrar</button>
+      <button type="button" class="btn btn-outline-secondary w-100" onclick="voltarHome()">Voltar</button>
     </form>
   </div>
 </section>
 
 <!-- ================== APP ================== -->
 <div id="view-app">
-  <button class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleSidebar()" aria-label="Abrir menu lateral">
-    <i class="bi bi-list" aria-hidden="true"></i>
+  <button class="mobile-menu-btn" onclick="toggleSidebar()" aria-label="Abrir filtros">
+    <i class="bi bi-list"></i>
   </button>
 
   <div class="app-main">
-    <aside class="sidebar" id="sidebar" aria-label="Filtros e navegação lateral">
+    <aside class="sidebar" id="sidebar" aria-label="Filtros da avaliação">
       <div class="sidebar-header">
-        <h5><i class="bi bi-mortarboard-fill" aria-hidden="true"></i> Filtros</h5>
-        <button class="hamburger-btn" id="btnHamburger" aria-label="Recolher menu lateral" aria-expanded="true" aria-controls="sidebar" onclick="toggleSidebar()">
-          <i class="bi bi-list" aria-hidden="true"></i>
-        </button>
+        <h5 class="m-0 fw-bold fs-6"><i class="bi bi-funnel-fill"></i> Filtros</h5>
+        <button class="hamburger-btn" onclick="toggleSidebar()" aria-label="Recolher menu"><i class="bi bi-list"></i></button>
       </div>
       <div class="sidebar-content">
-        <label for="selEscola">Escola</label>
-        <select class="form-select form-select-sm" id="selEscola"><option value="">Todas</option></select>
+        <label for="selEscola" class="form-label text-uppercase small text-secondary fw-bold mb-1">Escola</label>
+        <select class="form-select form-select-sm mb-3 bg-dark text-white border-secondary" id="selEscola"><option value="">Selecione...</option></select>
 
-        <label for="selTurma">Turma</label>
-        <select class="form-select form-select-sm" id="selTurma"><option value="">Todas</option></select>
+        <label for="selTurma" class="form-label text-uppercase small text-secondary fw-bold mb-1">Turma</label>
+        <select class="form-select form-select-sm mb-3 bg-dark text-white border-secondary" id="selTurma"><option value="">Selecione...</option></select>
 
-        <label for="selDisciplina">Disciplina</label>
-        <select class="form-select form-select-sm" id="selDisciplina"><option value="">Todas</option></select>
+        <label for="selDisciplina" class="form-label text-uppercase small text-secondary fw-bold mb-1">Disciplina</label>
+        <select class="form-select form-select-sm mb-3 bg-dark text-white border-secondary" id="selDisciplina"><option value="">Selecione...</option></select>
 
-        <label for="selSerie">Série / Etapa</label>
-        <select class="form-select form-select-sm" id="selSerie"><option value="">Todas</option></select>
+        <label for="selSerie" class="form-label text-uppercase small text-secondary fw-bold mb-1">Série / Etapa</label>
+        <select class="form-select form-select-sm mb-4 bg-dark text-white border-secondary" id="selSerie"><option value="">Selecione...</option></select>
 
-        <hr style="border-color:rgba(255,255,255,.1); margin:1rem 0">
+        <hr class="border-secondary my-3">
 
         <button class="btn btn-primary btn-sm w-100 mb-2" onclick="carregarTudo()">
-          <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Recarregar
+          <i class="bi bi-arrow-clockwise"></i> Recarregar Dados
         </button>
         <button class="btn btn-outline-light btn-sm w-100 mb-2" onclick="exportarXLSX()">
-          <i class="bi bi-file-earmark-excel" aria-hidden="true"></i> Exportar .xlsx
+          <i class="bi bi-file-earmark-excel"></i> Exportar .xlsx
         </button>
         <button class="btn btn-outline-light btn-sm w-100 mb-2" onclick="voltarHome()">
-          <i class="bi bi-house" aria-hidden="true"></i> Tela Inicial
+          <i class="bi bi-house"></i> Tela Inicial
         </button>
         <button class="btn btn-danger btn-sm w-100 d-none" id="btnSair" onclick="logout()">
-          <i class="bi bi-box-arrow-right" aria-hidden="true"></i> Sair (admin)
+          <i class="bi bi-box-arrow-right"></i> Sair (Admin)
         </button>
 
-        <div class="mt-3 text-center" style="font-size:.7rem;color:#94a3b8" id="statusApi">—</div>
+        <div class="mt-3 text-center small text-secondary" id="statusApi">Conectado</div>
       </div>
     </aside>
 
     <main class="content" id="main-content" tabindex="-1">
-      <div class="alert-info-modern mb-3" id="resumoFiltro" role="status" aria-live="polite">
-        <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
-        <span>Selecione os filtros na barra lateral para começar.</span>
+      <div class="alert alert-primary py-2 px-3 mb-3 d-flex align-items-center justify-content-between flex-wrap gap-2 small" id="resumoFiltro">
+        <div><i class="bi bi-info-circle-fill me-1"></i> <span id="textoFiltro">Selecione Escola, Turma, Disciplina e Série na barra lateral.</span></div>
       </div>
 
-      <div class="card-modern p-3 mb-3" id="progressCard">
-        <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-1">
-          <span class="small fw-semibold text-muted"><i class="bi bi-list-check" aria-hidden="true"></i> Progresso de Envio</span>
-          <span class="small fw-bold" id="progressLabel" aria-live="polite">0 / 35 (0%)</span>
+      <div class="card-modern p-3 mb-3">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="small fw-semibold text-muted"><i class="bi bi-check2-circle"></i> Registros Enviados nesta Turma</span>
+          <span class="small fw-bold" id="progressLabel">0 / 35 (0%)</span>
         </div>
-        <div class="progress-modern" role="progressbar" aria-label="Progresso de envio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBarWrap">
+        <div class="progress-modern">
           <div class="progress-bar" id="progressBar" style="width:0%"></div>
         </div>
       </div>
 
-      <ul class="nav nav-tabs mb-3" id="mainTabs" role="tablist">
-        <li class="nav-item" role="presentation">
-          <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-insercao" type="button" role="tab" aria-selected="true" aria-controls="tab-insercao">
-            <i class="bi bi-pencil-square" aria-hidden="true"></i> Inserção
+      <ul class="nav nav-tabs mb-3" role="tablist">
+        <li class="nav-item">
+          <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-insercao" type="button">
+            <i class="bi bi-grid-3x3"></i> Inserção Rápida
           </button>
         </li>
-        <li class="nav-item" role="presentation">
-          <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-dashboard" type="button" role="tab" aria-selected="false" aria-controls="tab-dashboard">
-            <i class="bi bi-bar-chart-line" aria-hidden="true"></i> Dashboard
+        <li class="nav-item">
+          <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-dashboard" type="button" onclick="atualizarDashboard()">
+            <i class="bi bi-bar-chart-line"></i> Dashboard
           </button>
         </li>
-        <li class="nav-item d-none" id="tabGerItem" role="presentation">
-          <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-gerenciamento" type="button" role="tab" aria-selected="false" aria-controls="tab-gerenciamento">
-            <i class="bi bi-folder2-open" aria-hidden="true"></i> Gerenciamento
+        <li class="nav-item d-none" id="tabGerItem">
+          <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-gerenciamento" type="button" onclick="atualizarGerenciamento()">
+            <i class="bi bi-folder2-open"></i> Gerenciamento
           </button>
         </li>
       </ul>
 
       <div class="tab-content">
-        <!-- INSERÇÃO -->
-        <section class="tab-pane fade show active" id="tab-insercao" role="tabpanel" aria-labelledby="tab-insercao">
-          <div class="alert-info-modern mb-3" role="note">
-            <i class="bi bi-keyboard" aria-hidden="true"></i>
-            <span><strong>0</strong> = erro · <strong>1</strong> = acerto. Digite o valor — o cursor avança automaticamente.</span>
+        <!-- ABA INSERÇÃO -->
+        <section class="tab-pane fade show active" id="tab-insercao">
+          <div class="alert alert-light border py-2 px-3 mb-3 d-flex align-items-center justify-content-between flex-wrap gap-2 small">
+            <span><i class="bi bi-keyboard text-primary me-1"></i> Digite <strong>0</strong> (erro) ou <strong>1</strong> (acerto). O cursor avança sozinho até a próxima linha. Use as <strong>setas</strong> para navegar.</span>
+            <button class="btn btn-outline-primary btn-xs py-1 px-2" onclick="adicionarLinhaExtra()">
+              <i class="bi bi-plus-lg"></i> +1 Linha
+            </button>
           </div>
 
-          <div class="table-wrap p-2">
-            <table class="table table-sm alunos mb-0" id="tabelaAlunos">
-              <caption class="visually-hidden">Planilha de respostas dos alunos — 24 questões por aluno</caption>
+          <div class="table-wrap">
+            <table class="table table-sm respostas-grid mb-0" id="tabelaRespostas">
               <thead>
-                <tr id="theadRow"><th scope="col">Aluno</th></tr>
+                <tr id="theadRow">
+                  <th>Reg.</th>
+                  <!-- Q1..Q24 inseridas via JS -->
+                  <th>Acertos</th>
+                  <th>Ações</th>
+                </tr>
               </thead>
-              <tbody id="tbodyAlunos"></tbody>
+              <tbody id="tbodyRespostas"></tbody>
             </table>
           </div>
 
           <div class="mt-3 d-flex gap-2 flex-wrap">
             <button class="btn btn-success" onclick="salvarTodos()">
-              <i class="bi bi-save" aria-hidden="true"></i> Salvar Todos
+              <i class="bi bi-cloud-arrow-up-fill"></i> Salvar Todos Pendentes
             </button>
-            <button class="btn btn-secondary" onclick="limparTabela()">
-              <i class="bi bi-eraser" aria-hidden="true"></i> Limpar Tabela
+            <button class="btn btn-outline-secondary" onclick="limparNaoSalvos()">
+              <i class="bi bi-eraser"></i> Limpar Não Salvos
             </button>
           </div>
         </section>
 
-        <!-- DASHBOARD -->
-        <section class="tab-pane fade" id="tab-dashboard" role="tabpanel">
+        <!-- ABA DASHBOARD -->
+        <section class="tab-pane fade" id="tab-dashboard">
           <div class="row g-3 mb-3">
-            <div class="col-md-4"><div class="stat-card"><small>Total de Avaliações</small><h3 id="dashTotal">0</h3></div></div>
+            <div class="col-md-4"><div class="stat-card"><small>Cartões Avaliados</small><h3 id="dashTotal">0</h3></div></div>
             <div class="col-md-4"><div class="stat-card" style="border-left-color:#10b981"><small>Média de Acertos</small><h3 id="dashMedia">0</h3></div></div>
-            <div class="col-md-4"><div class="stat-card" style="border-left-color:#f59e0b"><small>Percentual de Acerto</small><h3 id="dashPct">0%</h3></div></div>
+            <div class="col-md-4"><div class="stat-card" style="border-left-color:#f59e0b"><small>Percentual Geral</small><h3 id="dashPct">0%</h3></div></div>
           </div>
           <div class="row g-3">
-            <div class="col-lg-6"><div class="card-modern p-3"><h6 class="mb-3">Acertos por Questão</h6><div class="chart-box"><canvas id="chartQuestoes" aria-label="Gráfico de acertos por questão" role="img"></canvas></div></div></div>
-            <div class="col-lg-6"><div class="card-modern p-3"><h6 class="mb-3">Desempenho por Turma</h6><div class="chart-box"><canvas id="chartTurmas" aria-label="Gráfico de desempenho por turma" role="img"></canvas></div></div></div>
-            <div class="col-lg-6"><div class="card-modern p-3"><h6 class="mb-3">Acertos vs Erros</h6><div class="chart-box"><canvas id="chartPizza" aria-label="Gráfico de pizza acertos versus erros" role="img"></canvas></div></div></div>
-            <div class="col-lg-6"><div class="card-modern p-3"><h6 class="mb-3">Acertos por Disciplina</h6><div class="chart-box"><canvas id="chartDisciplinas" aria-label="Gráfico de acertos por disciplina" role="img"></canvas></div></div></div>
+            <div class="col-lg-6"><div class="card-modern p-3"><h6 class="mb-3 fw-bold">Acertos por Questão</h6><div class="chart-box"><canvas id="chartQuestoes"></canvas></div></div></div>
+            <div class="col-lg-6"><div class="card-modern p-3"><h6 class="mb-3 fw-bold">Desempenho por Turma</h6><div class="chart-box"><canvas id="chartTurmas"></canvas></div></div></div>
+            <div class="col-lg-6"><div class="card-modern p-3"><h6 class="mb-3 fw-bold">Acertos vs Erros</h6><div class="chart-box"><canvas id="chartPizza"></canvas></div></div></div>
+            <div class="col-lg-6"><div class="card-modern p-3"><h6 class="mb-3 fw-bold">Média por Disciplina</h6><div class="chart-box"><canvas id="chartDisciplinas"></canvas></div></div></div>
           </div>
         </section>
 
-        <!-- GERENCIAMENTO -->
-        <section class="tab-pane fade" id="tab-gerenciamento" role="tabpanel">
+        <!-- ABA GERENCIAMENTO -->
+        <section class="tab-pane fade" id="tab-gerenciamento">
           <div class="row g-3 mb-3">
             <div class="col-md-3"><div class="stat-card"><small>Escolas</small><h3 id="gerEscolas">0</h3></div></div>
-            <div class="col-md-3"><div class="stat-card" style="border-left-color:#7c3aed"><small>Turmas</small><h3 id="gerTurmas">0</h3></div></div>
+            <div class="col-md-3"><div class="stat-card" style="border-left-color:#7c3aed"><small>Turmas Ativas</small><h3 id="gerTurmas">0</h3></div></div>
             <div class="col-md-3"><div class="stat-card" style="border-left-color:#10b981"><small>Total Enviado</small><h3 id="gerEnviados">0</h3></div></div>
-            <div class="col-md-3"><div class="stat-card" style="border-left-color:#f59e0b"><small>% Envio Global</small><h3 id="gerPctGlobal">0%</h3></div></div>
+            <div class="col-md-3"><div class="stat-card" style="border-left-color:#f59e0b"><small>Média Global</small><h3 id="gerMediaGlobal">0</h3></div></div>
           </div>
           <div class="card-modern p-3">
-            <h6 class="mb-3"><i class="bi bi-table" aria-hidden="true"></i> Relatório por Escola / Turma / Disciplina / Série</h6>
+            <h6 class="mb-3 fw-bold"><i class="bi bi-table"></i> Consolidado por Escola / Turma / Disciplina / Série</h6>
             <div class="table-responsive">
               <table class="table table-sm table-striped mb-0" id="tabelaGerenciamento">
                 <thead class="table-light">
                   <tr>
-                    <th scope="col">Escola</th><th scope="col">Turma</th><th scope="col">Disciplina</th><th scope="col">Série</th>
-                    <th scope="col">Enviados</th><th scope="col">% Envio</th><th scope="col">Média</th><th scope="col">% Acerto</th>
+                    <th>Escola</th><th>Turma</th><th>Disciplina</th><th>Série</th>
+                    <th>Registros</th><th>Média Acertos</th><th>% Acerto</th>
                   </tr>
                 </thead>
                 <tbody></tbody>
@@ -478,15 +416,9 @@
     </main>
   </div>
 
-  <footer class="app-footer" role="contentinfo">
-    <div>
-      <i class="bi bi-mortarboard-fill" aria-hidden="true"></i>
-      <strong>Sistema de Avaliação</strong> &copy; <span id="anoAtual"></span>
-    </div>
-    <div>
-      Desenvolvido com <i class="bi bi-heart-fill text-danger" aria-hidden="true"></i> ·
-      <a href="#" onclick="abrirAjuda();return false;">Ajuda</a>
-    </div>
+  <footer class="app-footer">
+    <div><strong>Sistema de Avaliação</strong> &copy; <span id="anoAtual"></span></div>
+    <div>Modo Lançamento Rápido (Sem Identificação Nominal)</div>
   </footer>
 </div>
 
@@ -500,11 +432,11 @@
 const CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbx1yJgEj84h-bxGe-_YHvHca5y5TaWTEx8tEjB_FhG7FJ3E2kQk6TGEXTQQEx44ig/exec',
   TOTAL_QUESTOES: 24,
-  TOTAL_ALUNOS: 35,
-  ESCOLAS: ['Escola Municipal A','Escola Municipal B','Escola Estadual C'],
-  TURMAS: ['A','B','C','D','E'],
-  DISCIPLINAS: ['Língua Portuguesa','Matemática'],
-  SERIES: ['4º Ano','8º Ano'],
+  LINHAS_PADRAO: 35,
+  ESCOLAS: ['Escola Municipal A', 'Escola Municipal B', 'Escola Estadual C'],
+  TURMAS: ['A', 'B', 'C', 'D', 'E'],
+  DISCIPLINAS: ['Língua Portuguesa', 'Matemática'],
+  SERIES: ['4º Ano', '8º Ano'],
   ADMIN_USER: 'admin',
   ADMIN_PASS: '@admin'
 };
@@ -512,673 +444,544 @@ const CONFIG = {
 let dadosGlobais = [];
 let charts = {};
 let autenticado = false;
-let jaMostrouTutorial = false;
+let totalLinhasAtual = CONFIG.LINHAS_PADRAO;
 
-/* ==================== HELPERS SWEETALERT ==================== */
 const Toast = Swal.mixin({
-  toast:true, position:'top-end', showConfirmButton:false,
-  timer:3000, timerProgressBar:true,
-  didOpen:(t)=>{t.addEventListener('mouseenter',Swal.stopTimer);t.addEventListener('mouseleave',Swal.resumeTimer)}
+  toast: true, position: 'top-end', showConfirmButton: false,
+  timer: 2500, timerProgressBar: true
 });
-const toastOk   = m => Toast.fire({icon:'success', title:m});
-const toastErr  = m => Toast.fire({icon:'error',   title:m});
-const toastInfo = m => Toast.fire({icon:'info',    title:m});
-const toastWarn = m => Toast.fire({icon:'warning', title:m});
+const toastOk   = m => Toast.fire({ icon: 'success', title: m });
+const toastErr  = m => Toast.fire({ icon: 'error',   title: m });
+const toastWarn = m => Toast.fire({ icon: 'warning', title: m });
 
-function setLoading(on){
+function setLoading(on) {
   document.getElementById('loadingOverlay').classList.toggle('active', on);
 }
 
 /* ==================== API ==================== */
-async function api(action, payload={}){
+async function api(action, payload = {}) {
   const res = await fetch(CONFIG.API_URL, {
-    method:'POST',
-    headers:{'Content-Type':'text/plain;charset=utf-8'},
-    body: JSON.stringify({action, ...payload})
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action, ...payload })
   });
+  if (!res.ok) throw new Error('Falha HTTP: ' + res.status);
   return await res.json();
 }
 
-/* ==================== NAVEGAÇÃO ==================== */
-function showView(name){
-  document.getElementById('view-home').style.display = name==='home' ? 'flex' : 'none';
-  document.getElementById('view-login').classList.toggle('active', name==='login');
-  document.getElementById('view-app').classList.toggle('active', name==='app');
-  document.getElementById('mobileMenuBtn').style.display =
-    (name==='app' && window.innerWidth<=768) ? 'flex' : 'none';
+/* ==================== INICIALIZAÇÃO ==================== */
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('anoAtual').textContent = new Date().getFullYear();
+  popularSelect('selEscola', CONFIG.ESCOLAS);
+  popularSelect('selTurma', CONFIG.TURMAS);
+  popularSelect('selDisciplina', CONFIG.DISCIPLINAS);
+  popularSelect('selSerie', CONFIG.SERIES);
+
+  ['selEscola', 'selTurma', 'selDisciplina', 'selSerie'].forEach(id => {
+    document.getElementById(id).addEventListener('change', onFiltroChange);
+  });
+
+  montarCabecalhoTabela();
+  renderizarTabela([]);
+});
+
+function popularSelect(id, lista) {
+  const el = document.getElementById(id);
+  lista.forEach(item => {
+    const opt = document.createElement('option');
+    opt.value = item;
+    opt.textContent = item;
+    el.appendChild(opt);
+  });
 }
 
-function abrirSecao(secao){
-  if (secao==='acompanhar' && !autenticado){ solicitarLogin(); return; }
+function getFiltros() {
+  return {
+    escola: document.getElementById('selEscola').value,
+    turma: document.getElementById('selTurma').value,
+    disciplina: document.getElementById('selDisciplina').value,
+    serie: document.getElementById('selSerie').value
+  };
+}
 
+function filtrosCompletos() {
+  const f = getFiltros();
+  return f.escola && f.turma && f.disciplina && f.serie;
+}
+
+/* ==================== NAVEGAÇÃO & LOGIN ==================== */
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  if (window.innerWidth <= 768) sb.classList.toggle('mobile-open');
+  else sb.classList.toggle('collapsed');
+}
+
+function showView(name) {
+  document.getElementById('view-home').style.display = name === 'home' ? 'flex' : 'none';
+  document.getElementById('view-login').classList.toggle('active', name === 'login');
+  document.getElementById('view-app').classList.toggle('active', name === 'app');
+}
+
+function abrirSecao(secao) {
+  if (secao === 'acompanhar' && !autenticado) { solicitarLogin(); return; }
   showView('app');
   document.getElementById('tabGerItem').classList.toggle('d-none', !autenticado);
   document.getElementById('btnSair').classList.toggle('d-none', !autenticado);
 
-  setTimeout(()=>{
-    const map = { insercao:'#tab-insercao', dashboard:'#tab-dashboard', acompanhar:'#tab-gerenciamento' };
+  if (dadosGlobais.length === 0) carregarTudo();
+
+  setTimeout(() => {
+    const map = { insercao: '#tab-insercao', dashboard: '#tab-dashboard', acompanhar: '#tab-gerenciamento' };
     const btn = document.querySelector(`[data-bs-target="${map[secao]}"]`);
     if (btn) btn.click();
-    document.getElementById('main-content').focus();
   }, 50);
-
-  if (secao==='insercao' && !jaMostrouTutorial){
-    jaMostrouTutorial = true;
-    Swal.fire({
-      icon:'info',
-      title:'Antes de começar',
-      html:`
-        <div style="text-align:left; font-size:.95rem; line-height:1.6">
-          <p>Para uma inserção correta, siga estes passos:</p>
-          <ol style="padding-left:1.2rem">
-            <li>Selecione <strong>Escola, Turma, Disciplina e Série</strong> na barra lateral.</li>
-            <li>Digite o nome do aluno e preencha as <strong>24 questões</strong>.</li>
-            <li>Use <strong style="color:#ef4444">0 = erro</strong> e <strong style="color:#10b981">1 = acerto</strong>.</li>
-            <li>Clique em <strong>Salvar</strong> na linha (ou em <em>Salvar Todos</em>).</li>
-            <li>Depois de salva, a linha fica cinza. Use <strong>Editar</strong> para alterar ou <strong>Excluir</strong> para apagar.</li>
-          </ol>
-        </div>`,
-      confirmButtonText:'Entendi, vamos começar!',
-      confirmButtonColor:'#4f46e5'
-    });
-  }
 }
 
-function voltarHome(){
+function voltarHome() {
   showView('home');
   document.getElementById('sidebar').classList.remove('mobile-open');
 }
 
-/* ==================== LOGIN ==================== */
-function solicitarLogin(){
-  if (autenticado){ abrirSecao('acompanhar'); return; }
+function solicitarLogin() {
+  if (autenticado) { abrirSecao('acompanhar'); return; }
   showView('login');
-  setTimeout(()=>document.getElementById('loginUser').focus(), 100);
+  setTimeout(() => document.getElementById('loginUser').focus(), 100);
 }
 
-function fazerLogin(e){
+function fazerLogin(e) {
   e.preventDefault();
   const u = document.getElementById('loginUser').value.trim();
   const p = document.getElementById('loginPass').value;
-
-  if (u === CONFIG.ADMIN_USER && p === CONFIG.ADMIN_PASS){
+  if (u === CONFIG.ADMIN_USER && p === CONFIG.ADMIN_PASS) {
     autenticado = true;
     document.getElementById('loginForm').reset();
-    Swal.fire({
-      icon:'success', title:'Bem-vindo, admin!',
-      text:'Login realizado com sucesso.',
-      timer:1400, showConfirmButton:false
-    }).then(()=>abrirSecao('acompanhar'));
+    toastOk('Bem-vindo, administrador!');
+    abrirSecao('acompanhar');
   } else {
+    Swal.fire({ icon: 'error', title: 'Acesso negado', text: 'Usuário ou senha incorretos.' });
+  }
+}
+
+function logout() {
+  autenticado = false;
+  document.getElementById('tabGerItem').classList.add('d-none');
+  document.getElementById('btnSair').classList.add('d-none');
+  voltarHome();
+}
+
+/* ==================== CARREGAMENTO & FILTROS ==================== */
+async function carregarTudo() {
+  setLoading(true);
+  try {
+    const resp = await api('all');
+    if (!resp.success) throw new Error(resp.message || 'Erro na API');
+    dadosGlobais = resp.data || [];
+    document.getElementById('statusApi').innerHTML = `<i class="bi bi-circle-fill text-success"></i> ${dadosGlobais.length} registros`;
+    onFiltroChange();
+  } catch (err) {
+    console.error(err);
+    document.getElementById('statusApi').innerHTML = `<i class="bi bi-circle-fill text-danger"></i> Erro na API`;
     Swal.fire({
-      icon:'error', title:'Credenciais inválidas',
-      text:'Usuário ou senha incorretos. Verifique e tente novamente.',
-      confirmButtonColor:'#ef4444'
+      icon: 'error',
+      title: 'Não foi possível carregar',
+      text: 'Verifique a URL da API e se ela está implantada como "Qualquer pessoa".'
     });
+  } finally {
+    setLoading(false);
   }
 }
 
-function logout(){
-  Swal.fire({
-    icon:'question', title:'Sair do modo admin?',
-    showCancelButton:true, confirmButtonText:'Sim, sair',
-    cancelButtonText:'Cancelar', confirmButtonColor:'#ef4444'
-  }).then(r=>{
-    if (!r.isConfirmed) return;
-    autenticado = false;
-    document.getElementById('tabGerItem').classList.add('d-none');
-    document.getElementById('btnSair').classList.add('d-none');
-    voltarHome();
-    toastInfo('Sessão encerrada.');
-  });
-}
-
-/* ==================== SIDEBAR (hamburger) ==================== */
-function toggleSidebar(){
-  const sb = document.getElementById('sidebar');
-  const btn = document.getElementById('btnHamburger');
-
-  if (window.innerWidth <= 768){
-    const isOpen = sb.classList.toggle('mobile-open');
-    btn.setAttribute('aria-expanded', String(isOpen));
-    document.getElementById('mobileMenuBtn').style.display = isOpen ? 'none' : 'flex';
-  } else {
-    const isCollapsed = sb.classList.toggle('collapsed');
-    btn.setAttribute('aria-expanded', String(!isCollapsed));
-    btn.setAttribute('aria-label', isCollapsed ? 'Expandir menu lateral' : 'Recolher menu lateral');
-  }
-}
-
-window.addEventListener('resize', ()=>{
-  const sb = document.getElementById('sidebar');
-  if (window.innerWidth > 768) sb.classList.remove('mobile-open');
-  document.getElementById('mobileMenuBtn').style.display =
-    (window.innerWidth <= 768 && !sb.classList.contains('mobile-open')) ? 'flex' : 'none';
-});
-
-/* ==================== BOOT ==================== */
-window.addEventListener('DOMContentLoaded', ()=>{
-  preencherSelects();
-  construirCabecalhoTabela();
-  construirLinhasAlunos();
-
-  document.querySelectorAll('.sidebar select').forEach(s=>
-    s.addEventListener('change', ()=>{ atualizarResumoFiltro(); carregarTudo(); })
+function onFiltroChange() {
+  const f = getFiltros();
+  const filtrados = dadosGlobais.filter(r =>
+    (!f.escola || r.Escola === f.escola) &&
+    (!f.turma || r.Turma === f.turma) &&
+    (!f.disciplina || r.Disciplina === f.disciplina) &&
+    (!f.serie || r.Serie === f.serie)
   );
 
-  document.getElementById('anoAtual').textContent = new Date().getFullYear();
-  document.getElementById('statusApi').textContent = '🟢 API configurada';
-  document.getElementById('statusApi').style.color = '#4ade80';
+  const txt = filtrosCompletos()
+    ? `<strong>${f.escola}</strong> · Turma <strong>${f.turma}</strong> · <strong>${f.disciplina}</strong> · <strong>${f.serie}</strong>`
+    : 'Selecione todos os 4 filtros na barra lateral para liberar o salvamento.';
+  document.getElementById('textoFiltro').innerHTML = txt;
 
-  showView('home');
-  carregarTudo();
-});
-
-function preencherSelects(){
-  const map = {
-    selEscola: CONFIG.ESCOLAS,
-    selTurma: CONFIG.TURMAS,
-    selDisciplina: CONFIG.DISCIPLINAS,
-    selSerie: CONFIG.SERIES
-  };
-  for (const [id, arr] of Object.entries(map)){
-    const sel = document.getElementById(id);
-    arr.forEach(v=>{
-      const o = document.createElement('option');
-      o.value = v; o.textContent = v;
-      sel.appendChild(o);
-    });
-  }
+  totalLinhasAtual = Math.max(CONFIG.LINHAS_PADRAO, filtrados.length + 5);
+  renderizarTabela(filtrados);
+  atualizarProgresso(filtrados.length);
+  atualizarDashboard();
+  if (autenticado) atualizarGerenciamento();
 }
 
-function construirCabecalhoTabela(){
+function atualizarProgresso(enviados) {
+  const meta = CONFIG.LINHAS_PADRAO;
+  const pct = Math.min(100, Math.round((enviados / meta) * 100));
+  document.getElementById('progressLabel').textContent = `${enviados} / ${meta} (${pct}%)`;
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+
+/* ==================== TABELA & DIGITAÇÃO RÁPIDA ==================== */
+function montarCabecalhoTabela() {
   const tr = document.getElementById('theadRow');
-  for (let q=1; q<=CONFIG.TOTAL_QUESTOES; q++){
+  tr.innerHTML = '<th>#</th>';
+  for (let q = 1; q <= CONFIG.TOTAL_QUESTOES; q++) {
     const th = document.createElement('th');
-    th.scope = 'col';
     th.textContent = 'Q' + q;
-    th.style.fontSize = '.68rem';
     tr.appendChild(th);
   }
-  const thA = document.createElement('th');
-  thA.scope = 'col';
-  thA.textContent = 'Ações';
-  thA.style.minWidth = '130px';
-  tr.appendChild(thA);
+  tr.innerHTML += '<th>Nota</th><th>Ações</th>';
 }
 
-function construirLinhasAlunos(){
-  const tbody = document.getElementById('tbodyAlunos');
+function renderizarTabela(registrosSalvos) {
+  const tbody = document.getElementById('tbodyRespostas');
   tbody.innerHTML = '';
-  for (let i=0; i<CONFIG.TOTAL_ALUNOS; i++){
-    const tr = document.createElement('tr');
-    tr.dataset.id = '';
-    tr.dataset.state = 'new';
 
-    const tdNome = document.createElement('td');
-    tdNome.innerHTML = `<input type="text" class="form-control form-control-sm aluno-nome"
-      placeholder="Aluno ${i+1}" aria-label="Nome do aluno ${i+1}">`;
-    tr.appendChild(tdNome);
+  for (let i = 0; i < totalLinhasAtual; i++) {
+    const reg = registrosSalvos[i] || null;
+    tbody.appendChild(criarLinha(i, reg));
+  }
+}
 
-    for (let q=0; q<CONFIG.TOTAL_QUESTOES; q++){
-      const td = document.createElement('td');
-      const inp = document.createElement('input');
-      inp.type = 'text';
-      inp.className = 'cell-q';
-      inp.maxLength = 1;
-      inp.inputMode = 'numeric';
-      inp.autocomplete = 'off';
-      inp.setAttribute('aria-label', `Aluno ${i+1}, questão ${q+1} (0 = erro, 1 = acerto)`);
-      inp.addEventListener('input', onCellInput);
-      inp.addEventListener('keydown', onCellKey);
-      td.appendChild(inp);
-      tr.appendChild(td);
+function criarLinha(idx, reg) {
+  const tr = document.createElement('tr');
+  tr.dataset.rowIdx = idx;
+  if (reg && reg.ID) {
+    tr.dataset.id = reg.ID;
+    tr.classList.add('row-saved');
+  }
+
+  // Coluna #
+  const tdNum = document.createElement('td');
+  tdNum.textContent = '#' + String(idx + 1).padStart(2, '0');
+  tr.appendChild(tdNum);
+
+  // 24 Questões
+  let acertos = 0;
+  for (let q = 1; q <= CONFIG.TOTAL_QUESTOES; q++) {
+    const td = document.createElement('td');
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.inputMode = 'numeric';
+    inp.maxLength = 1;
+    inp.className = 'cell-q';
+    inp.dataset.q = q - 1;
+    inp.setAttribute('aria-label', `Registro ${idx + 1}, Questão ${q}`);
+
+    if (reg) {
+      const val = reg['Q' + q];
+      if (val === 1 || val === '1') { inp.value = '1'; inp.classList.add('val-1'); acertos++; }
+      else if (val === 0 || val === '0') { inp.value = '0'; inp.classList.add('val-0'); }
+      inp.readOnly = true;
     }
 
-    const tdA = document.createElement('td');
-    tdA.innerHTML = `
-      <div class="d-flex gap-1 justify-content-center">
-        <button class="btn btn-success btn-xs btn-save" onclick="salvarLinha(this)" aria-label="Salvar linha" title="Salvar">
-          <i class="bi bi-check-lg" aria-hidden="true"></i>
-        </button>
-        <button class="btn btn-warning btn-xs btn-edit" onclick="editarLinha(this)" aria-label="Editar linha" title="Editar" disabled>
-          <i class="bi bi-pencil" aria-hidden="true"></i>
-        </button>
-        <button class="btn btn-danger btn-xs btn-del" onclick="excluirLinha(this)" aria-label="Excluir linha" title="Excluir" disabled>
-          <i class="bi bi-trash" aria-hidden="true"></i>
-        </button>
-      </div>`;
-    tr.appendChild(tdA);
-    tbody.appendChild(tr);
+    inp.addEventListener('keydown', e => onCellKeyDown(e, idx, q - 1));
+    inp.addEventListener('input', e => onCellInput(e, idx, q - 1));
+    td.appendChild(inp);
+    tr.appendChild(td);
+  }
+
+  // Coluna Nota
+  const tdNota = document.createElement('td');
+  tdNota.innerHTML = `<span class="badge-nota" id="nota-${idx}">${acertos}/${CONFIG.TOTAL_QUESTOES}</span>`;
+  tr.appendChild(tdNota);
+
+  // Coluna Ações
+  const tdAcoes = document.createElement('td');
+  tdAcoes.innerHTML = reg
+    ? `<button class="btn btn-warning btn-xs py-1 px-2 me-1" onclick="habilitarEdicao(${idx})" title="Editar"><i class="bi bi-pencil"></i></button>
+       <button class="btn btn-danger btn-xs py-1 px-2" onclick="excluirLinha(${idx})" title="Excluir"><i class="bi bi-trash"></i></button>`
+    : `<button class="btn btn-primary btn-xs py-1 px-2" onclick="salvarLinha(${idx})"><i class="bi bi-check-lg"></i> Salvar</button>`;
+  tr.appendChild(tdAcoes);
+
+  return tr;
+}
+
+function adicionarLinhaExtra() {
+  const tbody = document.getElementById('tbodyRespostas');
+  const novaLinha = criarLinha(totalLinhasAtual, null);
+  tbody.appendChild(novaLinha);
+  totalLinhasAtual++;
+  novaLinha.querySelector('.cell-q').focus();
+}
+
+/* Navegação fluida no teclado */
+function onCellKeyDown(e, rowIdx, qIdx) {
+  const inp = e.target;
+  if (inp.readOnly) return;
+
+  // Setas direcionais
+  if (e.key === 'ArrowRight') { e.preventDefault(); focarCelula(rowIdx, qIdx + 1); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); focarCelula(rowIdx, qIdx - 1); }
+  else if (e.key === 'ArrowDown' || e.key === 'Enter') { e.preventDefault(); focarCelula(rowIdx + 1, qIdx); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); focarCelula(rowIdx - 1, qIdx); }
+  else if (e.key === 'Backspace' && inp.value === '') {
+    e.preventDefault();
+    focarCelula(rowIdx, qIdx - 1, true);
   }
 }
 
-/* ==================== CÉLULAS 0/1 ==================== */
-function onCellInput(e){
-  if (e.target.hasAttribute('readonly')) return;
-  const v = e.target.value.trim();
-  e.target.classList.remove('val-0','val-1');
-  if (v !== '0' && v !== '1'){ e.target.value = ''; return; }
-  e.target.classList.add('val-'+v);
-  // auto-avanço
-  const nextTd = e.target.parentElement.nextElementSibling;
-  if (nextTd){
-    const n = nextTd.querySelector('.cell-q');
-    if (n && !n.hasAttribute('readonly')){ n.focus(); n.select && n.select(); }
-  }
-}
+function onCellInput(e, rowIdx, qIdx) {
+  const inp = e.target;
+  const val = inp.value.trim();
 
-function onCellKey(e){
-  if (e.key === 'Backspace' && e.target.value === ''){
-    const prevTd = e.target.parentElement.previousElementSibling;
-    if (prevTd){
-      const p = prevTd.querySelector('.cell-q');
-      if (p && !p.hasAttribute('readonly')){ p.focus(); p.select && p.select(); }
+  inp.classList.remove('val-0', 'val-1');
+
+  if (val === '0' || val === '1') {
+    inp.classList.add(val === '1' ? 'val-1' : 'val-0');
+    recalcularNotaLinha(rowIdx);
+
+    // Avança para próxima questão ou primeira questão da próxima linha
+    if (qIdx < CONFIG.TOTAL_QUESTOES - 1) {
+      focarCelula(rowIdx, qIdx + 1);
+    } else {
+      focarCelula(rowIdx + 1, 0);
     }
+  } else {
+    inp.value = '';
+    recalcularNotaLinha(rowIdx);
   }
 }
 
-/* ==================== ESTADOS DA LINHA ==================== */
-function marcarLinhaSalva(tr){
-  tr.dataset.state = 'saved';
-  tr.classList.add('row-saved');
-  tr.classList.remove('row-editing');
-  tr.querySelector('.aluno-nome').setAttribute('readonly','readonly');
-  tr.querySelectorAll('.cell-q').forEach(c=>c.setAttribute('readonly','readonly'));
-  const bS = tr.querySelector('.btn-save');
-  bS.disabled = true;
-  bS.classList.remove('btn-success'); bS.classList.add('btn-secondary');
-  tr.querySelector('.btn-edit').disabled = false;
-  tr.querySelector('.btn-del').disabled = false;
+function focarCelula(rowIdx, qIdx, voltarLinhaAnterior = false) {
+  if (qIdx < 0 && voltarLinhaAnterior && rowIdx > 0) {
+    rowIdx--;
+    qIdx = CONFIG.TOTAL_QUESTOES - 1;
+  }
+  const tr = document.querySelector(`#tbodyRespostas tr[data-row-idx="${rowIdx}"]`);
+  if (!tr) return;
+  const target = tr.querySelector(`.cell-q[data-q="${qIdx}"]`);
+  if (target) {
+    target.focus();
+    target.select();
+  }
 }
 
-function marcarLinhaEditavel(tr){
+function recalcularNotaLinha(rowIdx) {
+  const tr = document.querySelector(`#tbodyRespostas tr[data-row-idx="${rowIdx}"]`);
+  if (!tr) return;
+  let soma = 0;
+  tr.querySelectorAll('.cell-q').forEach(c => { if (c.value === '1') soma++; });
+  document.getElementById(`nota-${rowIdx}`).textContent = `${soma}/${CONFIG.TOTAL_QUESTOES}`;
+}
+
+/* ==================== CRUD (SALVAR / EDITAR / EXCLUIR) ==================== */
+function lerRespostasLinha(tr) {
+  const inputs = [...tr.querySelectorAll('.cell-q')];
+  const respostas = inputs.map(i => i.value.trim());
+  const preenchidas = respostas.filter(v => v === '0' || v === '1').length;
+  return { respostas: respostas.map(Number), preenchidas };
+}
+
+async function salvarLinha(rowIdx) {
+  if (!filtrosCompletos()) {
+    toastWarn('Selecione Escola, Turma, Disciplina e Série antes de salvar.');
+    return;
+  }
+
+  const tr = document.querySelector(`#tbodyRespostas tr[data-row-idx="${rowIdx}"]`);
+  const { respostas, preenchidas } = lerRespostasLinha(tr);
+
+  if (preenchidas < CONFIG.TOTAL_QUESTOES) {
+    toastWarn(`Preencha todas as ${CONFIG.TOTAL_QUESTOES} questões antes de salvar (faltam ${CONFIG.TOTAL_QUESTOES - preenchidas}).`);
+    return;
+  }
+
+  const idExistente = tr.dataset.id || null;
+  const action = idExistente ? 'update' : 'save';
+  const payload = { ...getFiltros(), respostas, ...(idExistente ? { id: idExistente } : {}) };
+
+  setLoading(true);
+  try {
+    const resp = await api(action, payload);
+    if (!resp.success) throw new Error(resp.message);
+    toastOk(idExistente ? 'Registro atualizado!' : 'Registro salvo!');
+    await carregarTudo();
+  } catch (err) {
+    toastErr('Erro ao salvar: ' + err.message);
+  } finally {
+    setLoading(false);
+  }
+}
+
+async function salvarTodos() {
+  if (!filtrosCompletos()) {
+    toastWarn('Selecione todos os filtros antes de salvar.');
+    return;
+  }
+
+  const linhas = [...document.querySelectorAll('#tbodyRespostas tr')];
+  const pendentes = [];
+
+  for (const tr of linhas) {
+    if (tr.classList.contains('row-saved') && !tr.classList.contains('row-editing')) continue;
+    const { respostas, preenchidas } = lerRespostasLinha(tr);
+    if (preenchidas === 0) continue;
+    if (preenchidas < CONFIG.TOTAL_QUESTOES) {
+      toastWarn(`O registro #${Number(tr.dataset.rowIdx) + 1} está incompleto.`);
+      return;
+    }
+    pendentes.push({ tr, respostas, id: tr.dataset.id || null });
+  }
+
+  if (pendentes.length === 0) {
+    toastWarn('Nenhum registro completo pendente para salvar.');
+    return;
+  }
+
+  setLoading(true);
+  try {
+    for (const item of pendentes) {
+      const action = item.id ? 'update' : 'save';
+      await api(action, { ...getFiltros(), respostas: item.respostas, ...(item.id ? { id: item.id } : {}) });
+    }
+    toastOk(`${pendentes.length} registro(s) salvo(s) com sucesso!`);
+    await carregarTudo();
+  } catch (err) {
+    toastErr('Erro ao salvar lote: ' + err.message);
+  } finally {
+    setLoading(false);
+  }
+}
+
+function habilitarEdicao(rowIdx) {
+  const tr = document.querySelector(`#tbodyRespostas tr[data-row-idx="${rowIdx}"]`);
   tr.classList.remove('row-saved');
   tr.classList.add('row-editing');
-  tr.querySelector('.aluno-nome').removeAttribute('readonly');
-  tr.querySelectorAll('.cell-q').forEach(c=>c.removeAttribute('readonly'));
-  const bS = tr.querySelector('.btn-save');
-  bS.disabled = false;
-  bS.classList.remove('btn-secondary'); bS.classList.add('btn-success');
-  tr.querySelector('.btn-edit').disabled = true;
+  tr.querySelectorAll('.cell-q').forEach(c => c.readOnly = false);
+  tr.lastElementChild.innerHTML = `<button class="btn btn-success btn-xs py-1 px-2" onclick="salvarLinha(${rowIdx})"><i class="bi bi-check-lg"></i> Atualizar</button>`;
+  tr.querySelector('.cell-q').focus();
 }
 
-function resetarLinha(tr){
-  tr.dataset.id = '';
-  tr.dataset.state = 'new';
-  tr.classList.remove('row-saved','row-editing');
-  tr.querySelector('.aluno-nome').value = '';
-  tr.querySelector('.aluno-nome').removeAttribute('readonly');
-  tr.querySelectorAll('.cell-q').forEach(c=>{
-    c.value = '';
-    c.classList.remove('val-0','val-1');
-    c.removeAttribute('readonly');
+async function excluirLinha(rowIdx) {
+  const tr = document.querySelector(`#tbodyRespostas tr[data-row-idx="${rowIdx}"]`);
+  const id = tr.dataset.id;
+  if (!id) return;
+
+  const conf = await Swal.fire({
+    icon: 'warning', title: 'Excluir registro?',
+    text: 'Esta ação removerá a linha da planilha permanentemente.',
+    showCancelButton: true, confirmButtonText: 'Sim, excluir', cancelButtonText: 'Cancelar',
+    confirmButtonColor: '#ef4444'
   });
-  const bS = tr.querySelector('.btn-save');
-  bS.disabled = false;
-  bS.classList.remove('btn-secondary'); bS.classList.add('btn-success');
-  tr.querySelector('.btn-edit').disabled = true;
-  tr.querySelector('.btn-del').disabled = true;
-}
-
-function getLinhaData(tr){
-  const aluno = tr.querySelector('.aluno-nome').value.trim();
-  const respostas = [...tr.querySelectorAll('.cell-q')].map(inp => inp.value.trim() === '1' ? 1 : 0);
-  return { aluno, respostas, id: tr.dataset.id || null };
-}
-
-/* ==================== SALVAR / EDITAR / EXCLUIR ==================== */
-async function salvarLinha(btn){
-  const tr = btn.closest('tr');
-  const { aluno, respostas, id } = getLinhaData(tr);
-  const f = getFiltros();
-
-  if (!f.escola || !f.turma || !f.disciplina || !f.serie){
-    toastWarn('Selecione todos os filtros na barra lateral.');
-    return;
-  }
-  if (!aluno){
-    Swal.fire({icon:'warning', title:'Falta o nome', text:'Informe o nome do aluno antes de salvar.', confirmButtonColor:'#f59e0b'});
-    return;
-  }
+  if (!conf.isConfirmed) return;
 
   setLoading(true);
-  try{
-    const payload = { ...f, aluno, respostas };
-    let r;
-    if (id) r = await api('update', { id, ...payload });
-    else    r = await api('save',   payload);
-
-    if (r.success){
-      if (!id) tr.dataset.id = r.id;
-      marcarLinhaSalva(tr);
-      toastOk(id ? 'Respostas atualizadas!' : 'Respostas salvas!');
-      carregarTudo();
-    } else {
-      Swal.fire({icon:'error', title:'Erro ao salvar', text: r.message || 'Falha desconhecida', confirmButtonColor:'#ef4444'});
-    }
-  } catch(e){
-    Swal.fire({icon:'error', title:'Erro de conexão', text:'Verifique a URL da API no CONFIG.', confirmButtonColor:'#ef4444'});
-  } finally { setLoading(false); }
-}
-
-async function editarLinha(btn){
-  const tr = btn.closest('tr');
-  if (!tr.dataset.id) return;
-  marcarLinhaEditavel(tr);
-  tr.dataset.state = 'editing';
-  toastInfo('Modo de edição ativado. Altere e clique em Salvar.');
-  tr.scrollIntoView({behavior:'smooth', block:'center'});
-  tr.querySelector('.aluno-nome').focus();
-}
-
-async function excluirLinha(btn){
-  const tr = btn.closest('tr');
-  const { aluno, id } = getLinhaData(tr);
-  if (!id){ resetarLinha(tr); return; }
-
-  const confirm = await Swal.fire({
-    icon:'warning', title:'Excluir registro?',
-    html:`<p>Você vai apagar <strong>permanentemente</strong> as respostas de:</p>
-          <p class="fw-bold" style="color:#4f46e5;font-size:1.1rem">${aluno || '(sem nome)'}</p>
-          <p class="text-muted small">Essa ação não pode ser desfeita.</p>`,
-    showCancelButton:true,
-    confirmButtonText:'Sim, excluir', cancelButtonText:'Cancelar',
-    confirmButtonColor:'#ef4444'
-  });
-  if (!confirm.isConfirmed) return;
-
-  setLoading(true);
-  try{
-    const r = await api('delete', { id });
-    if (r.success){
-      resetarLinha(tr);
-      toastOk('Registro excluído da base.');
-      carregarTudo();
-    } else {
-      Swal.fire({icon:'error', title:'Erro ao excluir', text: r.message, confirmButtonColor:'#ef4444'});
-    }
-  } catch { Swal.fire({icon:'error', title:'Erro de conexão', confirmButtonColor:'#ef4444'}); }
-  finally { setLoading(false); }
-}
-
-async function salvarTodos(){
-  const f = getFiltros();
-  if (!f.escola || !f.turma || !f.disciplina || !f.serie){
-    toastWarn('Selecione todos os filtros.');
-    return;
-  }
-  const linhas = [...document.querySelectorAll('#tbodyAlunos tr')]
-    .filter(tr => tr.dataset.state !== 'saved' && tr.querySelector('.aluno-nome').value.trim());
-  if (!linhas.length){ toastInfo('Nada para salvar (preencha o nome dos alunos).'); return; }
-
-  const c = await Swal.fire({
-    icon:'question', title:`Salvar ${linhas.length} aluno(s)?`,
-    showCancelButton:true, confirmButtonText:'Salvar', cancelButtonText:'Cancelar',
-    confirmButtonColor:'#10b981'
-  });
-  if (!c.isConfirmed) return;
-
-  setLoading(true);
-  let ok = 0, fail = 0;
-  for (const tr of linhas){
-    const { aluno, respostas, id } = getLinhaData(tr);
-    try{
-      const payload = { ...f, aluno, respostas };
-      let r;
-      if (id) r = await api('update', { id, ...payload });
-      else    r = await api('save',   payload);
-      if (r.success){ if (!id) tr.dataset.id = r.id; marcarLinhaSalva(tr); ok++; }
-      else fail++;
-    } catch { fail++; }
-  }
-  setLoading(false);
-
-  if (fail === 0) toastOk(`${ok} aluno(s) salvos com sucesso!`);
-  else Swal.fire({icon:'warning', title:'Envio parcial', text:`${ok} salvos, ${fail} com falha. Verifique a conexão.`});
-  carregarTudo();
-}
-
-function limparTabela(){
-  Swal.fire({
-    icon:'question', title:'Limpar a tabela?',
-    text:'Isso NÃO apaga os dados da base — apenas limpa a tela local.',
-    showCancelButton:true, confirmButtonText:'Limpar', cancelButtonText:'Cancelar',
-    confirmButtonColor:'#6c757d'
-  }).then(r=>{
-    if (!r.isConfirmed) return;
-    document.querySelectorAll('#tbodyAlunos tr').forEach(resetarLinha);
-    atualizarProgresso();
-    toastInfo('Tabela local limpa.');
-  });
-}
-
-/* ==================== FILTROS / RESUMO / PROGRESSO ==================== */
-function getFiltros(){
-  return {
-    escola:     document.getElementById('selEscola').value,
-    turma:      document.getElementById('selTurma').value,
-    disciplina: document.getElementById('selDisciplina').value,
-    serie:      document.getElementById('selSerie').value
-  };
-}
-
-function atualizarResumoFiltro(){
-  const f = getFiltros();
-  const el = document.getElementById('resumoFiltro');
-  if (!f.escola && !f.turma && !f.disciplina && !f.serie){
-    el.innerHTML = `<i class="bi bi-info-circle-fill"></i><span>Selecione os filtros na barra lateral para começar.</span>`;
-    return;
-  }
-  el.innerHTML = `<i class="bi bi-funnel-fill"></i><span>
-    <strong>${f.escola || '—'}</strong> · Turma <strong>${f.turma || '—'}</strong> ·
-    <strong>${f.disciplina || '—'}</strong> · <strong>${f.serie || '—'}</strong></span>`;
-}
-
-function atualizarProgresso(){
-  const f = getFiltros();
-  let enviados = 0;
-  if (f.escola && f.turma && f.disciplina && f.serie){
-    enviados = dadosGlobais.filter(d =>
-      d.Escola === f.escola && d.Turma === f.turma &&
-      d.Disciplina === f.disciplina && d.Serie === f.serie
-    ).length;
-  }
-  const pct = Math.min(Math.round((enviados / CONFIG.TOTAL_ALUNOS) * 100), 100);
-  document.getElementById('progressBar').style.width = pct + '%';
-  document.getElementById('progressLabel').textContent = `${enviados} / ${CONFIG.TOTAL_ALUNOS} (${pct}%)`;
-  document.getElementById('progressBarWrap').setAttribute('aria-valuenow', String(pct));
-}
-
-/* ==================== CARREGAMENTO ==================== */
-async function carregarTudo(){
-  atualizarResumoFiltro();
-  try{
-    const r = await api('all');
-    dadosGlobais = r.success ? r.data : [];
-    preencherLinhasComDadosExistentes();
-    renderDashboard();
-    renderGerenciamento();
-    atualizarProgresso();
-  } catch {
-    toastErr('Não foi possível carregar. Verifique a URL da API.');
+  try {
+    const resp = await api('delete', { id });
+    if (!resp.success) throw new Error(resp.message);
+    toastOk('Registro excluído.');
+    await carregarTudo();
+  } catch (err) {
+    toastErr('Erro ao excluir: ' + err.message);
+  } finally {
+    setLoading(false);
   }
 }
 
-function preencherLinhasComDadosExistentes(){
-  const f = getFiltros();
-  const filtrados = dadosGlobais.filter(d =>
-    (!f.escola     || d.Escola     === f.escola) &&
-    (!f.turma      || d.Turma      === f.turma) &&
-    (!f.disciplina || d.Disciplina === f.disciplina) &&
-    (!f.serie      || d.Serie      === f.serie)
-  );
-
-  const linhas = [...document.querySelectorAll('#tbodyAlunos tr')];
-  linhas.forEach(resetarLinha);
-
-  filtrados.forEach((reg, i) => {
-    if (i >= linhas.length) return;
-    const tr = linhas[i];
-    tr.dataset.id = reg.ID || '';
-    tr.querySelector('.aluno-nome').value = reg.Aluno || '';
-    [...tr.querySelectorAll('.cell-q')].forEach((inp, q) => {
-      const v = Number(reg['Q' + (q+1)]) || 0;
-      inp.value = String(v);
-      inp.classList.remove('val-0','val-1');
-      inp.classList.add('val-'+v);
+function limparNaoSalvos() {
+  document.querySelectorAll('#tbodyRespostas tr:not(.row-saved)').forEach(tr => {
+    tr.querySelectorAll('.cell-q').forEach(c => {
+      c.value = '';
+      c.classList.remove('val-0', 'val-1');
     });
-    marcarLinhaSalva(tr);
+    recalcularNotaLinha(tr.dataset.rowIdx);
   });
+  toastOk('Linhas não salvas limpas.');
 }
 
-/* ==================== DASHBOARD ==================== */
-function renderDashboard(){
+/* ==================== DASHBOARD & GERENCIAMENTO ==================== */
+function atualizarDashboard() {
   const f = getFiltros();
-  const base = dadosGlobais.filter(d =>
-    (!f.escola     || d.Escola     === f.escola) &&
-    (!f.turma      || d.Turma      === f.turma) &&
-    (!f.disciplina || d.Disciplina === f.disciplina) &&
-    (!f.serie      || d.Serie      === f.serie)
+  const base = dadosGlobais.filter(r =>
+    (!f.escola || r.Escola === f.escola) &&
+    (!f.turma || r.Turma === f.turma) &&
+    (!f.disciplina || r.Disciplina === f.disciplina) &&
+    (!f.serie || r.Serie === f.serie)
   );
 
   const total = base.length;
-  const soma = base.reduce((a,r)=>a+somarQuestoes(r), 0);
-  const media = total ? (soma/total).toFixed(1) : '0';
-  const pct = total ? ((soma/(total*CONFIG.TOTAL_QUESTOES))*100).toFixed(1) : '0';
+  let somaGeral = 0;
+  const porQuestao = Array(CONFIG.TOTAL_QUESTOES).fill(0);
+
+  base.forEach(r => {
+    for (let q = 1; q <= CONFIG.TOTAL_QUESTOES; q++) {
+      const v = Number(r['Q' + q]) || 0;
+      somaGeral += v;
+      porQuestao[q - 1] += v;
+    }
+  });
+
+  const media = total ? (somaGeral / total).toFixed(1) : '0';
+  const pct = total ? Math.round((somaGeral / (total * CONFIG.TOTAL_QUESTOES)) * 100) : 0;
+
   document.getElementById('dashTotal').textContent = total;
   document.getElementById('dashMedia').textContent = media;
   document.getElementById('dashPct').textContent = pct + '%';
 
-  const porQuestao = Array.from({length:CONFIG.TOTAL_QUESTOES}, (_,i)=>
-    base.reduce((a,r)=>a + (Number(r['Q'+(i+1)])||0), 0));
-  desenhar('chartQuestoes','bar',{
-    labels:porQuestao.map((_,i)=>'Q'+(i+1)),
-    datasets:[{label:'Acertos', data:porQuestao, backgroundColor:'#4f46e5'}]
-  });
+  renderChart('chartQuestoes', 'bar',
+    porQuestao.map((_, i) => 'Q' + (i + 1)),
+    [{ label: 'Acertos', data: porQuestao, backgroundColor: '#4f46e5' }]
+  );
 
-  const gT = {};
-  dadosGlobais.filter(d =>
-    (!f.escola || d.Escola === f.escola) &&
-    (!f.disciplina || d.Disciplina === f.disciplina) &&
-    (!f.serie || d.Serie === f.serie)
-  ).forEach(d=>{
-    const k = d.Turma || '—';
-    gT[k] = gT[k] || {soma:0, total:0};
-    gT[k].soma += somarQuestoes(d);
-    gT[k].total += 1;
-  });
-  const lt = Object.keys(gT).sort();
-  desenhar('chartTurmas','bar',{
-    labels:lt,
-    datasets:[{label:'Média de acertos', data:lt.map(t=>gT[t].total?(gT[t].soma/gT[t].total).toFixed(1):0), backgroundColor:'#7c3aed'}]
-  });
+  const errosTotais = (total * CONFIG.TOTAL_QUESTOES) - somaGeral;
+  renderChart('chartPizza', 'doughnut', ['Acertos', 'Erros'],
+    [{ data: [somaGeral, errosTotais], backgroundColor: ['#10b981', '#ef4444'] }]
+  );
+}
 
-  desenhar('chartPizza','doughnut',{
-    labels:['Acertos','Erros'],
-    datasets:[{data:[soma, total*CONFIG.TOTAL_QUESTOES - soma], backgroundColor:['#10b981','#ef4444']}]
-  });
-
-  const gD = {};
-  dadosGlobais.filter(d => !f.escola || d.Escola === f.escola).forEach(d=>{
-    const k = d.Disciplina || '—';
-    gD[k] = gD[k] || {soma:0, total:0};
-    gD[k].soma += somarQuestoes(d);
-    gD[k].total += 1;
-  });
-  const ld = Object.keys(gD).sort();
-  desenhar('chartDisciplinas','bar',{
-    labels:ld,
-    datasets:[{label:'Média de acertos', data:ld.map(d=>gD[d].total?(gD[d].soma/gD[d].total).toFixed(1):0), backgroundColor:'#f59e0b'}]
+function renderChart(id, type, labels, datasets) {
+  if (charts[id]) charts[id].destroy();
+  const ctx = document.getElementById(id);
+  if (!ctx) return;
+  charts[id] = new Chart(ctx, {
+    type,
+    data: { labels, datasets },
+    options: { responsive: true, maintainAspectRatio: false }
   });
 }
 
-function desenhar(id, tipo, data){
-  if (charts[id]) charts[id].destroy();
-  const ctx = document.getElementById(id).getContext('2d');
-  charts[id] = new Chart(ctx, {
-    type:tipo, data,
-    options:{
-      responsive:true, maintainAspectRatio:false,
-      plugins:{legend:{display: tipo==='doughnut'}},
-      scales: tipo==='doughnut' ? {} : {y:{beginAtZero:true}}
+function atualizarGerenciamento() {
+  const escolas = new Set(dadosGlobais.map(r => r.Escola));
+  const turmas = new Set(dadosGlobais.map(r => `${r.Escola}-${r.Turma}`));
+  document.getElementById('gerEscolas').textContent = escolas.size;
+  document.getElementById('gerTurmas').textContent = turmas.size;
+  document.getElementById('gerEnviados').textContent = dadosGlobais.length;
+
+  const tbody = document.querySelector('#tabelaGerenciamento tbody');
+  tbody.innerHTML = '';
+  const grupos = {};
+
+  dadosGlobais.forEach(r => {
+    const chave = `${r.Escola}|${r.Turma}|${r.Disciplina}|${r.Serie}`;
+    if (!grupos[chave]) grupos[chave] = { ...r, qtd: 0, acertos: 0 };
+    grupos[chave].qtd++;
+    for (let q = 1; q <= CONFIG.TOTAL_QUESTOES; q++) {
+      grupos[chave].acertos += Number(r['Q' + q]) || 0;
     }
   });
-}
 
-/* ==================== GERENCIAMENTO ==================== */
-function renderGerenciamento(){
-  const totalEscolas = new Set(dadosGlobais.map(d=>d.Escola)).size;
-  const totalTurmas = new Set(dadosGlobais.map(d=>d.Escola+'|'+d.Turma)).size;
-  const totalEnv = dadosGlobais.length;
-  const denom = (totalEscolas*CONFIG.TURMAS.length*CONFIG.DISCIPLINAS.length*CONFIG.SERIES.length) || 1;
-  const pctG = ((totalEnv/denom)*100).toFixed(1);
-  document.getElementById('gerEscolas').textContent = totalEscolas;
-  document.getElementById('gerTurmas').textContent = totalTurmas;
-  document.getElementById('gerEnviados').textContent = totalEnv;
-  document.getElementById('gerPctGlobal').textContent = pctG + '%';
-
-  const g = {};
-  dadosGlobais.forEach(d=>{
-    const k = [d.Escola,d.Turma,d.Disciplina,d.Serie].join('||');
-    if (!g[k]) g[k] = {escola:d.Escola, turma:d.Turma, disciplina:d.Disciplina, serie:d.Serie, env:0, soma:0};
-    g[k].env++;
-    g[k].soma += somarQuestoes(d);
+  let somaMedia = 0;
+  const listaGrupos = Object.values(grupos);
+  listaGrupos.forEach(g => {
+    const media = (g.acertos / g.qtd).toFixed(1);
+    const pct = Math.round((g.acertos / (g.qtd * CONFIG.TOTAL_QUESTOES)) * 100);
+    somaMedia += Number(media);
+    tbody.innerHTML += `<tr>
+      <td>${g.Escola}</td><td>${g.Turma}</td><td>${g.Disciplina}</td><td>${g.Serie}</td>
+      <td>${g.qtd}</td><td>${media}</td><td>${pct}%</td>
+    </tr>`;
   });
 
-  const tb = document.querySelector('#tabelaGerenciamento tbody');
-  tb.innerHTML = '';
-  Object.values(g)
-    .sort((a,b)=>(a.escola+a.turma+a.disciplina+a.serie).localeCompare(b.escola+b.turma+b.disciplina+b.serie))
-    .forEach(x=>{
-      const pe = ((x.env/CONFIG.TOTAL_ALUNOS)*100).toFixed(1);
-      const me = (x.soma/x.env).toFixed(1);
-      const pa = ((x.soma/(x.env*CONFIG.TOTAL_QUESTOES))*100).toFixed(1);
-      const cls = pe>=80 ? 'success' : pe>=50 ? 'warning' : 'danger';
-      const tr = document.createElement('tr');
-      tr.innerHTML = `<td>${x.escola}</td><td>${x.turma}</td><td>${x.disciplina}</td><td>${x.serie}</td>
-        <td>${x.env} / ${CONFIG.TOTAL_ALUNOS}</td>
-        <td><span class="badge bg-${cls}">${pe}%</span></td>
-        <td>${me}</td><td>${pa}%</td>`;
-      tb.appendChild(tr);
-    });
-
-  if (!Object.keys(g).length){
-    tb.innerHTML = `<tr><td colspan="8" class="text-center text-muted py-3">Nenhum dado enviado ainda.</td></tr>`;
-  }
+  document.getElementById('gerMediaGlobal').textContent = listaGrupos.length
+    ? (somaMedia / listaGrupos.length).toFixed(1)
+    : '0';
 }
 
-/* ==================== EXPORTAR ==================== */
-function exportarXLSX(){
-  if (!dadosGlobais.length) return toastWarn('Sem dados para exportar.');
+function exportarXLSX() {
+  if (!dadosGlobais.length) { toastWarn('Sem dados para exportar.'); return; }
   const ws = XLSX.utils.json_to_sheet(dadosGlobais);
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Respostas');
-  XLSX.writeFile(wb, `avaliacao_${new Date().toISOString().slice(0,10)}.xlsx`);
-  toastOk('Arquivo .xlsx exportado!');
-}
-
-/* ==================== AJUDA ==================== */
-function abrirAjuda(){
-  Swal.fire({
-    icon:'info', title:'Como usar o sistema',
-    html:`
-      <div style="text-align:left;font-size:.92rem;line-height:1.7">
-        <p><strong>1. Inserção:</strong> selecione os filtros, preencha os nomes e as 24 questões com <code>0</code>/<code>1</code>, e clique em <em>Salvar</em>.</p>
-        <p><strong>2. Dashboard:</strong> gráficos por questão, turma, disciplina e percentual geral.</p>
-        <p><strong>3. Acompanhar:</strong> acesso restrito — relatórios consolidados por escola/turma/disciplina.</p>
-        <hr>
-        <p class="small text-muted">Os dados são gravados no Google Sheets (via Apps Script) e persistem mesmo após fechar o navegador.</p>
-      </div>`,
-    confirmButtonText:'Fechar', confirmButtonColor:'#4f46e5'
-  });
-}
-
-/* ==================== UTIL ==================== */
-function somarQuestoes(reg){
-  let s = 0;
-  for (let q=1; q<=CONFIG.TOTAL_QUESTOES; q++) s += Number(reg['Q'+q]) || 0;
-  return s;
+  XLSX.writeFile(wb, 'avaliacao_respostas.xlsx');
 }
 </script>
 </body>
