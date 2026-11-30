@@ -30,7 +30,7 @@
     --card-bg: #000; --table-bg: #000; --primary: #ffff00;
   }
   body.font-dyslexia {
-    font-family: 'Comic SansMS', 'Comic Sans', Arial, sans-serif !important;
+    font-family: 'Comic Sans MS', 'Comic Sans', Arial, sans-serif !important;
     letter-spacing: 0.05em;
   }
   body.font-large {
@@ -360,7 +360,7 @@
               <thead>
                 <tr id="theadRow">
                   <th>#</th>
-                  <!-- Q1..Q24 inseridas via JS -->
+                  <!-- Q1..Q22/Q24 inseridas via JS -->
                   <th>Nota</th>
                   <th>Ações</th>
                 </tr>
@@ -440,7 +440,6 @@
 /* ==================== CONFIGURAÇÃO E LISTA DE ESCOLAS ==================== */
 const CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbx1yJgEj84h-bxGe-_YHvHca5y5TaWTEx8tEjB_FhG7FJ3E2kQk6TGEXTQQEx44ig/exec',
-  TOTAL_QUESTOES: 24,
   LINHAS_PADRAO: 35,
   
   ESCOLAS: [
@@ -477,6 +476,13 @@ let charts = {};
 let autenticado = false;
 let totalLinhasAtual = CONFIG.LINHAS_PADRAO;
 
+// Função dinâmica para retornar o total de questões com base na série selecionada
+function getTotalQuestoes() {
+  const serie = document.getElementById('selSerie').value;
+  if (serie === '4º Ano') return 22;
+  return 24; // 8º Ano e demais séries padrão
+}
+
 const Toast = Swal.mixin({
   toast: true, position: 'top-end', showConfirmButton: false,
   timer: 2000, timerProgressBar: true
@@ -507,7 +513,10 @@ document.addEventListener('DOMContentLoaded', () => {
   popularSelect('selSerie', CONFIG.SERIES);
 
   ['selEscola', 'selTurma', 'selDisciplina', 'selSerie'].forEach(id => {
-    document.getElementById(id).addEventListener('change', carregarDadosFiltro);
+    document.getElementById(id).addEventListener('change', () => {
+      montarCabecalhoTabela();
+      carregarDadosFiltro();
+    });
   });
 
   montarCabecalhoTabela();
@@ -666,9 +675,10 @@ function atualizarProgresso(enviados) {
 }
 
 function montarCabecalhoTabela() {
+  const totalQ = getTotalQuestoes();
   const tr = document.getElementById('theadRow');
   tr.innerHTML = '<th>#</th>';
-  for (let q = 1; q <= CONFIG.TOTAL_QUESTOES; q++) {
+  for (let q = 1; q <= totalQ; q++) {
     const th = document.createElement('th');
     th.textContent = 'Q' + q;
     tr.appendChild(th);
@@ -687,6 +697,7 @@ function renderizarTabela(registrosSalvos) {
 }
 
 function criarLinha(idx, reg) {
+  const totalQ = getTotalQuestoes();
   const tr = document.createElement('tr');
   tr.dataset.rowIdx = idx;
   if (reg && reg.ID) {
@@ -699,7 +710,7 @@ function criarLinha(idx, reg) {
   tr.appendChild(tdNum);
 
   let acertos = 0;
-  for (let q = 1; q <= CONFIG.TOTAL_QUESTOES; q++) {
+  for (let q = 1; q <= totalQ; q++) {
     const td = document.createElement('td');
     const inp = document.createElement('input');
     inp.type = 'text';
@@ -722,7 +733,7 @@ function criarLinha(idx, reg) {
   }
 
   const tdNota = document.createElement('td');
-  tdNota.innerHTML = `<span class="badge-nota" id="nota-${idx}">${acertos}/${CONFIG.TOTAL_QUESTOES}</span>`;
+  tdNota.innerHTML = `<span class="badge-nota" id="nota-${idx}">${acertos}/${totalQ}</span>`;
   tr.appendChild(tdNota);
 
   const tdAcoes = document.createElement('td');
@@ -748,6 +759,7 @@ function adicionarLinhaExtra() {
 }
 
 function onCellKeyDown(e, rowIdx, qIdx) {
+  const totalQ = getTotalQuestoes();
   const inp = e.target;
   if (inp.readOnly) return;
 
@@ -762,6 +774,7 @@ function onCellKeyDown(e, rowIdx, qIdx) {
 }
 
 function onCellInput(e, rowIdx, qIdx) {
+  const totalQ = getTotalQuestoes();
   const inp = e.target;
   const val = inp.value.trim();
 
@@ -771,7 +784,7 @@ function onCellInput(e, rowIdx, qIdx) {
     inp.classList.add(val === '1' ? 'val-1' : 'val-0');
     recalcularNotaLinha(rowIdx);
 
-    if (qIdx < CONFIG.TOTAL_QUESTOES - 1) {
+    if (qIdx < totalQ - 1) {
       focarCelula(rowIdx, qIdx + 1);
     } else {
       focarCelula(rowIdx + 1, 0);
@@ -783,9 +796,10 @@ function onCellInput(e, rowIdx, qIdx) {
 }
 
 function focarCelula(rowIdx, qIdx, voltarLinhaAnterior = false) {
+  const totalQ = getTotalQuestoes();
   if (qIdx < 0 && voltarLinhaAnterior && rowIdx > 0) {
     rowIdx--;
-    qIdx = CONFIG.TOTAL_QUESTOES - 1;
+    qIdx = totalQ - 1;
   }
   const tr = document.querySelector(`#tbodyRespostas tr[data-row-idx="${rowIdx}"]`);
   if (!tr) return;
@@ -794,14 +808,16 @@ function focarCelula(rowIdx, qIdx, voltarLinhaAnterior = false) {
 }
 
 function recalcularNotaLinha(rowIdx) {
+  const totalQ = getTotalQuestoes();
   const tr = document.querySelector(`#tbodyRespostas tr[data-row-idx="${rowIdx}"]`);
   if (!tr) return;
   let soma = 0;
   tr.querySelectorAll('.cell-q').forEach(c => { if (c.value === '1') soma++; });
-  document.getElementById(`nota-${rowIdx}`).textContent = `${soma}/${CONFIG.TOTAL_QUESTOES}`;
+  document.getElementById(`nota-${rowIdx}`).textContent = `${soma}/${totalQ}`;
 }
 
 function lerRespostasLinha(tr) {
+  const totalQ = getTotalQuestoes();
   const inputs = [...tr.querySelectorAll('.cell-q')];
   const respostas = inputs.map(i => {
     const v = i.value.trim();
@@ -815,6 +831,7 @@ function lerRespostasLinha(tr) {
 }
 
 async function salvarLinha(rowIdx) {
+  const totalQ = getTotalQuestoes();
   if (!filtrosCompletos()) {
     toastWarn('Selecione todos os filtros antes de salvar.');
     return;
@@ -823,8 +840,8 @@ async function salvarLinha(rowIdx) {
   const tr = document.querySelector(`#tbodyRespostas tr[data-row-idx="${rowIdx}"]`);
   const { respostas, preenchidas } = lerRespostasLinha(tr);
 
-  if (preenchidas < CONFIG.TOTAL_QUESTOES) {
-    toastWarn(`Preencha todas as ${CONFIG.TOTAL_QUESTOES} questões.`);
+  if (preenchidas < totalQ) {
+    toastWarn(`Preencha todas as ${totalQ} questões.`);
     return;
   }
 
@@ -851,6 +868,7 @@ async function salvarLinha(rowIdx) {
 }
 
 async function salvarTodos() {
+  const totalQ = getTotalQuestoes();
   if (!filtrosCompletos()) {
     toastWarn('Selecione todos os filtros.');
     return;
@@ -863,7 +881,7 @@ async function salvarTodos() {
     if (tr.classList.contains('row-saved') && !tr.classList.contains('row-editing')) continue;
     const { respostas, preenchidas } = lerRespostasLinha(tr);
     if (preenchidas === 0) continue;
-    if (preenchidas < CONFIG.TOTAL_QUESTOES) {
+    if (preenchidas < totalQ) {
       toastWarn(`Linha #${Number(tr.dataset.rowIdx) + 1} incompleta.`);
       return;
     }
@@ -959,14 +977,17 @@ function atualizarGerenciamentoCompleto() {
 
   const grupos = {};
   dadosGlobais.forEach(r => {
-    // Agrupamento completo por Escola, Turma, Disciplina e Série
     const chave = `${r.Escola}|${r.Turma}|${r.Disciplina}|${r.Serie}`;
     if (!grupos[chave]) {
-      grupos[chave] = { escola: r.Escola, turma: r.Turma, disciplina: r.Disciplina, serie: r.Serie, qtd: 0, acertos: 0 };
+      grupos[chave] = { escola: r.Escola, turma: r.Turma, disciplina: r.Disciplina, serie: r.Serie, qtd: 0, acertos: 0, totalPossivel: 0 };
     }
     grupos[chave].qtd++;
-    for (let q = 1; q <= CONFIG.TOTAL_QUESTOES; q++) {
+    
+    // Calcula o total de questões considerando a série do registro
+    const maxQ = (r.Serie === '4º Ano') ? 22 : 24;
+    for (let q = 1; q <= maxQ; q++) {
       grupos[chave].acertos += Number(r['Q' + q]) || 0;
+      grupos[chave].totalPossivel++;
     }
   });
 
@@ -980,10 +1001,10 @@ function atualizarGerenciamentoCompleto() {
   const listaGrupos = Object.values(grupos);
   listaGrupos.forEach(g => {
     const media = (g.acertos / g.qtd).toFixed(1);
-    const pct = Math.round((g.acertos / (g.qtd * CONFIG.TOTAL_QUESTOES)) * 100);
+    const pct = g.totalPossivel ? Math.round((g.acertos / g.totalPossivel) * 100) : 0;
     somaMedia += Number(media);
     totalAcertosGeral += g.acertos;
-    totalQuestoesGeral += (g.qtd * CONFIG.TOTAL_QUESTOES);
+    totalQuestoesGeral += g.totalPossivel;
 
     tbody.innerHTML += `<tr>
       <td class="text-start fw-semibold">${g.escola}</td>
@@ -999,16 +1020,20 @@ function atualizarGerenciamentoCompleto() {
   const pctGlobal = totalQuestoesGeral ? Math.round((totalAcertosGeral / totalQuestoesGeral) * 100) : 0;
   document.getElementById('gerMediaGlobal').textContent = pctGlobal + '%';
 
-  // Renderizar Gráficos Globais
   const turmasCont = {};
   dadosGlobais.forEach(r => { turmasCont[r.Turma] = (turmasCont[r.Turma] || 0) + 1; });
   renderChart('chartTurmas', 'bar', Object.keys(turmasCont), [{ label: 'Registros por Turma', data: Object.values(turmasCont), backgroundColor: '#06b6d4' }]);
 
   let totalAcertosTotal = 0;
+  let totalQuestoesTotalCalc = 0;
   dadosGlobais.forEach(r => {
-    for (let q = 1; q <= CONFIG.TOTAL_QUESTOES; q++) totalAcertosTotal += Number(r['Q' + q]) || 0;
+    const maxQ = (r.Serie === '4º Ano') ? 22 : 24;
+    for (let q = 1; q <= maxQ; q++) {
+      totalAcertosTotal += Number(r['Q' + q]) || 0;
+      totalQuestoesTotalCalc++;
+    }
   });
-  const errosGlobais = (dadosGlobais.length * CONFIG.TOTAL_QUESTOES) - totalAcertosTotal;
+  const errosGlobais = totalQuestoesTotalCalc - totalAcertosTotal;
   renderChart('chartPizza', 'doughnut', ['Acertos', 'Erros'], [{ data: [totalAcertosTotal, errosGlobais], backgroundColor: ['#10b981', '#ef4444'] }]);
 }
 
@@ -1049,14 +1074,18 @@ function exportarPDFGeral() {
   const grupos = {};
   dadosGlobais.forEach(r => {
     const chave = `${r.Escola}|${r.Turma}|${r.Disciplina}|${r.Serie}`;
-    if (!grupos[chave]) grupos[chave] = { escola: r.Escola, turma: r.Turma, disciplina: r.Disciplina, serie: r.Serie, qtd: 0, acertos: 0 };
+    if (!grupos[chave]) grupos[chave] = { escola: r.Escola, turma: r.Turma, disciplina: r.Disciplina, serie: r.Serie, qtd: 0, acertos: 0, totalPossivel: 0 };
     grupos[chave].qtd++;
-    for (let q = 1; q <= CONFIG.TOTAL_QUESTOES; q++) grupos[chave].acertos += Number(r['Q' + q]) || 0;
+    const maxQ = (r.Serie === '4º Ano') ? 22 : 24;
+    for (let q = 1; q <= maxQ; q++) {
+      grupos[chave].acertos += Number(r['Q' + q]) || 0;
+      grupos[chave].totalPossivel++;
+    }
   });
 
   Object.values(grupos).forEach(g => {
     const media = (g.acertos / g.qtd).toFixed(1);
-    const pct = Math.round((g.acertos / (g.qtd * CONFIG.TOTAL_QUESTOES)) * 100) + '%';
+    const pct = g.totalPossivel ? Math.round((g.acertos / g.totalPossivel) * 100) + '%' : '0%';
     linhas.push([g.escola, g.turma, g.disciplina, g.serie, g.qtd, media, pct]);
   });
 
