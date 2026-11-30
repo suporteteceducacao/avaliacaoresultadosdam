@@ -89,7 +89,6 @@
   }
   .hamburger-btn:hover { background: rgba(255,255,255,.1); }
 
-  /* Layout maximizado para aproveitar a tela */
   .content { flex: 1; padding: 1.5rem; max-width: 100%; overflow-x: auto; outline: none; }
 
   .card-modern {
@@ -104,7 +103,6 @@
   .stat-card small { color: var(--muted); text-transform: uppercase; font-size: .7rem; font-weight: 700; }
   .chart-box { position: relative; height: 270px; }
 
-  /* Tabela Otimizada e Compacta para evitar rolagem horizontal desnecessária */
   .table-wrap {
     overflow: auto; background: #fff; border-radius: .75rem;
     box-shadow: 0 4px 15px rgba(0,0,0,.05); border: 1px solid var(--border);
@@ -119,7 +117,7 @@
   table.respostas-grid th:first-child,
   table.respostas-grid td:first-child {
     position: sticky; left: 0; background: #fff; z-index: 3;
-    min-width: 60px; font-weight: 700; color: var(--muted);
+    min-width: 50px; font-weight: 700; color: var(--muted);
     border-right: 2px solid var(--border);
   }
   table.respostas-grid th:last-child,
@@ -134,7 +132,6 @@
   table.respostas-grid thead th:first-child,
   table.respostas-grid thead th:last-child { z-index: 4; background: #f1f5f9; }
 
-  /* Células otimizadas (tamanho compacto para caber na tela) */
   .cell-q {
     width: 30px; height: 30px; padding: 0; border: 1.5px solid var(--border);
     background: #fff; font-weight: 700; font-size: .85rem; text-align: center;
@@ -275,18 +272,18 @@
 
         <hr class="border-secondary my-3">
 
-        <button class="btn btn-primary btn-sm w-100 mb-2" onclick="carregarTudo()"><i class="bi bi-arrow-clockwise"></i> Recarregar</button>
-        <button class="btn btn-outline-light btn-sm w-100 mb-2" onclick="exportarXLSX()"><i class="bi bi-file-earmark-excel"></i> Exportar .xlsx</button>
+        <button class="btn btn-primary btn-sm w-100 mb-2" onclick="carregarDadosFiltro()"><i class="bi bi-arrow-clockwise"></i> Recarregar</button>
+        <button class="btn btn-outline-light btn-sm w-100 mb-2 d-none" id="btnExportar" onclick="exportarXLSX()"><i class="bi bi-file-earmark-excel"></i> Exportar .xlsx</button>
         <button class="btn btn-outline-light btn-sm w-100 mb-2" onclick="voltarHome()"><i class="bi bi-house"></i> Início</button>
         <button class="btn btn-danger btn-sm w-100 d-none" id="btnSair" onclick="logout()"><i class="bi bi-box-arrow-right"></i> Sair</button>
 
-        <div class="mt-3 text-center small text-secondary" id="statusApi">Conectado</div>
+        <div class="mt-3 text-center small text-secondary" id="statusApi">Pronto</div>
       </div>
-    </aside>
+    </sidebar>
 
     <main class="content" id="main-content" tabindex="-1">
       <div class="alert alert-primary py-2 px-3 mb-3 d-flex align-items-center justify-content-between flex-wrap gap-2 small" id="resumoFiltro">
-        <div><i class="bi bi-info-circle-fill me-1"></i> <span id="textoFiltro">Selecione todos os filtros para começar.</span></div>
+        <div><i class="bi bi-info-circle-fill me-1"></i> <span id="textoFiltro">Selecione todos os 4 filtros na barra lateral para carregar e iniciar.</span></div>
       </div>
 
       <div class="card-modern p-3 mb-3">
@@ -331,7 +328,7 @@
             <table class="table table-sm respostas-grid mb-0" id="tabelaRespostas">
               <thead>
                 <tr id="theadRow">
-                  <th>Reg.</th>
+                  <th>#</th>
                   <!-- Q1..Q24 inseridas via JS -->
                   <th>Nota</th>
                   <th>Ações</th>
@@ -366,16 +363,16 @@
           </div>
         </section>
 
-        <!-- GERENCIAMENTO -->
+        <!-- GERENCIAMENTO (APENAS ADMIN) -->
         <section class="tab-pane fade" id="tab-gerenciamento">
           <div class="row g-3 mb-3">
-            <div class="col-md-3"><div class="stat-card"><small>Escolas</small><h3 id="gerEscolas">0</h3></div></div>
+            <div class="col-md-3"><div class="stat-card"><small>Escolas Únicas</small><h3 id="gerEscolas">0</h3></div></div>
             <div class="col-md-3"><div class="stat-card" style="border-left-color:#7c3aed"><small>Turmas Ativas</small><h3 id="gerTurmas">0</h3></div></div>
-            <div class="col-md-3"><div class="stat-card" style="border-left-color:#10b981"><small>Total Enviado</small><h3 id="gerEnviados">0</h3></div></div>
-            <div class="col-md-3"><div class="stat-card" style="border-left-color:#f59e0b"><small>Média Global</small><h3 id="gerMediaGlobal">0</h3></div></div>
+            <div class="col-md-3"><div class="stat-card" style="border-left-color:#10b981"><small>Total Registros Banco</small><h3 id="gerEnviados">0</h3></div></div>
+            <div class="col-md-3"><div class="stat-card" style="border-left-color:#f59e0b"><small>Média Global Geral</small><h3 id="gerMediaGlobal">0</h3></div></div>
           </div>
           <div class="card-modern p-3">
-            <h6 class="mb-3 fw-bold"><i class="bi bi-table"></i> Consolidado por Escola / Turma / Disciplina / Série</h6>
+            <h6 class="mb-3 fw-bold"><i class="bi bi-table"></i> Consolidado Geral da Planilha</h6>
             <div class="table-responsive">
               <table class="table table-sm table-striped mb-0" id="tabelaGerenciamento">
                 <thead class="table-light">
@@ -407,73 +404,35 @@
 <script>
 /* ==================== CONFIGURAÇÃO E LISTA DE ESCOLAS ==================== */
 const CONFIG = {
-  API_URL: 'https://script.google.com/macros/s/AKfycbx1yJgEj84h-bxGe-_YHvHca5y5TaWTEx8tEjB_FhG7FJ3E2kQk6TGEXTQQEx44ig/exec', // Cole sua URL /exec aqui
+  API_URL: 'https://script.google.com/macros/s/AKfycbx1yJgEj84h-bxGe-_YHvHca5y5TaWTEx8tEjB_FhG7FJ3E2kQk6TGEXTQQEx44ig/exec',
   TOTAL_QUESTOES: 24,
   LINHAS_PADRAO: 35,
-    
-  // Lista oficial de escolas atualizada:
+  
   ESCOLAS: [
-    'ADAUTO BEZERRA EMEF CEL',
-    'ADAUTO FERREIRA LIMA EMEIEF',
-    'ALMIR FREITAS DUTRA EMEIEF PREFEITO',
-    'ANA BEATRIZ MACEDO TAVARES MARQUES EMEF ESTUDANTE',
-    'ANTONIO DE ALBUQUERQUE SOUSA FILHO EMEIEF',
-    'ANTONIO GONDIM DE LIMA EMEIEF',
-    'BENEDITO GOMES DA SILVA EMEIEF',
-    'CARLOS JEREISSATI EMEIEF SENADOR',
-    'CESAR CALS DE OLIVEIRA FILHO ECIM GOVERNADOR',
-    'CESAR CALS NETO EMEIEF',
-    'CEZARINA DE OLIVEIRA GOMES EMEIEF PROFª',
-    'CONSTRUINDO O SABER MARIA ISIS MENEZES ANDRADE EMEIEF',
-    'DULCE EMEIEF IRMA',
-    'EDSON QUEIROZ EMEIEF',
-    'EDWIRGES EMEIEF SANTA',
-    'ELIAS SILVA OLIVEIRA EMEIEF',
-    'EVANDRO AYRES DE MOURA EMEF',
-    'FRANCISCA FLORENCIA DA SILVA EMEIEF PROFª',
-    'FRANCISCO ANTONIO FONTENELE EMEIEF',
-    'FRANCISCO BARBOSA EMEIEF COMISSARIO',
-    'FRANCISCO TABOZA FILHO EMEF',
-    'GENCIANO GUERREIRO DE BRITO EMEIEF',
-    'HELDER PESSOA CAMARA EMEIEF DOM',
-    'HERBERT JOSE DE SOUZA BETINHO EMEIEF',
-    'INTEGRANDO O SABER EMEIEF',
-    'JOAO MAGALHAES DE OLIVEIRA EMEIEF',
-    'JOAQUIM AGUIAR EMEIEF',
-    'JOSE ASSIS DE OLIVEIRA EMEIEF',
-    'JOSE BELISARIO DE SOUSA EMEF',
-    'JOSE DANTAS SOBRINHO ECIM',
-    'JOSE DE BORBA VASCONCELOS ECIM DR',
-    'JOSE MARIA BARROS PINHO ECIM PROFESSOR',
-    'JOSE MARIO BARBOSA ECIM',
-    'JOSE MARTINS RODRIGUES EMEIEF DEPUTADO',
-    'JOSE NOGUEIRA MOTA EMEIEF',
-    'LUIZ GONZAGA DOS SANTOS EMEIEF',
-    'MANOEL MOREIRA LIMA EMEIEF',
-    'MANOEL RODRIGUES PINHEIRO DE MELO EMEIEF',
-    'MANOEL ROSEO LANDIM ECIM',
-    'MARIA DE LOURDES SILVA EMEF PROFª',
-    'MARIA DO SOCORRO VIANA FREITAS EMEIEF PROFª',
-    'MARIA PEREIRA DA SILVA ECIM',
-    'NAPOLEAO BONAPARTE VIANA EMEIEF',
-    'NARCISO PESSOA DE ARAUJO EMEIEF',
-    'NORBERTO ALVES BATALHA EMEIEF',
-    'NORMA CELIA PINHEIRO CRISPIM EMEIEF PROFª',
-    'POVO PITAGUARI EMIEB DO',
-    'RACHEL DE QUEIROZ ECIM',
-    'RAIMUNDO NOGUEIRA DA COSTA ECIM',
-    'RODOLFO TEOFILO ECIM',
-    'RUI BARBOSA EMEIEF',
-    'SINFRONIO PEIXOTO DE MORAIS EMEIEF',
-    'TANCREDO NEVES ECIM PRESIDENTE',
-    'TEREZA DE CALCUTA EMEF MADRE',
-    'ULYSSES GUIMARAES EMEF DEPUTADO',
-    'VALDENIA ACELINO DA SILVA ECIM'
+    'ADAUTO BEZERRA EMEF CEL', 'ADAUTO FERREIRA LIMA EMEIEF', 'ALMIR FREITAS DUTRA EMEIEF PREFEITO',
+    'ANA BEATRIZ MACEDO TAVARES MARQUES EMEF ESTUDANTE', 'ANTONIO DE ALBUQUERQUE SOUSA FILHO EMEIEF',
+    'ANTONIO GONDIM DE LIMA EMEIEF', 'BENEDITO GOMES DA SILVA EMEIEF', 'CARLOS JEREISSATI EMEIEF SENADOR',
+    'CESAR CALS DE OLIVEIRA FILHO ECIM GOVERNADOR', 'CESAR CALS NETO EMEIEF', 'CEZARINA DE OLIVEIRA GOMES EMEIEF PROFª',
+    'CONSTRUINDO O SABER MARIA ISIS MENEZES ANDRADE EMEIEF', 'DULCE EMEIEF IRMA', 'EDSON QUEIROZ EMEIEF',
+    'EDWIRGES EMEIEF SANTA', 'ELIAS SILVA OLIVEIRA EMEIEF', 'EVANDRO AYRES DE MOURA EMEF',
+    'FRANCISCA FLORENCIA DA SILVA EMEIEF PROFª', 'FRANCISCO ANTONIO FONTENELE EMEIEF', 'FRANCISCO BARBOSA EMEIEF COMISSARIO',
+    'FRANCISCO TABOZA FILHO EMEF', 'GENCIANO GUERREIRO DE BRITO EMEIEF', 'HELDER PESSOA CAMARA EMEIEF DOM',
+    'HERBERT JOSE DE SOUZA BETINHO EMEIEF', 'INTEGRANDO O SABER EMEIEF', 'JOAO MAGALHAES DE OLIVEIRA EMEIEF',
+    'JOAQUIM AGUIAR EMEIEF', 'JOSE ASSIS DE OLIVEIRA EMEIEF', 'JOSE BELISARIO DE SOUSA EMEF',
+    'JOSE DANTAS SOBRINHO ECIM', 'JOSE DE BORBA VASCONCELOS ECIM DR', 'JOSE MARIA BARROS PINHO ECIM PROFESSOR',
+    'JOSE MARIO BARBOSA ECIM', 'JOSE MARTINS RODRIGUES EMEIEF DEPUTADO', 'JOSE NOGUEIRA MOTA EMEIEF',
+    'LUIZ GONZAGA DOS SANTOS EMEIEF', 'MANOEL MOREIRA LIMA EMEIEF', 'MANOEL RODRIGUES PINHEIRO DE MELO EMEIEF',
+    'MANOEL ROSEO LANDIM ECIM', 'MARIA DE LOURDES SILVA EMEF PROFª', 'MARIA DO SOCORRO VIANA FREITAS EMEIEF PROFª',
+    'MARIA PEREIRA DA SILVA ECIM', 'NAPOLEAO BONAPARTE VIANA EMEIEF', 'NARCISO PESSOA DE ARAUJO EMEIEF',
+    'NORBERTO ALVES BATALHA EMEIEF', 'NORMA CELIA PINHEIRO CRISPIM EMEIEF PROFª', 'POVO PITAGUARI EMIEB DO',
+    'RACHEL DE QUEIROZ ECIM', 'RAIMUNDO NOGUEIRA DA COSTA ECIM', 'RODOLFO TEOFILO ECIM',
+    'RUI BARBOSA EMEIEF', 'SINFRONIO PEIXOTO DE MORAIS EMEIEF', 'TANCREDO NEVES ECIM PRESIDENTE',
+    'TEREZA DE CALCUTA EMEF MADRE', 'ULYSSES GUIMARAES EMEF DEPUTADO', 'VALDENIA ACELINO DA SILVA ECIM'
   ],
 
-  TURMAS: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N'],
-  DISCIPLINAS: ['Língua Portuguesa', 'Matemática'],
-  SERIES: ['1º Ano', '4º Ano', '8º Ano'],
+  TURMAS: ['A', 'B', 'C', 'D', 'E', 'F'],
+  DISCIPLINAS: ['Língua Portuguesa', 'Matemática', 'Ciências', 'História', 'Geografia'],
+  SERIES: ['1º Ano', '2º Ano', '3º Ano', '4º Ano', '5º Ano', '6º Ano', '7º Ano', '8º Ano', '9º Ano'],
   ADMIN_USER: 'admin',
   ADMIN_PASS: '@admin'
 };
@@ -513,7 +472,7 @@ document.addEventListener('DOMContentLoaded', () => {
   popularSelect('selSerie', CONFIG.SERIES);
 
   ['selEscola', 'selTurma', 'selDisciplina', 'selSerie'].forEach(id => {
-    document.getElementById(id).addEventListener('change', onFiltroChange);
+    document.getElementById(id).addEventListener('change', carregarDadosFiltro);
   });
 
   montarCabecalhoTabela();
@@ -559,16 +518,21 @@ function showView(name) {
 function abrirSecao(secao) {
   if (secao === 'acompanhar' && !autenticado) { solicitarLogin(); return; }
   showView('app');
+  
+  // Controle de visibilidade de abas/botões exclusivos de admin
   document.getElementById('tabGerItem').classList.toggle('d-none', !autenticado);
   document.getElementById('btnSair').classList.toggle('d-none', !autenticado);
-
-  if (dadosGlobais.length === 0) carregarTudo();
+  document.getElementById('btnExportar').classList.toggle('d-none', !autenticado);
 
   setTimeout(() => {
     const map = { insercao: '#tab-insercao', dashboard: '#tab-dashboard', acompanhar: '#tab-gerenciamento' };
     const btn = document.querySelector(`[data-bs-target="${map[secao]}"]`);
     if (btn) btn.click();
   }, 50);
+
+  if (secao === 'acompanhar' && autenticado) {
+    carregarDadosGlobaisAdmin();
+  }
 }
 
 function voltarHome() { showView('home'); document.getElementById('sidebar').classList.remove('mobile-open'); }
@@ -592,45 +556,62 @@ function logout() {
   autenticado = false;
   document.getElementById('tabGerItem').classList.add('d-none');
   document.getElementById('btnSair').classList.add('d-none');
+  document.getElementById('btnExportar').classList.add('d-none');
   voltarHome();
 }
 
-async function carregarTudo() {
+/* CARREGAR DADOS SOMENTE QUANDO TODOS OS FILTROS FOREM SELECIONADOS */
+async function carregarDadosFiltro() {
+  if (!filtrosCompletos()) {
+    document.getElementById('textoFiltro').innerHTML = 'Selecione todos os 4 filtros na barra lateral para carregar.';
+    renderizarTabela([]);
+    atualizarProgresso(0);
+    return;
+  }
+
+  const f = getFiltros();
+  document.getElementById('textoFiltro').innerHTML = `<strong>${f.escola}</strong> · Turma <strong>${f.turma}</strong> · <strong>${f.disciplina}</strong> · <strong>${f.serie}</strong>`;
+
   setLoading(true);
   try {
     const resp = await api('all');
     if (!resp.success) throw new Error(resp.message || 'Erro na API');
     dadosGlobais = resp.data || [];
-    document.getElementById('statusApi').innerHTML = `<i class="bi bi-circle-fill text-success"></i> ${dadosGlobais.length} registros`;
-    onFiltroChange();
+    
+    const filtrados = dadosGlobais.filter(r =>
+      r.Escola === f.escola &&
+      r.Turma === f.turma &&
+      r.Disciplina === f.disciplina &&
+      r.Serie === f.serie
+    );
+
+    totalLinhasAtual = Math.max(CONFIG.LINHAS_PADRAO, filtrados.length + 5);
+    renderizarTabela(filtrados);
+    atualizarProgresso(filtrados.length);
+    atualizarDashboard();
+    document.getElementById('statusApi').innerHTML = `<i class="bi bi-circle-fill text-success"></i> Sincronizado`;
   } catch (err) {
     console.error(err);
-    document.getElementById('statusApi').innerHTML = `<i class="bi bi-circle-fill text-danger"></i> Erro na API`;
-    toastErr('Falha ao carregar dados da API.');
+    document.getElementById('statusApi').innerHTML = `<i class="bi bi-circle-fill text-danger"></i> Erro`;
+    toastErr('Falha ao buscar dados.');
   } finally {
     setLoading(false);
   }
 }
 
-function onFiltroChange() {
-  const f = getFiltros();
-  const filtrados = dadosGlobais.filter(r =>
-    (!f.escola || r.Escola === f.escola) &&
-    (!f.turma || r.Turma === f.turma) &&
-    (!f.disciplina || r.Disciplina === f.disciplina) &&
-    (!f.serie || r.Serie === f.serie)
-  );
-
-  const txt = filtrosCompletos()
-    ? `<strong>${f.escola}</strong> · Turma <strong>${f.turma}</strong> · <strong>${f.disciplina}</strong> · <strong>${f.serie}</strong>`
-    : 'Selecione todos os 4 filtros na barra lateral para liberar o salvamento.';
-  document.getElementById('textoFiltro').innerHTML = txt;
-
-  totalLinhasAtual = Math.max(CONFIG.LINHAS_PADRAO, filtrados.length + 5);
-  renderizarTabela(filtrados);
-  atualizarProgresso(filtrados.length);
-  atualizarDashboard();
-  if (autenticado) atualizarGerenciamento();
+async function carregarDadosGlobaisAdmin() {
+  setLoading(true);
+  try {
+    const resp = await api('all');
+    if (resp.success) {
+      dadosGlobais = resp.data || [];
+      atualizarGerenciamento();
+    }
+  } catch (e) {
+    console.error(e);
+  } finally {
+    setLoading(false);
+  }
 }
 
 function atualizarProgresso(enviados) {
@@ -670,7 +651,7 @@ function criarLinha(idx, reg) {
   }
 
   const tdNum = document.createElement('td');
-  tdNum.textContent = '#' + String(idx + 1).padStart(2, '0');
+  tdNum.textContent = idx + 1; // Número simples de chamada (1, 2, 3...)
   tr.appendChild(tdNum);
 
   let acertos = 0;
@@ -681,7 +662,7 @@ function criarLinha(idx, reg) {
     inp.inputMode = 'numeric';
     inp.maxLength = 1;
     inp.className = 'cell-q';
-    inp.dataset.q = (q - 1); // 5) Correção do mapeamento de Q1 (índice 0) até Q24 (índice 23)
+    inp.dataset.q = (q - 1);
 
     if (reg) {
       const val = reg['Q' + q];
@@ -711,6 +692,10 @@ function criarLinha(idx, reg) {
 }
 
 function adicionarLinhaExtra() {
+  if (!filtrosCompletos()) {
+    toastWarn('Selecione todos os filtros primeiro.');
+    return;
+  }
   const tbody = document.getElementById('tbodyRespostas');
   const novaLinha = criarLinha(totalLinhasAtual, null);
   tbody.appendChild(novaLinha);
@@ -774,7 +759,6 @@ function recalcularNotaLinha(rowIdx) {
 
 function lerRespostasLinha(tr) {
   const inputs = [...tr.querySelectorAll('.cell-q')];
-  // Coleta estritamente ordenada de 0 a 23 (Q1 a Q24)
   const respostas = inputs.map(i => {
     const v = i.value.trim();
     return (v === '0' || v === '1') ? Number(v) : 0;
@@ -786,10 +770,9 @@ function lerRespostasLinha(tr) {
   return { respostas, preenchidas };
 }
 
-/* 1) 4) SALVAMENTO OTIMIZADO COM RESPOSTA RÁPIDA (Optimistic UI) */
 async function salvarLinha(rowIdx) {
   if (!filtrosCompletos()) {
-    toastWarn('Selecione Escola, Turma, Disciplina e Série antes de salvar.');
+    toastWarn('Selecione todos os filtros antes de salvar.');
     return;
   }
 
@@ -797,7 +780,7 @@ async function salvarLinha(rowIdx) {
   const { respostas, preenchidas } = lerRespostasLinha(tr);
 
   if (preenchidas < CONFIG.TOTAL_QUESTOES) {
-    toastWarn(`Preencha todas as ${CONFIG.TOTAL_QUESTOES} questões (faltam ${CONFIG.TOTAL_QUESTOES - preenchidas}).`);
+    toastWarn(`Preencha todas as ${CONFIG.TOTAL_QUESTOES} questões.`);
     return;
   }
 
@@ -805,29 +788,27 @@ async function salvarLinha(rowIdx) {
   const action = idExistente ? 'update' : 'save';
   const payload = { ...getFiltros(), respostas, ...(idExistente ? { id: idExistente } : {}) };
 
-  // Atualização visual imediata (Sem esperar a API responder na tela)
   tr.classList.add('row-saved');
   tr.classList.remove('row-editing');
   tr.querySelectorAll('.cell-q').forEach(c => c.readOnly = true);
   tr.lastElementChild.innerHTML = `
     <button class="btn btn-warning btn-xs py-1 px-1 me-1" onclick="habilitarEdicao(${rowIdx})" title="Editar"><i class="bi bi-pencil"></i></button>
     <button class="btn btn-danger btn-xs py-1 px-1" onclick="excluirLinha(${rowIdx})" title="Excluir"><i class="bi bi-trash"></i></button>`;
-  toastOk(idExistente ? 'Atualizado com sucesso!' : 'Salvo com sucesso!');
+  toastOk(idExistente ? 'Atualizado!' : 'Salvo!');
 
-  // Executa o envio em segundo plano
   api(action, payload).then(resp => {
     if (!resp.success) throw new Error(resp.message);
     if (resp.id) tr.dataset.id = resp.id;
-    carregarTudoSilencioso();
+    carregarDadosFiltro();
   }).catch(err => {
-    toastErr('Erro ao salvar no Sheets: ' + err.message);
-    carregarTudo(); // Reverte em caso de falha crítica
+    toastErr('Erro ao salvar: ' + err.message);
+    carregarDadosFiltro();
   });
 }
 
 async function salvarTodos() {
   if (!filtrosCompletos()) {
-    toastWarn('Selecione todos os filtros antes de salvar.');
+    toastWarn('Selecione todos os filtros.');
     return;
   }
 
@@ -839,19 +820,17 @@ async function salvarTodos() {
     const { respostas, preenchidas } = lerRespostasLinha(tr);
     if (preenchidas === 0) continue;
     if (preenchidas < CONFIG.TOTAL_QUESTOES) {
-      toastWarn(`O registro #${Number(tr.dataset.rowIdx) + 1} está incompleto.`);
+      toastWarn(`Linha #${Number(tr.dataset.rowIdx) + 1} incompleta.`);
       return;
     }
     pendentes.push({ tr, respostas, id: tr.dataset.id || null });
   }
 
   if (pendentes.length === 0) {
-    toastWarn('Nenhum registro pendente para salvar.');
+    toastWarn('Nenhum registro pendente.');
     return;
   }
 
-  toastOk(`${pendentes.length} registro(s) processando...`);
-  
   for (const item of pendentes) {
     item.tr.classList.add('row-saved');
     item.tr.classList.remove('row-editing');
@@ -867,11 +846,11 @@ async function salvarTodos() {
       const resp = await api(action, { ...getFiltros(), respostas: item.respostas, ...(item.id ? { id: item.id } : {}) });
       if (resp.id) item.tr.dataset.id = resp.id;
     }
-    toastOk('Lote salvo com sucesso!');
-    carregarTudoSilencioso();
+    toastOk('Lote salvo!');
+    carregarDadosFiltro();
   } catch (err) {
-    toastErr('Erro ao salvar lote: ' + err.message);
-    carregarTudo();
+    toastErr('Erro no lote: ' + err.message);
+    carregarDadosFiltro();
   }
 }
 
@@ -889,7 +868,6 @@ async function excluirLinha(rowIdx) {
   const id = tr.dataset.id;
   
   if (!id) {
-    // Se não foi salvo no servidor ainda, apenas limpa a linha localmente
     tr.querySelectorAll('.cell-q').forEach(c => { c.value = ''; c.classList.remove('val-0', 'val-1'); });
     recalcularNotaLinha(rowIdx);
     toastOk('Linha limpa.');
@@ -898,7 +876,7 @@ async function excluirLinha(rowIdx) {
 
   const conf = await Swal.fire({
     icon: 'warning', title: 'Excluir registro?',
-    text: 'Esta ação removerá a linha permanentemente da planilha.',
+    text: 'Esta ação removerá permanentemente da planilha.',
     showCancelButton: true, confirmButtonText: 'Sim, excluir', cancelButtonText: 'Cancelar',
     confirmButtonColor: '#ef4444'
   });
@@ -908,10 +886,10 @@ async function excluirLinha(rowIdx) {
   try {
     const resp = await api('delete', { id });
     if (!resp.success) throw new Error(resp.message);
-    toastOk('Registro excluído.');
-    await carregarTudo();
+    toastOk('Excluído.');
+    carregarDadosFiltro();
   } catch (err) {
-    toastErr('Erro ao excluir: ' + err.message);
+    toastErr('Erro: ' + err.message);
   } finally {
     setLoading(false);
   }
@@ -925,19 +903,7 @@ function limparNaoSalvos() {
     });
     recalcularNotaLinha(tr.dataset.rowIdx);
   });
-  toastOk('Linhas não salvas limpas.');
-}
-
-async function carregarTudoSilencioso() {
-  try {
-    const resp = await api('all');
-    if (resp.success) {
-      dadosGlobais = resp.data || [];
-      document.getElementById('statusApi').innerHTML = `<i class="bi bi-circle-fill text-success"></i> ${dadosGlobais.length} registros`;
-      atualizarDashboard();
-      if (autenticado) atualizarGerenciamento();
-    }
-  } catch (e) { console.error(e); }
+  toastOk('Não salvos limpos.');
 }
 
 function atualizarDashboard() {
@@ -991,7 +957,7 @@ function renderChart(id, type, labels, datasets) {
 
 function atualizarGerenciamento() {
   const escolas = new Set(dadosGlobais.map(r => r.Escola));
-  const turmas = new Set(dadosGlobsigns = dadosGlobais.map(r => `${r.Escola}-${r.Turma}`));
+  const turmas = new Set(dadosGlobais.map(r => `${r.Escola}-${r.Turma}`));
   document.getElementById('gerEscolas').textContent = escolas.size;
   document.getElementById('gerTurmas').textContent = turmas.size;
   document.getElementById('gerEnviados').textContent = dadosGlobais.length;
@@ -1011,7 +977,7 @@ function atualizarGerenciamento() {
 
   let somaMedia = 0;
   const listaGrupos = Object.values(grupos);
-  listaGrupos.indexes = listaGrupos.forEach(g => {
+  listaGrupos.forEach(g => {
     const media = (g.acertos / g.qtd).toFixed(1);
     const pct = Math.round((g.acertos / (g.qtd * CONFIG.TOTAL_QUESTOES)) * 100);
     somaMedia += Number(media);
