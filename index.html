@@ -395,22 +395,45 @@
             <div class="col-lg-6"><div class="card-modern p-3"><h6 class="mb-3 fw-bold">Acertos vs Erros Global</h6><div class="chart-box"><canvas id="chartPizza"></canvas></div></div></div>
           </div>
 
-          <!-- Relatório Consolidado Completo por Escolas e Turmas -->
+          <!-- RELATÓRIO 1: POR ESCOLA -->
           <div class="card-modern p-3 mb-4">
             <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-              <h5 class="fw-bold m-0"><i class="bi bi-file-earmark-bar-graph"></i> Relatório Consolidado por Escola e Turma</h5>
-              <button class="btn btn-danger btn-sm fw-bold" onclick="exportarPDFGeral()">
-                <i class="bi bi-file-earmark-pdf"></i> Baixar Relatório em PDF
+              <h5 class="fw-bold m-0"><i class="bi bi-building"></i> Relatório Consolidado por Escola</h5>
+              <button class="btn btn-danger btn-sm fw-bold" onclick="exportarPDFEscola()">
+                <i class="bi bi-file-earmark-pdf"></i> PDF Escolas
               </button>
             </div>
             <div class="table-responsive">
-              <table class="table table-sm table-striped mb-0" id="tabelaRelatorioAdmin">
+              <table class="table table-sm table-striped mb-0" id="tabelaRelatorioEscola">
+                <thead class="table-dark">
+                  <tr>
+                    <th>Escola</th>
+                    <th>Qtd Registros</th>
+                    <th>Média de Acertos</th>
+                    <th>% de Acerto</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- RELATÓRIO 2: POR TURMA (NOVA ABA/SEÇÃO) -->
+          <div class="card-modern p-3 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+              <h5 class="fw-bold m-0"><i class="bi bi-people-fill"></i> Relatório Detalhado por Turma</h5>
+              <button class="btn btn-danger btn-sm fw-bold" onclick="exportarPDFTurma()">
+                <i class="bi bi-file-earmark-pdf"></i> PDF Turmas
+              </button>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-sm table-striped mb-0" id="tabelaRelatorioTurma">
                 <thead class="table-dark">
                   <tr>
                     <th>Escola</th>
                     <th>Turma</th>
-                    <th>Disciplina</th>
                     <th>Série</th>
+                    <th>Disciplina</th>
                     <th>Qtd Registros</th>
                     <th>Média de Acertos</th>
                     <th>% de Acerto</th>
@@ -476,11 +499,10 @@ let charts = {};
 let autenticado = false;
 let totalLinhasAtual = CONFIG.LINHAS_PADRAO;
 
-// Função dinâmica para retornar o total de questões com base na série selecionada
 function getTotalQuestoes() {
   const serie = document.getElementById('selSerie').value;
   if (serie === '4º Ano') return 22;
-  return 24; // 8º Ano e demais séries padrão
+  return 24;
 }
 
 const Toast = Swal.mixin({
@@ -603,7 +625,6 @@ function logout() {
   voltarHome();
 }
 
-/* FUNÇÕES DE ACESSIBILIDADE */
 function alternarTema(tema) {
   document.body.classList.remove('theme-dark', 'theme-highcontrast');
   if (tema === 'dark') document.body.classList.add('theme-dark');
@@ -759,7 +780,6 @@ function adicionarLinhaExtra() {
 }
 
 function onCellKeyDown(e, rowIdx, qIdx) {
-  const totalQ = getTotalQuestoes();
   const inp = e.target;
   if (inp.readOnly) return;
 
@@ -975,42 +995,69 @@ function atualizarGerenciamentoCompleto() {
   document.getElementById('gerTurmas').textContent = turmasSet.size;
   document.getElementById('gerEnviados').textContent = dadosGlobais.length;
 
-  const grupos = {};
+  // 1. Processar dados para Relatório por Escola
+  const gruposEscola = {};
+  // 2. Processar dados para Relatório por Turma
+  const gruposTurma = {};
+
   dadosGlobais.forEach(r => {
-    const chave = `${r.Escola}|${r.Turma}|${r.Disciplina}|${r.Serie}`;
-    if (!grupos[chave]) {
-      grupos[chave] = { escola: r.Escola, turma: r.Turma, disciplina: r.Disciplina, serie: r.Serie, qtd: 0, acertos: 0, totalPossivel: 0 };
-    }
-    grupos[chave].qtd++;
-    
-    // Calcula o total de questões considerando a série do registro
     const maxQ = (r.Serie === '4º Ano') ? 22 : 24;
+    let acertosRegistro = 0;
     for (let q = 1; q <= maxQ; q++) {
-      grupos[chave].acertos += Number(r['Q' + q]) || 0;
-      grupos[chave].totalPossivel++;
+      acertosRegistro += Number(r['Q' + q]) || 0;
     }
+
+    // Agrupamento Escola
+    if (!gruposEscola[r.Escola]) {
+      gruposEscola[r.Escola] = { qtd: 0, acertos: 0, totalPossivel: 0 };
+    }
+    gruposEscola[r.Escola].qtd++;
+    gruposEscola[r.Escola].acertos += acertosRegistro;
+    gruposEscola[r.Escola].totalPossivel += maxQ;
+
+    // Agrupamento Turma
+    const chaveTurma = `${r.Escola}|${r.Turma}|${r.Serie}|${r.Disciplina}`;
+    if (!gruposTurma[chaveTurma]) {
+      gruposTurma[chaveTurma] = { escola: r.Escola, turma: r.Turma, serie: r.Serie, disciplina: r.Disciplina, qtd: 0, acertos: 0, totalPossivel: 0 };
+    }
+    gruposTurma[chaveTurma].qtd++;
+    gruposTurma[chaveTurma].acertos += acertosRegistro;
+    gruposTurma[chaveTurma].totalPossivel += maxQ;
   });
 
-  const tbody = document.querySelector('#tabelaRelatorioAdmin tbody');
-  tbody.innerHTML = '';
-  
-  let somaMedia = 0;
+  // Preencher Tabela Relatório por Escola
+  const tbodyEscola = document.querySelector('#tabelaRelatorioEscola tbody');
+  tbodyEscola.innerHTML = '';
   let totalAcertosGeral = 0;
   let totalQuestoesGeral = 0;
 
-  const listaGrupos = Object.values(grupos);
-  listaGrupos.forEach(g => {
+  Object.entries(gruposEscola).forEach(([escola, g]) => {
     const media = (g.acertos / g.qtd).toFixed(1);
     const pct = g.totalPossivel ? Math.round((g.acertos / g.totalPossivel) * 100) : 0;
-    somaMedia += Number(media);
     totalAcertosGeral += g.acertos;
     totalQuestoesGeral += g.totalPossivel;
 
-    tbody.innerHTML += `<tr>
+    tbodyEscola.innerHTML += `<tr>
+      <td class="text-start fw-semibold">${escola}</td>
+      <td>${g.qtd}</td>
+      <td>${media}</td>
+      <td><strong>${pct}%</strong></td>
+    </tr>`;
+  });
+
+  // Preencher Tabela Relatório por Turma
+  const tbodyTurma = document.querySelector('#tabelaRelatorioTurma tbody');
+  tbodyTurma.innerHTML = '';
+
+  Object.values(gruposTurma).forEach(g => {
+    const media = (g.acertos / g.qtd).toFixed(1);
+    const pct = g.totalPossivel ? Math.round((g.acertos / g.totalPossivel) * 100) : 0;
+
+    tbodyTurma.innerHTML += `<tr>
       <td class="text-start fw-semibold">${g.escola}</td>
       <td><strong>${g.turma}</strong></td>
-      <td>${g.disciplina}</td>
       <td>${g.serie}</td>
+      <td>${g.disciplina}</td>
       <td>${g.qtd}</td>
       <td>${media}</td>
       <td><strong>${pct}%</strong></td>
@@ -1024,17 +1071,8 @@ function atualizarGerenciamentoCompleto() {
   dadosGlobais.forEach(r => { turmasCont[r.Turma] = (turmasCont[r.Turma] || 0) + 1; });
   renderChart('chartTurmas', 'bar', Object.keys(turmasCont), [{ label: 'Registros por Turma', data: Object.values(turmasCont), backgroundColor: '#06b6d4' }]);
 
-  let totalAcertosTotal = 0;
-  let totalQuestoesTotalCalc = 0;
-  dadosGlobais.forEach(r => {
-    const maxQ = (r.Serie === '4º Ano') ? 22 : 24;
-    for (let q = 1; q <= maxQ; q++) {
-      totalAcertosTotal += Number(r['Q' + q]) || 0;
-      totalQuestoesTotalCalc++;
-    }
-  });
-  const errosGlobais = totalQuestoesTotalCalc - totalAcertosTotal;
-  renderChart('chartPizza', 'doughnut', ['Acertos', 'Erros'], [{ data: [totalAcertosTotal, errosGlobais], backgroundColor: ['#10b981', '#ef4444'] }]);
+  const errosGlobais = totalQuestoesGeral - totalAcertosGeral;
+  renderChart('chartPizza', 'doughnut', ['Acertos', 'Erros'], [{ data: [totalAcertosGeral, errosGlobais], backgroundColor: ['#10b981', '#ef4444'] }]);
 }
 
 function renderChart(id, type, labels, datasets) {
@@ -1052,54 +1090,79 @@ function exportarXLSX() {
   XLSX.writeFile(wb, 'avaliacao_respostas.xlsx');
 }
 
-function exportarPDFGeral() {
-  if (!dadosGlobais.length) {
-    toastWarn('Não há dados carregados para gerar o relatório PDF.');
-    return;
-  }
+function exportarPDFEscola() {
+  if (!dadosGlobais.length) { toastWarn('Sem dados para gerar PDF.'); return; }
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF('landscape');
 
   doc.setFontSize(16);
   doc.setTextColor(40, 40, 40);
-  doc.text('Relatório Consolidado Geral - Sistema de Avaliação', 14, 20);
-
+  doc.text('Relatório Consolidado por Escola', 14, 20);
   doc.setFontSize(10);
   doc.setTextColor(100, 100, 100);
   doc.text(`Gerado em: ${new Date().toLocaleDateString()} às ${new Date().toLocaleTimeString()}`, 14, 26);
 
-  const colunas = ['Escola', 'Turma', 'Disciplina', 'Série', 'Qtd Registros', 'Média Acertos', '% Acerto'];
+  const grupos = {};
+  dadosGlobais.forEach(r => {
+    const maxQ = (r.Serie === '4º Ano') ? 22 : 24;
+    let acertosRegistro = 0;
+    for (let q = 1; q <= maxQ; q++) acertosRegistro += Number(r['Q' + q]) || 0;
+
+    if (!grupos[r.Escola]) grupos[r.Escola] = { qtd: 0, acertos: 0, totalPossivel: 0 };
+    grupos[r.Escola].qtd++;
+    grupos[r.Escola].acertos += acertosRegistro;
+    grupos[r.Escola].totalPossivel += maxQ;
+  });
+
+  const colunas = ['Escola', 'Qtd Registros', 'Média de Acertos', '% de Acerto'];
   const linhas = [];
+  Object.entries(grupos).forEach(([escola, g]) => {
+    const media = (g.acertos / g.qtd).toFixed(1);
+    const pct = g.totalPossivel ? Math.round((g.acertos / g.totalPossivel) * 100) + '%' : '0%';
+    linhas.push([escola, g.qtd, media, pct]);
+  });
+
+  doc.autoTable({ head: [colunas], body: linhas, startY: 32, theme: 'striped', headStyles: { fillColor: [79, 70, 229] } });
+  doc.save('relatorio_por_escola.pdf');
+  toastOk('PDF por Escola gerado!');
+}
+
+function exportarPDFTurma() {
+  if (!dadosGlobais.length) { toastWarn('Sem dados para gerar PDF.'); return; }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF('landscape');
+
+  doc.setFontSize(16);
+  doc.setTextColor(40, 40, 40);
+  doc.text('Relatório Detalhado por Turma', 14, 20);
+  doc.setFontSize(10);
+  doc.setTextColor(100, 100, 100);
+  doc.text(`Gerado em: ${new Date().toLocaleDateString()} às ${new Date().toLocaleTimeString()}`, 14, 26);
 
   const grupos = {};
   dadosGlobais.forEach(r => {
-    const chave = `${r.Escola}|${r.Turma}|${r.Disciplina}|${r.Serie}`;
-    if (!grupos[chave]) grupos[chave] = { escola: r.Escola, turma: r.Turma, disciplina: r.Disciplina, serie: r.Serie, qtd: 0, acertos: 0, totalPossivel: 0 };
-    grupos[chave].qtd++;
     const maxQ = (r.Serie === '4º Ano') ? 22 : 24;
-    for (let q = 1; q <= maxQ; q++) {
-      grupos[chave].acertos += Number(r['Q' + q]) || 0;
-      grupos[chave].totalPossivel++;
-    }
+    let acertosRegistro = 0;
+    for (let q = 1; q <= maxQ; q++) acertosRegistro += Number(r['Q' + q]) || 0;
+
+    const chave = `${r.Escola}|${r.Turma}|${r.Serie}|${r.Disciplina}`;
+    if (!grupos[chave]) grupos[chave] = { escola: r.Escola, turma: r.Turma, serie: r.Serie, disciplina: r.Disciplina, qtd: 0, acertos: 0, totalPossivel: 0 };
+    grupos[chave].qtd++;
+    grupos[chave].acertos += acertosRegistro;
+    grupos[chave].totalPossivel += maxQ;
   });
 
+  const colunas = ['Escola', 'Turma', 'Série', 'Disciplina', 'Qtd Registros', 'Média de Acertos', '% de Acerto'];
+  const linhas = [];
   Object.values(grupos).forEach(g => {
     const media = (g.acertos / g.qtd).toFixed(1);
     const pct = g.totalPossivel ? Math.round((g.acertos / g.totalPossivel) * 100) + '%' : '0%';
-    linhas.push([g.escola, g.turma, g.disciplina, g.serie, g.qtd, media, pct]);
+    linhas.push([g.escola, g.turma, g.serie, g.disciplina, g.qtd, media, pct]);
   });
 
-  doc.autoTable({
-    head: [colunas],
-    body: linhas,
-    startY: 32,
-    theme: 'striped',
-    headStyles: { fillColor: [79, 70, 229] },
-    styles: { fontSize: 9 }
-  });
-
-  doc.save('relatorio_consolidado_escolas.pdf');
-  toastOk('PDF gerado com sucesso!');
+  doc.autoTable({ head: [colunas], body: linhas, startY: 32, theme: 'striped', headStyles: { fillColor: [79, 70, 229] } });
+  doc.save('relatorio_por_turma.pdf');
+  toastOk('PDF por Turma gerado!');
 }
 </script>
 </body>
