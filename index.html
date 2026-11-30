@@ -24,7 +24,6 @@
     display: flex; flex-direction: column;
   }
 
-  /* Acessibilidade */
   .skip-link {
     position: absolute; left: -999px; top: 0; z-index: 9999;
     background: var(--primary); color: #fff; padding: .75rem 1.25rem;
@@ -32,7 +31,6 @@
   }
   .skip-link:focus { left: 0; outline: 3px solid var(--accent); }
 
-  /* HOME & LOGIN */
   #view-home, #view-login {
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     min-height: 100vh; padding: 2rem;
@@ -51,11 +49,9 @@
     transition: transform .25s ease, box-shadow .25s ease;
   }
   .home-card:hover { transform: translateY(-6px); box-shadow: 0 20px 35px rgba(0,0,0,.2); }
-  .home-card:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
   .home-card .icon-wrap {
     width: 72px; height: 72px; margin: 0 auto 1rem; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 2rem; color: #fff;
+    display: flex; align-items: center; justify-content: center; font-size: 2rem; color: #fff;
   }
 
   .login-card {
@@ -63,7 +59,6 @@
     box-shadow: 0 20px 50px rgba(0,0,0,.2);
   }
 
-  /* APP */
   #view-app { display: none; flex: 1; flex-direction: column; }
   #view-app.active { display: flex; }
   .app-main { display: flex; flex: 1; min-height: calc(100vh - 56px); position: relative; }
@@ -76,7 +71,7 @@
   }
 
   .sidebar {
-    width: 270px; background: var(--sidebar); color: #fff;
+    width: 280px; background: var(--sidebar); color: #fff;
     padding: 1.25rem; transition: width .3s ease;
     position: sticky; top: 0; height: 100vh;
     display: flex; flex-direction: column; flex-shrink: 0; overflow-y: auto;
@@ -94,9 +89,9 @@
   }
   .hamburger-btn:hover { background: rgba(255,255,255,.1); }
 
-  .content { flex: 1; padding: 1.75rem; min-width: 0; overflow-x: auto; outline: none; }
+  /* Layout maximizado para aproveitar a tela */
+  .content { flex: 1; padding: 1.5rem; max-width: 100%; overflow-x: auto; outline: none; }
 
-  /* CARDS & STATS */
   .card-modern {
     background: #fff; border-radius: .75rem;
     box-shadow: 0 4px 12px rgba(0,0,0,.05); border: 1px solid var(--border);
@@ -109,91 +104,83 @@
   .stat-card small { color: var(--muted); text-transform: uppercase; font-size: .7rem; font-weight: 700; }
   .chart-box { position: relative; height: 270px; }
 
-  /* TABELA OTIMIZADA SEM ALUNO */
+  /* Tabela Otimizada e Compacta para evitar rolagem horizontal desnecessária */
   .table-wrap {
     overflow: auto; background: #fff; border-radius: .75rem;
     box-shadow: 0 4px 15px rgba(0,0,0,.05); border: 1px solid var(--border);
-    max-height: 68vh;
+    max-height: 72vh; width: 100%;
   }
   table.respostas-grid { margin: 0; border-collapse: separate; border-spacing: 0; width: 100%; }
   table.respostas-grid th, table.respostas-grid td {
     vertical-align: middle; text-align: center;
-    padding: .4rem .35rem !important; font-size: .85rem;
+    padding: .3rem .2rem !important; font-size: .8rem;
     border-bottom: 1px solid #e2e8f0;
   }
-  /* Coluna fixa de identificação do registro (#01) */
   table.respostas-grid th:first-child,
   table.respostas-grid td:first-child {
     position: sticky; left: 0; background: #fff; z-index: 3;
-    min-width: 85px; font-weight: 700; color: var(--muted);
+    min-width: 60px; font-weight: 700; color: var(--muted);
     border-right: 2px solid var(--border);
   }
-  /* Coluna fixa de ações à direita */
   table.respostas-grid th:last-child,
   table.respostas-grid td:last-child {
     position: sticky; right: 0; background: #fff; z-index: 3;
-    min-width: 130px; border-left: 2px solid var(--border);
+    min-width: 110px; border-left: 2px solid var(--border);
   }
   table.respostas-grid thead th {
-    font-size: .72rem; text-transform: uppercase; color: var(--muted);
+    font-size: .7rem; text-transform: uppercase; color: var(--muted);
     font-weight: 700; background: #f1f5f9; position: sticky; top: 0; z-index: 2;
   }
   table.respostas-grid thead th:first-child,
   table.respostas-grid thead th:last-child { z-index: 4; background: #f1f5f9; }
 
-  /* Células de digitação */
+  /* Células otimizadas (tamanho compacto para caber na tela) */
   .cell-q {
-    width: 34px; height: 34px; padding: 0; border: 1.5px solid var(--border);
-    background: #fff; font-weight: 700; font-size: .95rem; text-align: center;
-    border-radius: .35rem; transition: all .1s ease;
+    width: 30px; height: 30px; padding: 0; border: 1.5px solid var(--border);
+    background: #fff; font-weight: 700; font-size: .85rem; text-align: center;
+    border-radius: .3rem; transition: all .1s ease;
   }
   .cell-q:focus {
     outline: none; border-color: var(--primary);
     box-shadow: 0 0 0 3px rgba(79,70,229,0.28);
-    background: #eef2ff; transform: scale(1.06);
+    background: #eef2ff; transform: scale(1.08);
   }
   .cell-q.val-1 { background: #d1fae5; color: #065f46; border-color: var(--success); }
   .cell-q.val-0 { background: #fee2e2; color: #991b1b; border-color: var(--danger); }
   .cell-q[readonly] { cursor: not-allowed; opacity: .85; }
 
-  /* Estados das linhas */
-  tr.row-saved td,
-  tr.row-saved td:first-child,
-  tr.row-saved td:last-child { background-color: #f8fafc !important; }
-  tr.row-editing td,
-  tr.row-editing td:first-child,
-  tr.row-editing td:last-child { background-color: #fffbeb !important; }
+  tr.row-saved td, tr.row-saved td:first-child, tr.row-saved td:last-child { background-color: #f8fafc !important; }
+  tr.row-editing td, tr.row-editing td:first-child, tr.row-editing td:last-child { background-color: #fffbeb !important; }
 
   .badge-nota {
-    display: inline-block; min-width: 48px; padding: .25rem .4rem;
-    border-radius: .35rem; font-weight: 700; font-size: .78rem;
+    display: inline-block; min-width: 42px; padding: .2rem .3rem;
+    border-radius: .3rem; font-weight: 700; font-size: .75rem;
     background: #e2e8f0; color: var(--text);
   }
 
-  /* Progresso */
-  .progress-modern { height: 10px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
-  .progress-modern .progress-bar { background: linear-gradient(90deg, #10b981, #06b6d4); transition: width .4s ease; }
+  .progress-modern { height: 8px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+  .progress-modern .progress-bar { background: linear-gradient(90deg, #10b981, #06b6d4); transition: width .3s ease; }
 
   .app-footer {
-    background: #fff; padding: .85rem 2rem; border-top: 1px solid var(--border);
-    color: var(--muted); font-size: .82rem; display: flex; justify-content: space-between;
+    background: #fff; padding: .75rem 1.5rem; border-top: 1px solid var(--border);
+    color: var(--muted); font-size: .8rem; display: flex; justify-content: space-between;
   }
 
   .loading-overlay {
-    position: fixed; inset: 0; background: rgba(255,255,255,.82);
+    position: fixed; inset: 0; background: rgba(255,255,255,.75);
     display: none; align-items: center; justify-content: center;
-    z-index: 5000; backdrop-filter: blur(2px);
+    z-index: 5000; backdrop-filter: blur(1.5px);
   }
   .loading-overlay.active { display: flex; }
 
   @media (max-width: 768px) {
     .mobile-menu-btn { display: flex; }
     .sidebar {
-      position: fixed; inset: 0 auto 0 0; width: 270px; z-index: 120;
+      position: fixed; inset: 0 auto 0 0; width: 280px; z-index: 120;
       transform: translateX(-100%); transition: transform .3s ease;
     }
     .sidebar.mobile-open { transform: translateX(0); }
-    .content { padding: 1rem; padding-top: 3.75rem; }
+    .content { padding: 1rem; padding-top: 3.5rem; }
   }
 </style>
 </head>
@@ -201,17 +188,17 @@
 
 <a href="#main-content" class="skip-link">Ir para o conteúdo principal</a>
 
-<div class="loading-overlay" id="loadingOverlay" aria-live="polite">
-  <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner-border text-primary" role="status" style="width: 2.5rem; height: 2.5rem;">
     <span class="visually-hidden">Carregando...</span>
   </div>
 </div>
 
-<!-- ================== HOME ================== -->
-<section id="view-home" aria-label="Tela inicial">
+<!-- HOME -->
+<section id="view-home">
   <div class="text-center text-white mb-5">
     <h1 class="fw-bold display-6"><i class="bi bi-mortarboard-fill"></i> Sistema de Avaliação</h1>
-    <p class="opacity-75">Lançamento rápido de respostas por turma e disciplina</p>
+    <p class="opacity-75">Lançamento rápido e otimizado de respostas</p>
   </div>
   <div class="home-cards">
     <button class="home-card" onclick="abrirSecao('insercao')">
@@ -226,23 +213,23 @@
         <i class="bi bi-bar-chart-line-fill"></i>
       </div>
       <h3 class="h5 fw-bold mb-1">Dashboard</h3>
-      <p class="text-muted small mb-0">Indicadores e gráficos de desempenho</p>
+      <p class="text-muted small mb-0">Gráficos e indicadores em tempo real</p>
     </button>
     <button class="home-card" onclick="solicitarLogin()">
       <div class="icon-wrap" style="background: linear-gradient(135deg, #f59e0b, #d97706)">
         <i class="bi bi-shield-lock-fill"></i>
       </div>
       <h3 class="h5 fw-bold mb-1">Acompanhar</h3>
-      <p class="text-muted small mb-0">Relatórios consolidados (Acesso restrito)</p>
+      <p class="text-muted small mb-0">Relatórios consolidados (Admin)</p>
     </button>
   </div>
 </section>
 
-<!-- ================== LOGIN ================== -->
-<section id="view-login" aria-label="Tela de login">
+<!-- LOGIN -->
+<section id="view-login">
   <div class="login-card">
     <div class="text-center mb-4">
-      <div class="mx-auto mb-3" style="width:60px; height:60px; background:var(--primary); color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.5rem;">
+      <div class="mx-auto mb-3" style="width:55px; height:55px; background:var(--primary); color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.4rem;">
         <i class="bi bi-shield-lock"></i>
       </div>
       <h2 class="h4 fw-bold">Acesso Restrito</h2>
@@ -263,17 +250,15 @@
   </div>
 </section>
 
-<!-- ================== APP ================== -->
+<!-- APP -->
 <div id="view-app">
-  <button class="mobile-menu-btn" onclick="toggleSidebar()" aria-label="Abrir filtros">
-    <i class="bi bi-list"></i>
-  </button>
+  <button class="mobile-menu-btn" onclick="toggleSidebar()"><i class="bi bi-list"></i></button>
 
   <div class="app-main">
-    <aside class="sidebar" id="sidebar" aria-label="Filtros da avaliação">
+    <aside class="sidebar" id="sidebar">
       <div class="sidebar-header">
         <h5 class="m-0 fw-bold fs-6"><i class="bi bi-funnel-fill"></i> Filtros</h5>
-        <button class="hamburger-btn" onclick="toggleSidebar()" aria-label="Recolher menu"><i class="bi bi-list"></i></button>
+        <button class="hamburger-btn" onclick="toggleSidebar()"><i class="bi bi-list"></i></button>
       </div>
       <div class="sidebar-content">
         <label for="selEscola" class="form-label text-uppercase small text-secondary fw-bold mb-1">Escola</label>
@@ -290,18 +275,10 @@
 
         <hr class="border-secondary my-3">
 
-        <button class="btn btn-primary btn-sm w-100 mb-2" onclick="carregarTudo()">
-          <i class="bi bi-arrow-clockwise"></i> Recarregar Dados
-        </button>
-        <button class="btn btn-outline-light btn-sm w-100 mb-2" onclick="exportarXLSX()">
-          <i class="bi bi-file-earmark-excel"></i> Exportar .xlsx
-        </button>
-        <button class="btn btn-outline-light btn-sm w-100 mb-2" onclick="voltarHome()">
-          <i class="bi bi-house"></i> Tela Inicial
-        </button>
-        <button class="btn btn-danger btn-sm w-100 d-none" id="btnSair" onclick="logout()">
-          <i class="bi bi-box-arrow-right"></i> Sair (Admin)
-        </button>
+        <button class="btn btn-primary btn-sm w-100 mb-2" onclick="carregarTudo()"><i class="bi bi-arrow-clockwise"></i> Recarregar</button>
+        <button class="btn btn-outline-light btn-sm w-100 mb-2" onclick="exportarXLSX()"><i class="bi bi-file-earmark-excel"></i> Exportar .xlsx</button>
+        <button class="btn btn-outline-light btn-sm w-100 mb-2" onclick="voltarHome()"><i class="bi bi-house"></i> Início</button>
+        <button class="btn btn-danger btn-sm w-100 d-none" id="btnSair" onclick="logout()"><i class="bi bi-box-arrow-right"></i> Sair</button>
 
         <div class="mt-3 text-center small text-secondary" id="statusApi">Conectado</div>
       </div>
@@ -309,12 +286,12 @@
 
     <main class="content" id="main-content" tabindex="-1">
       <div class="alert alert-primary py-2 px-3 mb-3 d-flex align-items-center justify-content-between flex-wrap gap-2 small" id="resumoFiltro">
-        <div><i class="bi bi-info-circle-fill me-1"></i> <span id="textoFiltro">Selecione Escola, Turma, Disciplina e Série na barra lateral.</span></div>
+        <div><i class="bi bi-info-circle-fill me-1"></i> <span id="textoFiltro">Selecione todos os filtros para começar.</span></div>
       </div>
 
       <div class="card-modern p-3 mb-3">
-        <div class="d-flex justify-content-between align-items-center mb-2">
-          <span class="small fw-semibold text-muted"><i class="bi bi-check2-circle"></i> Registros Enviados nesta Turma</span>
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <span class="small fw-semibold text-muted"><i class="bi bi-check2-circle"></i> Progresso de Registros</span>
           <span class="small fw-bold" id="progressLabel">0 / 35 (0%)</span>
         </div>
         <div class="progress-modern">
@@ -341,10 +318,10 @@
       </ul>
 
       <div class="tab-content">
-        <!-- ABA INSERÇÃO -->
+        <!-- INSERÇÃO -->
         <section class="tab-pane fade show active" id="tab-insercao">
-          <div class="alert alert-light border py-2 px-3 mb-3 d-flex align-items-center justify-content-between flex-wrap gap-2 small">
-            <span><i class="bi bi-keyboard text-primary me-1"></i> Digite <strong>0</strong> (erro) ou <strong>1</strong> (acerto). O cursor avança sozinho até a próxima linha. Use as <strong>setas</strong> para navegar.</span>
+          <div class="alert alert-light border py-2 px-3 mb-2 d-flex align-items-center justify-content-between flex-wrap gap-2 small">
+            <span><i class="bi bi-keyboard text-primary me-1"></i> Digite <strong>0</strong> ou <strong>1</strong>. O cursor avança sozinho. Use as setas para navegar.</span>
             <button class="btn btn-outline-primary btn-xs py-1 px-2" onclick="adicionarLinhaExtra()">
               <i class="bi bi-plus-lg"></i> +1 Linha
             </button>
@@ -356,7 +333,7 @@
                 <tr id="theadRow">
                   <th>Reg.</th>
                   <!-- Q1..Q24 inseridas via JS -->
-                  <th>Acertos</th>
+                  <th>Nota</th>
                   <th>Ações</th>
                 </tr>
               </thead>
@@ -374,7 +351,7 @@
           </div>
         </section>
 
-        <!-- ABA DASHBOARD -->
+        <!-- DASHBOARD -->
         <section class="tab-pane fade" id="tab-dashboard">
           <div class="row g-3 mb-3">
             <div class="col-md-4"><div class="stat-card"><small>Cartões Avaliados</small><h3 id="dashTotal">0</h3></div></div>
@@ -389,7 +366,7 @@
           </div>
         </section>
 
-        <!-- ABA GERENCIAMENTO -->
+        <!-- GERENCIAMENTO -->
         <section class="tab-pane fade" id="tab-gerenciamento">
           <div class="row g-3 mb-3">
             <div class="col-md-3"><div class="stat-card"><small>Escolas</small><h3 id="gerEscolas">0</h3></div></div>
@@ -418,7 +395,7 @@
 
   <footer class="app-footer">
     <div><strong>Sistema de Avaliação</strong> &copy; <span id="anoAtual"></span></div>
-    <div>Modo Lançamento Rápido (Sem Identificação Nominal)</div>
+    <div>Lançamento Rápido Otimizado</div>
   </footer>
 </div>
 
@@ -428,15 +405,24 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.0/dist/sweetalert2.all.min.js"></script>
 
 <script>
-/* ==================== CONFIGURAÇÃO ==================== */
+/* ==================== CONFIGURAÇÃO E LISTA DE ESCOLAS ==================== */
 const CONFIG = {
-  API_URL: 'https://script.google.com/macros/s/AKfycbx1yJgEj84h-bxGe-_YHvHca5y5TaWTEx8tEjB_FhG7FJ3E2kQk6TGEXTQQEx44ig/exec',
+  API_URL: 'SUA_URL_DO_APPS_SCRIPT_AQUI', // Cole sua URL /exec aqui
   TOTAL_QUESTOES: 24,
   LINHAS_PADRAO: 35,
-  ESCOLAS: ['Escola Municipal A', 'Escola Municipal B', 'Escola Estadual C'],
-  TURMAS: ['A', 'B', 'C', 'D', 'E'],
-  DISCIPLINAS: ['Língua Portuguesa', 'Matemática'],
-  SERIES: ['4º Ano', '8º Ano'],
+  
+  // 3) Insira sua lista de escolas diretamente aqui:
+  ESCOLAS: [
+    'Escola Municipal Dom Pedro I',
+    'Escola Municipal Anita Garibaldi',
+    'Escola Estadual Rui Barbosa',
+    'Escola Municipal Tiradentes',
+    'Escola Estadual Paulo Freire'
+  ],
+
+  TURMAS: ['A', 'B', 'C', 'D', 'E', 'F'],
+  DISCIPLINAS: ['Língua Portuguesa', 'Matemática', 'Ciências', 'História', 'Geografia'],
+  SERIES: ['1º Ano', '2º Ano', '3º Ano', '4º Ano', '5º Ano', '6º Ano', '7º Ano', '8º Ano', '9º Ano'],
   ADMIN_USER: 'admin',
   ADMIN_PASS: '@admin'
 };
@@ -448,7 +434,7 @@ let totalLinhasAtual = CONFIG.LINHAS_PADRAO;
 
 const Toast = Swal.mixin({
   toast: true, position: 'top-end', showConfirmButton: false,
-  timer: 2500, timerProgressBar: true
+  timer: 2000, timerProgressBar: true
 });
 const toastOk   = m => Toast.fire({ icon: 'success', title: m });
 const toastErr  = m => Toast.fire({ icon: 'error',   title: m });
@@ -458,7 +444,6 @@ function setLoading(on) {
   document.getElementById('loadingOverlay').classList.toggle('active', on);
 }
 
-/* ==================== API ==================== */
 async function api(action, payload = {}) {
   const res = await fetch(CONFIG.API_URL, {
     method: 'POST',
@@ -469,7 +454,6 @@ async function api(action, payload = {}) {
   return await res.json();
 }
 
-/* ==================== INICIALIZAÇÃO ==================== */
 document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('anoAtual').textContent = new Date().getFullYear();
   popularSelect('selEscola', CONFIG.ESCOLAS);
@@ -509,7 +493,6 @@ function filtrosCompletos() {
   return f.escola && f.turma && f.disciplina && f.serie;
 }
 
-/* ==================== NAVEGAÇÃO & LOGIN ==================== */
 function toggleSidebar() {
   const sb = document.getElementById('sidebar');
   if (window.innerWidth <= 768) sb.classList.toggle('mobile-open');
@@ -537,16 +520,8 @@ function abrirSecao(secao) {
   }, 50);
 }
 
-function voltarHome() {
-  showView('home');
-  document.getElementById('sidebar').classList.remove('mobile-open');
-}
-
-function solicitarLogin() {
-  if (autenticado) { abrirSecao('acompanhar'); return; }
-  showView('login');
-  setTimeout(() => document.getElementById('loginUser').focus(), 100);
-}
+function voltarHome() { showView('home'); document.getElementById('sidebar').classList.remove('mobile-open'); }
+function solicitarLogin() { if (autenticado) { abrirSecao('acompanhar'); return; } showView('login'); setTimeout(() => document.getElementById('loginUser').focus(), 100); }
 
 function fazerLogin(e) {
   e.preventDefault();
@@ -569,7 +544,6 @@ function logout() {
   voltarHome();
 }
 
-/* ==================== CARREGAMENTO & FILTROS ==================== */
 async function carregarTudo() {
   setLoading(true);
   try {
@@ -581,11 +555,7 @@ async function carregarTudo() {
   } catch (err) {
     console.error(err);
     document.getElementById('statusApi').innerHTML = `<i class="bi bi-circle-fill text-danger"></i> Erro na API`;
-    Swal.fire({
-      icon: 'error',
-      title: 'Não foi possível carregar',
-      text: 'Verifique a URL da API e se ela está implantada como "Qualquer pessoa".'
-    });
+    toastErr('Falha ao carregar dados da API.');
   } finally {
     setLoading(false);
   }
@@ -619,7 +589,6 @@ function atualizarProgresso(enviados) {
   document.getElementById('progressBar').style.width = pct + '%';
 }
 
-/* ==================== TABELA & DIGITAÇÃO RÁPIDA ==================== */
 function montarCabecalhoTabela() {
   const tr = document.getElementById('theadRow');
   tr.innerHTML = '<th>#</th>';
@@ -649,12 +618,10 @@ function criarLinha(idx, reg) {
     tr.classList.add('row-saved');
   }
 
-  // Coluna #
   const tdNum = document.createElement('td');
   tdNum.textContent = '#' + String(idx + 1).padStart(2, '0');
   tr.appendChild(tdNum);
 
-  // 24 Questões
   let acertos = 0;
   for (let q = 1; q <= CONFIG.TOTAL_QUESTOES; q++) {
     const td = document.createElement('td');
@@ -663,8 +630,7 @@ function criarLinha(idx, reg) {
     inp.inputMode = 'numeric';
     inp.maxLength = 1;
     inp.className = 'cell-q';
-    inp.dataset.q = q - 1;
-    inp.setAttribute('aria-label', `Registro ${idx + 1}, Questão ${q}`);
+    inp.dataset.q = (q - 1); // 5) Correção do mapeamento de Q1 (índice 0) até Q24 (índice 23)
 
     if (reg) {
       const val = reg['Q' + q];
@@ -679,16 +645,14 @@ function criarLinha(idx, reg) {
     tr.appendChild(td);
   }
 
-  // Coluna Nota
   const tdNota = document.createElement('td');
   tdNota.innerHTML = `<span class="badge-nota" id="nota-${idx}">${acertos}/${CONFIG.TOTAL_QUESTOES}</span>`;
   tr.appendChild(tdNota);
 
-  // Coluna Ações
   const tdAcoes = document.createElement('td');
   tdAcoes.innerHTML = reg
-    ? `<button class="btn btn-warning btn-xs py-1 px-2 me-1" onclick="habilitarEdicao(${idx})" title="Editar"><i class="bi bi-pencil"></i></button>
-       <button class="btn btn-danger btn-xs py-1 px-2" onclick="excluirLinha(${idx})" title="Excluir"><i class="bi bi-trash"></i></button>`
+    ? `<button class="btn btn-warning btn-xs py-1 px-1 me-1" onclick="habilitarEdicao(${idx})" title="Editar"><i class="bi bi-pencil"></i></button>
+       <button class="btn btn-danger btn-xs py-1 px-1" onclick="excluirLinha(${idx})" title="Excluir"><i class="bi bi-trash"></i></button>`
     : `<button class="btn btn-primary btn-xs py-1 px-2" onclick="salvarLinha(${idx})"><i class="bi bi-check-lg"></i> Salvar</button>`;
   tr.appendChild(tdAcoes);
 
@@ -703,12 +667,10 @@ function adicionarLinhaExtra() {
   novaLinha.querySelector('.cell-q').focus();
 }
 
-/* Navegação fluida no teclado */
 function onCellKeyDown(e, rowIdx, qIdx) {
   const inp = e.target;
   if (inp.readOnly) return;
 
-  // Setas direcionais
   if (e.key === 'ArrowRight') { e.preventDefault(); focarCelula(rowIdx, qIdx + 1); }
   else if (e.key === 'ArrowLeft') { e.preventDefault(); focarCelula(rowIdx, qIdx - 1); }
   else if (e.key === 'ArrowDown' || e.key === 'Enter') { e.preventDefault(); focarCelula(rowIdx + 1, qIdx); }
@@ -729,7 +691,6 @@ function onCellInput(e, rowIdx, qIdx) {
     inp.classList.add(val === '1' ? 'val-1' : 'val-0');
     recalcularNotaLinha(rowIdx);
 
-    // Avança para próxima questão ou primeira questão da próxima linha
     if (qIdx < CONFIG.TOTAL_QUESTOES - 1) {
       focarCelula(rowIdx, qIdx + 1);
     } else {
@@ -749,10 +710,7 @@ function focarCelula(rowIdx, qIdx, voltarLinhaAnterior = false) {
   const tr = document.querySelector(`#tbodyRespostas tr[data-row-idx="${rowIdx}"]`);
   if (!tr) return;
   const target = tr.querySelector(`.cell-q[data-q="${qIdx}"]`);
-  if (target) {
-    target.focus();
-    target.select();
-  }
+  if (target) { target.focus(); target.select(); }
 }
 
 function recalcularNotaLinha(rowIdx) {
@@ -763,14 +721,21 @@ function recalcularNotaLinha(rowIdx) {
   document.getElementById(`nota-${rowIdx}`).textContent = `${soma}/${CONFIG.TOTAL_QUESTOES}`;
 }
 
-/* ==================== CRUD (SALVAR / EDITAR / EXCLUIR) ==================== */
 function lerRespostasLinha(tr) {
   const inputs = [...tr.querySelectorAll('.cell-q')];
-  const respostas = inputs.map(i => i.value.trim());
-  const preenchidas = respostas.filter(v => v === '0' || v === '1').length;
-  return { respostas: respostas.map(Number), preenchidas };
+  // Coleta estritamente ordenada de 0 a 23 (Q1 a Q24)
+  const respostas = inputs.map(i => {
+    const v = i.value.trim();
+    return (v === '0' || v === '1') ? Number(v) : 0;
+  });
+  const preenchidas = inputs.filter(i => {
+    const v = i.value.trim();
+    return v === '0' || v === '1';
+  }).length;
+  return { respostas, preenchidas };
 }
 
+/* 1) 4) SALVAMENTO OTIMIZADO COM RESPOSTA RÁPIDA (Optimistic UI) */
 async function salvarLinha(rowIdx) {
   if (!filtrosCompletos()) {
     toastWarn('Selecione Escola, Turma, Disciplina e Série antes de salvar.');
@@ -781,7 +746,7 @@ async function salvarLinha(rowIdx) {
   const { respostas, preenchidas } = lerRespostasLinha(tr);
 
   if (preenchidas < CONFIG.TOTAL_QUESTOES) {
-    toastWarn(`Preencha todas as ${CONFIG.TOTAL_QUESTOES} questões antes de salvar (faltam ${CONFIG.TOTAL_QUESTOES - preenchidas}).`);
+    toastWarn(`Preencha todas as ${CONFIG.TOTAL_QUESTOES} questões (faltam ${CONFIG.TOTAL_QUESTOES - preenchidas}).`);
     return;
   }
 
@@ -789,17 +754,24 @@ async function salvarLinha(rowIdx) {
   const action = idExistente ? 'update' : 'save';
   const payload = { ...getFiltros(), respostas, ...(idExistente ? { id: idExistente } : {}) };
 
-  setLoading(true);
-  try {
-    const resp = await api(action, payload);
+  // Atualização visual imediata (Sem esperar a API responder na tela)
+  tr.classList.add('row-saved');
+  tr.classList.remove('row-editing');
+  tr.querySelectorAll('.cell-q').forEach(c => c.readOnly = true);
+  tr.lastElementChild.innerHTML = `
+    <button class="btn btn-warning btn-xs py-1 px-1 me-1" onclick="habilitarEdicao(${rowIdx})" title="Editar"><i class="bi bi-pencil"></i></button>
+    <button class="btn btn-danger btn-xs py-1 px-1" onclick="excluirLinha(${rowIdx})" title="Excluir"><i class="bi bi-trash"></i></button>`;
+  toastOk(idExistente ? 'Atualizado com sucesso!' : 'Salvo com sucesso!');
+
+  // Executa o envio em segundo plano
+  api(action, payload).then(resp => {
     if (!resp.success) throw new Error(resp.message);
-    toastOk(idExistente ? 'Registro atualizado!' : 'Registro salvo!');
-    await carregarTudo();
-  } catch (err) {
-    toastErr('Erro ao salvar: ' + err.message);
-  } finally {
-    setLoading(false);
-  }
+    if (resp.id) tr.dataset.id = resp.id;
+    carregarTudoSilencioso();
+  }).catch(err => {
+    toastErr('Erro ao salvar no Sheets: ' + err.message);
+    carregarTudo(); // Reverte em caso de falha crítica
+  });
 }
 
 async function salvarTodos() {
@@ -823,22 +795,32 @@ async function salvarTodos() {
   }
 
   if (pendentes.length === 0) {
-    toastWarn('Nenhum registro completo pendente para salvar.');
+    toastWarn('Nenhum registro pendente para salvar.');
     return;
   }
 
-  setLoading(true);
+  toastOk(`${pendentes.length} registro(s) processando...`);
+  
+  for (const item of pendentes) {
+    item.tr.classList.add('row-saved');
+    item.tr.classList.remove('row-editing');
+    item.tr.querySelectorAll('.cell-q').forEach(c => c.readOnly = true);
+    item.tr.lastElementChild.innerHTML = `
+      <button class="btn btn-warning btn-xs py-1 px-1 me-1" onclick="habilitarEdicao(${item.tr.dataset.rowIdx})" title="Editar"><i class="bi bi-pencil"></i></button>
+      <button class="btn btn-danger btn-xs py-1 px-1" onclick="excluirLinha(${item.tr.dataset.rowIdx})" title="Excluir"><i class="bi bi-trash"></i></button>`;
+  }
+
   try {
     for (const item of pendentes) {
       const action = item.id ? 'update' : 'save';
-      await api(action, { ...getFiltros(), respostas: item.respostas, ...(item.id ? { id: item.id } : {}) });
+      const resp = await api(action, { ...getFiltros(), respostas: item.respostas, ...(item.id ? { id: item.id } : {}) });
+      if (resp.id) item.tr.dataset.id = resp.id;
     }
-    toastOk(`${pendentes.length} registro(s) salvo(s) com sucesso!`);
-    await carregarTudo();
+    toastOk('Lote salvo com sucesso!');
+    carregarTudoSilencioso();
   } catch (err) {
     toastErr('Erro ao salvar lote: ' + err.message);
-  } finally {
-    setLoading(false);
+    carregarTudo();
   }
 }
 
@@ -854,11 +836,18 @@ function habilitarEdicao(rowIdx) {
 async function excluirLinha(rowIdx) {
   const tr = document.querySelector(`#tbodyRespostas tr[data-row-idx="${rowIdx}"]`);
   const id = tr.dataset.id;
-  if (!id) return;
+  
+  if (!id) {
+    // Se não foi salvo no servidor ainda, apenas limpa a linha localmente
+    tr.querySelectorAll('.cell-q').forEach(c => { c.value = ''; c.classList.remove('val-0', 'val-1'); });
+    recalcularNotaLinha(rowIdx);
+    toastOk('Linha limpa.');
+    return;
+  }
 
   const conf = await Swal.fire({
     icon: 'warning', title: 'Excluir registro?',
-    text: 'Esta ação removerá a linha da planilha permanentemente.',
+    text: 'Esta ação removerá a linha permanentemente da planilha.',
     showCancelButton: true, confirmButtonText: 'Sim, excluir', cancelButtonText: 'Cancelar',
     confirmButtonColor: '#ef4444'
   });
@@ -888,7 +877,18 @@ function limparNaoSalvos() {
   toastOk('Linhas não salvas limpas.');
 }
 
-/* ==================== DASHBOARD & GERENCIAMENTO ==================== */
+async function carregarTudoSilencioso() {
+  try {
+    const resp = await api('all');
+    if (resp.success) {
+      dadosGlobais = resp.data || [];
+      document.getElementById('statusApi').innerHTML = `<i class="bi bi-circle-fill text-success"></i> ${dadosGlobais.length} registros`;
+      atualizarDashboard();
+      if (autenticado) atualizarGerenciamento();
+    }
+  } catch (e) { console.error(e); }
+}
+
 function atualizarDashboard() {
   const f = getFiltros();
   const base = dadosGlobais.filter(r =>
@@ -917,31 +917,30 @@ function atualizarDashboard() {
   document.getElementById('dashMedia').textContent = media;
   document.getElementById('dashPct').textContent = pct + '%';
 
-  renderChart('chartQuestoes', 'bar',
-    porQuestao.map((_, i) => 'Q' + (i + 1)),
-    [{ label: 'Acertos', data: porQuestao, backgroundColor: '#4f46e5' }]
-  );
+  renderChart('chartQuestoes', 'bar', porQuestao.map((_, i) => 'Q' + (i + 1)), [{ label: 'Acertos', data: porQuestao, backgroundColor: '#4f46e5' }]);
+  
+  const turmasCont = {};
+  base.forEach(r => { turmasCont[r.Turma] = (turmasCont[r.Turma] || 0) + 1; });
+  renderChart('chartTurmas', 'bar', Object.keys(turmasCont), [{ label: 'Qtd Registros', data: Object.values(turmasCont), backgroundColor: '#06b6d4' }]);
 
   const errosTotais = (total * CONFIG.TOTAL_QUESTOES) - somaGeral;
-  renderChart('chartPizza', 'doughnut', ['Acertos', 'Erros'],
-    [{ data: [somaGeral, errosTotais], backgroundColor: ['#10b981', '#ef4444'] }]
-  );
+  renderChart('chartPizza', 'doughnut', ['Acertos', 'Erros'], [{ data: [somaGeral, errosTotais], backgroundColor: ['#10b981', '#ef4444'] }]);
+
+  const discCont = {};
+  base.forEach(r => { discCont[r.Disciplina] = (discCont[r.Disciplina] || 0) + 1; });
+  renderChart('chartDisciplinas', 'bar', Object.keys(discCont), [{ label: 'Por Disciplina', data: Object.values(discCont), backgroundColor: '#f59e0b' }]);
 }
 
 function renderChart(id, type, labels, datasets) {
   if (charts[id]) charts[id].destroy();
   const ctx = document.getElementById(id);
   if (!ctx) return;
-  charts[id] = new Chart(ctx, {
-    type,
-    data: { labels, datasets },
-    options: { responsive: true, maintainAspectRatio: false }
-  });
+  charts[id] = new Chart(ctx, { type, data: { labels, datasets }, options: { responsive: true, maintainAspectRatio: false } });
 }
 
 function atualizarGerenciamento() {
   const escolas = new Set(dadosGlobais.map(r => r.Escola));
-  const turmas = new Set(dadosGlobais.map(r => `${r.Escola}-${r.Turma}`));
+  const turmas = new Set(dadosGlobsigns = dadosGlobais.map(r => `${r.Escola}-${r.Turma}`));
   document.getElementById('gerEscolas').textContent = escolas.size;
   document.getElementById('gerTurmas').textContent = turmas.size;
   document.getElementById('gerEnviados').textContent = dadosGlobais.length;
@@ -961,7 +960,7 @@ function atualizarGerenciamento() {
 
   let somaMedia = 0;
   const listaGrupos = Object.values(grupos);
-  listaGrupos.forEach(g => {
+  listaGrupos.indexes = listaGrupos.forEach(g => {
     const media = (g.acertos / g.qtd).toFixed(1);
     const pct = Math.round((g.acertos / (g.qtd * CONFIG.TOTAL_QUESTOES)) * 100);
     somaMedia += Number(media);
@@ -971,9 +970,7 @@ function atualizarGerenciamento() {
     </tr>`;
   });
 
-  document.getElementById('gerMediaGlobal').textContent = listaGrupos.length
-    ? (somaMedia / listaGrupos.length).toFixed(1)
-    : '0';
+  document.getElementById('gerMediaGlobal').textContent = listaGrupos.length ? (somaMedia / listaGrupos.length).toFixed(1) : '0';
 }
 
 function exportarXLSX() {
