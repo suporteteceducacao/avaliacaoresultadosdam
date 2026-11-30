@@ -59,9 +59,17 @@
     box-shadow: 0 20px 50px rgba(0,0,0,.2);
   }
 
-  #view-app { display: none; flex: 1; flex-direction: column; }
+  /* Estrutura principal do APP corrigida para evitar sobreposição */
+  #view-app { display: none; flex: 1; flex-direction: column; min-height: 100vh; }
   #view-app.active { display: flex; }
-  .app-main { display: flex; flex: 1; min-height: calc(100vh - 56px); position: relative; }
+  
+  .app-main {
+    display: flex;
+    flex: 1;
+    width: 100%;
+    position: relative;
+    align-items: flex-start;
+  }
 
   .mobile-menu-btn {
     display: none; position: fixed; top: .75rem; left: .75rem; z-index: 110;
@@ -71,14 +79,25 @@
   }
 
   .sidebar {
-    width: 280px; background: var(--sidebar); color: #fff;
-    padding: 1.25rem; transition: width .3s ease;
-    position: sticky; top: 0; height: 100vh;
-    display: flex; flex-direction: column; flex-shrink: 0; overflow-y: auto;
+    width: 280px; 
+    min-width: 280px;
+    background: var(--sidebar); 
+    color: #fff;
+    padding: 1.25rem; 
+    transition: width .3s ease, min-width .3s ease;
+    position: sticky; 
+    top: 0; 
+    height: 100vh;
+    display: flex; 
+    flex-direction: column; 
+    flex-shrink: 0; 
+    overflow-y: auto;
+    z-index: 100;
   }
-  .sidebar.collapsed { width: 68px; padding: .75rem .5rem; }
+  .sidebar.collapsed { width: 68px; min-width: 68px; padding: .75rem .5rem; }
   .sidebar.collapsed .sidebar-content,
   .sidebar.collapsed .sidebar-header h5 { display: none; }
+  
   .sidebar-header {
     display: flex; align-items: center; justify-content: space-between;
     padding-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,.12); margin-bottom: 1rem;
@@ -89,7 +108,14 @@
   }
   .hamburger-btn:hover { background: rgba(255,255,255,.1); }
 
-  .content { flex: 1; padding: 1.5rem; max-width: 100%; overflow-x: auto; outline: none; }
+  /* Conteúdo flui corretamente ao lado da sidebar */
+  .content { 
+    flex: 1; 
+    padding: 1.5rem; 
+    min-width: 0; 
+    overflow-x: auto; 
+    outline: none; 
+  }
 
   .card-modern {
     background: #fff; border-radius: .75rem;
@@ -173,7 +199,7 @@
   @media (max-width: 768px) {
     .mobile-menu-btn { display: flex; }
     .sidebar {
-      position: fixed; inset: 0 auto 0 0; width: 280px; z-index: 120;
+      position: fixed; inset: 0 auto 0 0; width: 280px; min-width: 280px; z-index: 120;
       transform: translateX(-100%); transition: transform .3s ease;
     }
     .sidebar.mobile-open { transform: translateX(0); }
@@ -279,7 +305,7 @@
 
         <div class="mt-3 text-center small text-secondary" id="statusApi">Pronto</div>
       </div>
-    </sidebar>
+    </aside>
 
     <main class="content" id="main-content" tabindex="-1">
       <div class="alert alert-primary py-2 px-3 mb-3 d-flex align-items-center justify-content-between flex-wrap gap-2 small" id="resumoFiltro">
@@ -519,7 +545,6 @@ function abrirSecao(secao) {
   if (secao === 'acompanhar' && !autenticado) { solicitarLogin(); return; }
   showView('app');
   
-  // Controle de visibilidade de abas/botões exclusivos de admin
   document.getElementById('tabGerItem').classList.toggle('d-none', !autenticado);
   document.getElementById('btnSair').classList.toggle('d-none', !autenticado);
   document.getElementById('btnExportar').classList.toggle('d-none', !autenticado);
@@ -560,11 +585,9 @@ function logout() {
   voltarHome();
 }
 
-/* CARREGAR DADOS SOMENTE QUANDO TODOS OS FILTROS FOREM SELECIONADOS */
 async function carregarDadosFiltro() {
   const f = getFiltros();
   
-  // Se faltar algum filtro, avisa o usuário mas mantém a tabela pronta para digitação com 35 linhas vazias
   if (!filtrosCompletos()) {
     document.getElementById('textoFiltro').innerHTML = 'Selecione todos os 4 filtros na barra lateral para carregar os registros existentes.';
     totalLinhasAtual = CONFIG.LINHAS_PADRAO;
@@ -581,7 +604,6 @@ async function carregarDadosFiltro() {
     if (!resp.success) throw new Error(resp.message || 'Erro na API');
     dadosGlobais = resp.data || [];
     
-    // Filtra apenas os dados correspondentes aos 4 seletores escolhidos
     const filtrados = dadosGlobais.filter(r =>
       r.Escola === f.escola &&
       r.Turma === f.turma &&
@@ -589,7 +611,6 @@ async function carregarDadosFiltro() {
       r.Serie === f.serie
     );
 
-    // Garante que sempre haverá espaço para digitar (mínimo 35 linhas ou os salvos + margem)
     totalLinhasAtual = Math.max(CONFIG.LINHAS_PADRAO, filtrados.length + 5);
     renderizarTabela(filtrados);
     atualizarProgresso(filtrados.length);
@@ -598,7 +619,6 @@ async function carregarDadosFiltro() {
   } catch (err) {
     console.error(err);
     document.getElementById('statusApi').innerHTML = `<i class="bi bi-circle-fill text-danger"></i> Erro`;
-    // Mesmo se a API falhar, libera a tabela vazia para não travar a digitação
     totalLinhasAtual = CONFIG.LINHAS_PADRAO;
     renderizarTabela([]);
     toastErr('Falha ao buscar dados do servidor.');
@@ -659,7 +679,7 @@ function criarLinha(idx, reg) {
   }
 
   const tdNum = document.createElement('td');
-  tdNum.textContent = idx + 1; // Número simples de chamada (1, 2, 3...)
+  tdNum.textContent = idx + 1;
   tr.appendChild(tdNum);
 
   let acertos = 0;
