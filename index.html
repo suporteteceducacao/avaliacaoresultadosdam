@@ -178,10 +178,13 @@
   .cell-q[readonly] { cursor: not-allowed; opacity: .85; }
 
   .badge-nota {
-    display: inline-block; min-width: 72px; padding: .2rem .35rem;
-    border-radius: .3rem; font-weight: 700; font-size: .78rem;
-    background: var(--border); color: var(--text);
+    display: inline-block; min-width: 82px; padding: .22rem .4rem;
+    border-radius: .35rem; font-weight: 700; font-size: .78rem;
+    background: var(--border); color: var(--text); white-space: nowrap;
   }
+  .badge-nota.nota-alta { background: #d1fae5; color: #065f46; border: 1px solid var(--success); }
+  .badge-nota.nota-media { background: #fef3c7; color: #92400e; border: 1px solid var(--warning); }
+  .badge-nota.nota-baixa { background: #fee2e2; color: #991b1b; border: 1px solid var(--danger); }
 
   .progress-modern { height: 10px; border-radius: 999px; background: var(--border); overflow: hidden; }
   .progress-modern .progress-bar { background: linear-gradient(90deg, #10b981, #06b6d4); transition: width .3s ease; }
@@ -251,14 +254,14 @@
         <i class="bi bi-grid-3x3-gap-fill"></i>
       </div>
       <h3 class="h4 fw-bold mb-1">Inserir Respostas</h3>
-      <p class="text-muted mb-0">Digitação contínua e salvamento por turmas</p>
+      <p class="text-muted mb-0">Digitação contínua (1=A, 2=B, 3=C, 4=D) e correção imediata</p>
     </button>
     <button class="home-card" onclick="solicitarLogin()">
       <div class="icon-wrap" style="background: linear-gradient(135deg, #f59e0b, #d97706)">
         <i class="bi bi-shield-lock-fill"></i>
       </div>
       <h3 class="h4 fw-bold mb-1">Área Administrativa</h3>
-      <p class="text-muted mb-0">Gestão, gráficos globais e relatórios PDF</p>
+      <p class="text-muted mb-0">Gestão, percentuais de acertos e relatórios PDF</p>
     </button>
   </div>
 </section>
@@ -314,7 +317,7 @@
         <hr class="border-secondary my-3">
 
         <!-- STATUS DE LEITURA AUTOMÁTICA DO GABARITO -->
-        <div class="text-center small text-info mb-3" id="statusGabarito"><i class="bi bi-hourglass-split"></i> Carregando gabarito.xlsx...</div>
+        <div class="text-center small text-info mb-3" id="statusGabarito"><i class="bi bi-hourglass-split"></i> Lendo gabarito.xlsx...</div>
 
         <button class="btn btn-primary btn-sm w-100 mb-2 py-2" onclick="carregarDadosFiltro()"><i class="bi bi-arrow-clockwise"></i> Recarregar</button>
         <button class="btn btn-outline-light btn-sm w-100 mb-2 d-none" id="btnExportar" onclick="exportarXLSX()"><i class="bi bi-file-earmark-excel"></i> Exportar .xlsx</button>
@@ -357,7 +360,7 @@
         <!-- INSERÇÃO -->
         <section class="tab-pane fade show active" id="tab-insercao">
           <div class="alert alert-light border py-2 px-3 mb-2 d-flex align-items-center justify-content-between flex-wrap gap-2 small">
-            <span><i class="bi bi-keyboard text-primary me-1"></i> Digite <strong>1</strong> (A), <strong>2</strong> (B), <strong>3</strong> (C) ou <strong>4</strong> (D). O cursor avança sozinho. Use as setas para navegar.</span>
+            <span><i class="bi bi-keyboard text-primary me-1"></i> Codificação: <strong>1 = A</strong>, <strong>2 = B</strong>, <strong>3 = C</strong>, <strong>4 = D</strong>. O cursor avança sozinho e calcula os acertos em tempo real.</span>
             <button class="btn btn-outline-primary btn-sm py-1 px-2" onclick="adicionarLinhaExtra()">
               <i class="bi bi-plus-lg"></i> +1 Linha
             </button>
@@ -369,7 +372,7 @@
                 <tr id="theadRow">
                   <th>#</th>
                   <!-- Q1..Q22/Q24 inseridas via JS -->
-                  <th>Nota</th>
+                  <th>Acertos (%)</th>
                   <th>Ações</th>
                 </tr>
               </thead>
@@ -394,13 +397,13 @@
             <div class="col-md-3"><div class="stat-card"><small>Escolas com Envios</small><h3 id="gerEscolas">0</h3></div></div>
             <div class="col-md-3"><div class="stat-card" style="border-left-color:#7c3aed"><small>Turmas Ativas</small><h3 id="gerTurmas">0</h3></div></div>
             <div class="col-md-3"><div class="stat-card" style="border-left-color:#10b981"><small>Total Registros Banco</small><h3 id="gerEnviados">0</h3></div></div>
-            <div class="col-md-3"><div class="stat-card" style="border-left-color:#f59e0b"><small>Média Global Geral</small><h3 id="gerMediaGlobal">0</h3></div></div>
+            <div class="col-md-3"><div class="stat-card" style="border-left-color:#f59e0b"><small>Média Global de Acertos</small><h3 id="gerMediaGlobal">0%</h3></div></div>
           </div>
 
           <!-- Gráficos Administrativos -->
           <div class="row g-3 mb-4">
-            <div class="col-lg-6"><div class="card-modern p-3"><h6 class="mb-3 fw-bold">Desempenho por Turma</h6><div class="chart-box"><canvas id="chartTurmas"></canvas></div></div></div>
-            <div class="col-lg-6"><div class="card-modern p-3"><h6 class="mb-3 fw-bold">Acertos vs Erros Global</h6><div class="chart-box"><canvas id="chartPizza"></canvas></div></div></div>
+            <div class="col-lg-6"><div class="card-modern p-3"><h6 class="mb-3 fw-bold">Percentual Médio de Acertos por Turma (%)</h6><div class="chart-box"><canvas id="chartTurmas"></canvas></div></div></div>
+            <div class="col-lg-6"><div class="card-modern p-3"><h6 class="mb-3 fw-bold">Total de Acertos vs Erros (Gabarito)</h6><div class="chart-box"><canvas id="chartPizza"></canvas></div></div></div>
           </div>
 
           <!-- RELATÓRIO 1: POR ESCOLA -->
@@ -416,7 +419,8 @@
                 <thead class="table-dark">
                   <tr>
                     <th>Escola</th>
-                    <th>Qtd Registros</th>
+                    <th>Qtd Alunos</th>
+                    <th>Acertos / Total Itens</th>
                     <th>Média de Acertos</th>
                     <th>% de Acerto</th>
                   </tr>
@@ -426,7 +430,7 @@
             </div>
           </div>
 
-          <!-- RELATÓRIO 2: POR TURMA (NOVA ABA/SEÇÃO) -->
+          <!-- RELATÓRIO 2: POR TURMA -->
           <div class="card-modern p-3 mb-4">
             <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
               <h5 class="fw-bold m-0"><i class="bi bi-people-fill"></i> Relatório Detalhado por Turma</h5>
@@ -442,7 +446,8 @@
                     <th>Turma</th>
                     <th>Série</th>
                     <th>Disciplina</th>
-                    <th>Qtd Registros</th>
+                    <th>Qtd Alunos</th>
+                    <th>Acertos / Total Itens</th>
                     <th>Média de Acertos</th>
                     <th>% de Acerto</th>
                   </tr>
@@ -502,20 +507,13 @@ const CONFIG = {
   ADMIN_PASS: '@admin'
 };
 
-/* ==================== MAPEAMENTO 1..4 <-> A..D E GABARITO AUTOMÁTICO ==================== */
+/* ==================== CODIFICAÇÃO 1=A, 2=B, 3=C, 4=D E LEITURA DO GABARITO ==================== */
 const NUM_PARA_LETRA = { '1': 'A', '2': 'B', '3': 'C', '4': 'D' };
 const LETRA_PARA_NUM = { 'A': '1', 'B': '2', 'C': '3', 'D': '4' };
 
-let GABARITOS = {
-  '4º ANO': {
-    'LINGUA PORTUGUESA': { Q1: 'C' },
-    'MATEMATICA': {}
-  },
-  '8º ANO': {
-    'LINGUA PORTUGUESA': {},
-    'MATEMATICA': {}
-  }
-};
+// Armazena o gabarito codificado como número ('1'..'4') e letra ('A'..'D')
+// Estrutura: GABARITOS[ETAPA_NORM][COMPONENTE_NORM]['Q1'] = { num: '3', letra: 'C' }
+let GABARITOS = {};
 
 function normalizarChave(txt) {
   return String(txt || '')
@@ -523,6 +521,14 @@ function normalizarChave(txt) {
     .toUpperCase()
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '');
+}
+
+// Converte qualquer entrada ('A', 'a', '1', 1) para o código numérico padrão '1'..'4'
+function codificarParaNumero(val) {
+  const s = normalizarChave(val);
+  if (['1', '2', '3', '4'].includes(s)) return s;
+  if (LETRA_PARA_NUM[s]) return LETRA_PARA_NUM[s];
+  return '';
 }
 
 function getGabaritoAtivo(serieParam, disciplinaParam) {
@@ -540,27 +546,29 @@ function getGabaritoAtivo(serieParam, disciplinaParam) {
 }
 
 function avaliarRespostaItem(valor, questaoKey, serieParam, disciplinaParam) {
-  const v = String(valor || '').trim();
-  if (!['1', '2', '3', '4'].includes(v)) return null;
+  const numDigitado = codificarParaNumero(valor);
+  if (!numDigitado) return null;
 
-  const letraDigitada = NUM_PARA_LETRA[v];
+  const letraDigitada = NUM_PARA_LETRA[numDigitado];
   const gabMap = getGabaritoAtivo(serieParam, disciplinaParam);
-  const letraGabarito = String(gabMap[questaoKey] || '').trim().toUpperCase();
+  const itemGab = gabMap[questaoKey];
 
-  if (!['A', 'B', 'C', 'D'].includes(letraGabarito)) {
-    return { valido: true, letraDigitada, letraGabarito: null, acertou: null };
+  if (!itemGab || !itemGab.num) {
+    return { valido: true, numDigitado, letraDigitada, numGabarito: null, letraGabarito: null, acertou: null };
   }
   return {
     valido: true,
+    numDigitado,
     letraDigitada,
-    letraGabarito,
-    acertou: letraDigitada === letraGabarito
+    numGabarito: itemGab.num,
+    letraGabarito: itemGab.letra,
+    acertou: numDigitado === itemGab.num
   };
 }
 
 async function carregarGabaritoAutomatico() {
   try {
-    const response = await fetch('gabarito.xlsx');
+    const response = await fetch('gabarito.xlsx?t=' + Date.now());
     if (!response.ok) throw new Error('Arquivo gabarito.xlsx não encontrado na pasta.');
     const arrayBuffer = await response.arrayBuffer();
     const data = new Uint8Array(arrayBuffer);
@@ -581,21 +589,22 @@ async function carregarGabaritoAutomatico() {
           if (c.includes('ETAPA') || c.includes('SERIE')) etapaVal = row[col];
           else if (c.includes('COMPONENTE') || c.includes('DISCIPLINA')) compVal = row[col];
           else if (c.includes('QUESTAO') || c === 'Q') questaoVal = row[col];
-          else if (c.includes('GABAR') || c.includes('GABART')) gabVal = row[col];
+          else if (c.includes('GABAR') || c.includes('GABART') || c.includes('RESPOSTA')) gabVal = row[col];
         });
 
         const etapaNorm = normalizarChave(etapaVal) || etapaSheet;
         const compNorm = normalizarChave(compVal);
-        let qNorm = normalizarChave(questaoVal);
+        let qNorm = normalizarChave(questaoVal).replace(/\s+/g, '');
         if (qNorm && !qNorm.startsWith('Q')) qNorm = 'Q' + qNorm;
 
-        let gNorm = normalizarChave(gabVal);
-        if (NUM_PARA_LETRA[gNorm]) gNorm = NUM_PARA_LETRA[gNorm];
+        // Codifica o gabarito lido (A->1, B->2, C->3, D->4)
+        const numGab = codificarParaNumero(gabVal);
+        const letraGab = NUM_PARA_LETRA[numGab];
 
-        if (etapaNorm && compNorm && qNorm && ['A', 'B', 'C', 'D'].includes(gNorm)) {
+        if (etapaNorm && compNorm && qNorm && numGab) {
           if (!novoGabarito[etapaNorm]) novoGabarito[etapaNorm] = {};
           if (!novoGabarito[etapaNorm][compNorm]) novoGabarito[etapaNorm][compNorm] = {};
-          novoGabarito[etapaNorm][compNorm][qNorm] = gNorm;
+          novoGabarito[etapaNorm][compNorm][qNorm] = { num: numGab, letra: letraGab };
           totalItens++;
         }
       });
@@ -603,24 +612,26 @@ async function carregarGabaritoAutomatico() {
 
     if (totalItens > 0) {
       GABARITOS = novoGabarito;
-      localStorage.setItem('sistema_gabaritos_xlsx_v1', JSON.stringify(GABARITOS));
+      localStorage.setItem('sistema_gabaritos_xlsx_v2', JSON.stringify(GABARITOS));
       const statusEl = document.getElementById('statusGabarito');
       if (statusEl) statusEl.innerHTML = `<i class="bi bi-check-circle-fill text-success"></i> gabarito.xlsx lido (${totalItens} itens)`;
       montarCabecalhoTabela();
       recalcularTodasLinhas();
     }
   } catch (err) {
-    console.warn('Leitura automática via fetch indisponível (ex: protocolo file://). Tentando cache local.', err);
-    const salvo = localStorage.getItem('sistema_gabaritos_xlsx_v1');
+    console.warn('Leitura automática via fetch indisponível. Tentando cache local.', err);
+    const salvo = localStorage.getItem('sistema_gabaritos_xlsx_v2');
     if (salvo) {
       try {
         GABARITOS = JSON.parse(salvo);
         const statusEl = document.getElementById('statusGabarito');
-        if (statusEl) statusEl.innerHTML = `<i class="bi bi-check-circle-fill text-success"></i> Gabarito carregado (cache)`;
+        if (statusEl) statusEl.innerHTML = `<i class="bi bi-check-circle-fill text-success"></i> Gabarito ativo (cache)`;
+        montarCabecalhoTabela();
+        recalcularTodasLinhas();
       } catch(e) {}
     } else {
       const statusEl = document.getElementById('statusGabarito');
-      if (statusEl) statusEl.innerHTML = `<i class="bi bi-exclamation-triangle text-warning"></i> gabarito.xlsx não acessível`;
+      if (statusEl) statusEl.innerHTML = `<i class="bi bi-exclamation-triangle text-warning"></i> gabarito.xlsx não encontrado`;
     }
   }
 }
@@ -632,7 +643,7 @@ let totalLinhasAtual = CONFIG.LINHAS_PADRAO;
 
 function getTotalQuestoes(serieParam) {
   const serie = serieParam !== undefined ? serieParam : document.getElementById('selSerie').value;
-  if (serie === '4º Ano') return 22;
+  if (normalizarChave(serie) === '4º ANO' || normalizarChave(serie) === '4 ANO') return 22;
   return 24;
 }
 
@@ -676,7 +687,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   montarCabecalhoTabela();
   renderizarTabela([]);
 
-  // Lê automaticamente o gabarito.xlsx na pasta ao abrir
+  // Lê automaticamente o gabarito.xlsx da pasta ao abrir o sistema
   await carregarGabaritoAutomatico();
 });
 
@@ -837,11 +848,24 @@ function montarCabecalhoTabela() {
   tr.innerHTML = '<th>#</th>';
   for (let q = 1; q <= totalQ; q++) {
     const th = document.createElement('th');
-    const letraGab = gabMap['Q' + q] || '-';
-    th.innerHTML = `Q${q}<span class="gab-sub" title="Gabarito: ${letraGab}">${letraGab}</span>`;
+    const itemGab = gabMap['Q' + q];
+    const gabTexto = itemGab ? `${itemGab.num} (${itemGab.letra})` : '-';
+    const gabTitle = itemGab ? `Gabarito Q${q}: ${itemGab.num} = ${itemGab.letra}` : 'Sem gabarito';
+    th.innerHTML = `Q${q}<span class="gab-sub" title="${gabTitle}">${gabTexto}</span>`;
     tr.appendChild(th);
   }
-  tr.innerHTML += '<th>Nota</th><th>Ações</th>';
+  tr.innerHTML += '<th>Acertos (%)</th><th>Ações</th>';
+}
+
+function formatarBadgeNota(el, acertos, totalQ) {
+  const pct = totalQ > 0 ? Math.round((acertos / totalQ) * 100) : 0;
+  el.textContent = `${acertos}/${totalQ} (${pct}%)`;
+  el.classList.remove('nota-alta', 'nota-media', 'nota-baixa');
+  if (acertos > 0 || pct > 0) {
+    if (pct >= 70) el.classList.add('nota-alta');
+    else if (pct >= 50) el.classList.add('nota-media');
+    else el.classList.add('nota-baixa');
+  }
 }
 
 function renderizarTabela(registrosSalvos) {
@@ -879,24 +903,17 @@ function criarLinha(idx, reg) {
     inp.dataset.q = (q - 1);
 
     if (reg) {
-      let val = reg['Q' + q];
-      if (val !== undefined && val !== null) {
-        val = String(val).trim().toUpperCase();
-        if (LETRA_PARA_NUM[val]) val = LETRA_PARA_NUM[val];
-      } else {
-        val = '';
-      }
-
-      if (['1', '2', '3', '4'].includes(val)) {
-        inp.value = val;
-        const aval = avaliarRespostaItem(val, 'Q' + q);
+      const valNum = codificarParaNumero(reg['Q' + q]);
+      if (valNum) {
+        inp.value = valNum;
+        const aval = avaliarRespostaItem(valNum, 'Q' + q);
         if (aval) {
           if (aval.acertou === true) { inp.classList.add('val-1'); acertos++; }
           else if (aval.acertou === false) { inp.classList.add('val-0'); }
           else { inp.classList.add('val-neutro'); }
           inp.title = aval.letraGabarito
-            ? `Digitado: ${val} (${aval.letraDigitada}) | Gabarito: ${aval.letraGabarito}`
-            : `Digitado: ${val} (${aval.letraDigitada})`;
+            ? `Resposta: ${aval.numDigitado} (${aval.letraDigitada}) | Gabarito: ${aval.numGabarito} (${aval.letraGabarito})`
+            : `Resposta: ${aval.numDigitado} (${aval.letraDigitada})`;
         }
       }
       inp.readOnly = true;
@@ -908,9 +925,12 @@ function criarLinha(idx, reg) {
     tr.appendChild(td);
   }
 
-  const pctLinha = totalQ > 0 ? Math.round((acertos / totalQ) * 100) : 0;
   const tdNota = document.createElement('td');
-  tdNota.innerHTML = `<span class="badge-nota" id="nota-${idx}">${acertos}/${totalQ} (${pctLinha}%)</span>`;
+  const spanNota = document.createElement('span');
+  spanNota.className = 'badge-nota';
+  spanNota.id = `nota-${idx}`;
+  formatarBadgeNota(spanNota, acertos, totalQ);
+  tdNota.appendChild(spanNota);
   tr.appendChild(tdNota);
 
   const tdAcoes = document.createElement('td');
@@ -952,20 +972,22 @@ function onCellKeyDown(e, rowIdx, qIdx) {
 function onCellInput(e, rowIdx, qIdx) {
   const totalQ = getTotalQuestoes();
   const inp = e.target;
-  const val = inp.value.trim();
+  // Permite digitar 1..4 ou A..D (convertendo A..D para 1..4 automaticamente)
+  const valNum = codificarParaNumero(inp.value);
 
   inp.classList.remove('val-0', 'val-1', 'val-neutro');
   inp.removeAttribute('title');
 
-  if (['1', '2', '3', '4'].includes(val)) {
-    const aval = avaliarRespostaItem(val, 'Q' + (qIdx + 1));
+  if (valNum) {
+    inp.value = valNum;
+    const aval = avaliarRespostaItem(valNum, 'Q' + (qIdx + 1));
     if (aval) {
       if (aval.acertou === true) inp.classList.add('val-1');
       else if (aval.acertou === false) inp.classList.add('val-0');
       else inp.classList.add('val-neutro');
       inp.title = aval.letraGabarito
-        ? `Digitado: ${val} (${aval.letraDigitada}) | Gabarito: ${aval.letraGabarito}`
-        : `Digitado: ${val} (${aval.letraDigitada})`;
+        ? `Resposta: ${aval.numDigitado} (${aval.letraDigitada}) | Gabarito: ${aval.numGabarito} (${aval.letraGabarito})`
+        : `Resposta: ${aval.numDigitado} (${aval.letraDigitada})`;
     }
     recalcularNotaLinha(rowIdx);
 
@@ -998,13 +1020,14 @@ function recalcularNotaLinha(rowIdx) {
   if (!tr) return;
   let soma = 0;
   tr.querySelectorAll('.cell-q').forEach((c, idx) => {
-    if (['1', '2', '3', '4'].includes(c.value)) {
-      const aval = avaliarRespostaItem(c.value, 'Q' + (idx + 1));
+    const valNum = codificarParaNumero(c.value);
+    if (valNum) {
+      const aval = avaliarRespostaItem(valNum, 'Q' + (idx + 1));
       if (aval && aval.acertou === true) soma++;
     }
   });
-  const pct = totalQ > 0 ? Math.round((soma / totalQ) * 100) : 0;
-  document.getElementById(`nota-${rowIdx}`).textContent = `${soma}/${totalQ} (${pct}%)`;
+  const spanNota = document.getElementById(`nota-${rowIdx}`);
+  if (spanNota) formatarBadgeNota(spanNota, soma, totalQ);
 }
 
 function recalcularTodasLinhas() {
@@ -1013,16 +1036,17 @@ function recalcularTodasLinhas() {
     tr.querySelectorAll('.cell-q').forEach((inp, idx) => {
       inp.classList.remove('val-0', 'val-1', 'val-neutro');
       inp.removeAttribute('title');
-      const val = inp.value.trim();
-      if (['1', '2', '3', '4'].includes(val)) {
-        const aval = avaliarRespostaItem(val, 'Q' + (idx + 1));
+      const valNum = codificarParaNumero(inp.value);
+      if (valNum) {
+        inp.value = valNum;
+        const aval = avaliarRespostaItem(valNum, 'Q' + (idx + 1));
         if (aval) {
           if (aval.acertou === true) inp.classList.add('val-1');
           else if (aval.acertou === false) inp.classList.add('val-0');
           else inp.classList.add('val-neutro');
           inp.title = aval.letraGabarito
-            ? `Digitado: ${val} (${aval.letraDigitada}) | Gabarito: ${aval.letraGabarito}`
-            : `Digitado: ${val} (${aval.letraDigitada})`;
+            ? `Resposta: ${aval.numDigitado} (${aval.letraDigitada}) | Gabarito: ${aval.numGabarito} (${aval.letraGabarito})`
+            : `Resposta: ${aval.numDigitado} (${aval.letraDigitada})`;
         }
       }
     });
@@ -1033,10 +1057,10 @@ function recalcularTodasLinhas() {
 function lerRespostasLinha(tr) {
   const inputs = [...tr.querySelectorAll('.cell-q')];
   const respostas = inputs.map(i => {
-    const v = i.value.trim();
-    return ['1', '2', '3', '4'].includes(v) ? Number(v) : 0;
+    const v = codificarParaNumero(i.value);
+    return v ? Number(v) : 0;
   });
-  const preenchidas = inputs.filter(i => ['1', '2', '3', '4'].includes(i.value.trim())).length;
+  const preenchidas = inputs.filter(i => codificarParaNumero(i.value) !== '').length;
   return { respostas, preenchidas };
 }
 
@@ -1179,15 +1203,11 @@ function limparNaoSalvos() {
 }
 
 function contarAcertosRegistro(r) {
-  const maxQ = (r.Serie === '4º Ano') ? 22 : 24;
+  const maxQ = getTotalQuestoes(r.Serie);
   let acertosRegistro = 0;
   for (let q = 1; q <= maxQ; q++) {
-    let val = r['Q' + q];
-    if (val !== undefined && val !== null) {
-      val = String(val).trim().toUpperCase();
-      if (LETRA_PARA_NUM[val]) val = LETRA_PARA_NUM[val];
-    }
-    const aval = avaliarRespostaItem(val, 'Q' + q, r.Serie, r.Disciplina);
+    const valNum = codificarParaNumero(r['Q' + q]);
+    const aval = avaliarRespostaItem(valNum, 'Q' + q, r.Serie, r.Disciplina);
     if (aval && aval.acertou === true) {
       acertosRegistro++;
     }
@@ -1238,17 +1258,24 @@ function atualizarGerenciamentoCompleto() {
     tbodyEscola.innerHTML += `<tr>
       <td class="text-start fw-semibold">${escola}</td>
       <td>${g.qtd}</td>
+      <td>${g.acertos}/${g.totalPossivel}</td>
       <td>${media}</td>
-      <td><strong>${pct}%</strong></td>
+      <td><span class="badge ${pct >= 70 ? 'bg-success' : (pct >= 50 ? 'bg-warning text-dark' : 'bg-danger')}">${pct}%</span></td>
     </tr>`;
   });
 
   const tbodyTurma = document.querySelector('#tabelaRelatorioTurma tbody');
   tbodyTurma.innerHTML = '';
 
+  const labelsTurmasGrafico = [];
+  const dadosPctTurmasGrafico = [];
+
   Object.values(gruposTurma).forEach(g => {
     const media = (g.acertos / g.qtd).toFixed(1);
     const pct = g.totalPossivel ? Math.round((g.acertos / g.totalPossivel) * 100) : 0;
+
+    labelsTurmasGrafico.push(`${g.escola.substring(0, 14)}.. (${g.turma})`);
+    dadosPctTurmasGrafico.push(pct);
 
     tbodyTurma.innerHTML += `<tr>
       <td class="text-start fw-semibold">${g.escola}</td>
@@ -1256,20 +1283,26 @@ function atualizarGerenciamentoCompleto() {
       <td>${g.serie}</td>
       <td>${g.disciplina}</td>
       <td>${g.qtd}</td>
+      <td>${g.acertos}/${g.totalPossivel}</td>
       <td>${media}</td>
-      <td><strong>${pct}%</strong></td>
+      <td><span class="badge ${pct >= 70 ? 'bg-success' : (pct >= 50 ? 'bg-warning text-dark' : 'bg-danger')}">${pct}%</span></td>
     </tr>`;
   });
 
   const pctGlobal = totalQuestoesGeral ? Math.round((totalAcertosGeral / totalQuestoesGeral) * 100) : 0;
-  document.getElementById('gerMediaGlobal').textContent = pctGlobal + '%';
+  document.getElementById('gerMediaGlobal').textContent = `${totalAcertosGeral}/${totalQuestoesGeral} (${pctGlobal}%)`;
 
-  const turmasCont = {};
-  dadosGlobais.forEach(r => { turmasCont[r.Turma] = (turmasCont[r.Turma] || 0) + 1; });
-  renderChart('chartTurmas', 'bar', Object.keys(turmasCont), [{ label: 'Registros por Turma', data: Object.values(turmasCont), backgroundColor: '#06b6d4' }]);
+  renderChart('chartTurmas', 'bar', labelsTurmasGrafico, [{
+    label: '% de Acerto por Turma',
+    data: dadosPctTurmasGrafico,
+    backgroundColor: '#4f46e5'
+  }]);
 
   const errosGlobais = totalQuestoesGeral - totalAcertosGeral;
-  renderChart('chartPizza', 'doughnut', ['Acertos', 'Erros'], [{ data: [totalAcertosGeral, errosGlobais], backgroundColor: ['#10b981', '#ef4444'] }]);
+  renderChart('chartPizza', 'doughnut', [`Acertos (${pctGlobal}%)`, `Erros (${100 - pctGlobal}%)`], [{
+    data: [totalAcertosGeral, errosGlobais],
+    backgroundColor: ['#10b981', '#ef4444']
+  }]);
 }
 
 function renderChart(id, type, labels, datasets) {
@@ -1281,10 +1314,15 @@ function renderChart(id, type, labels, datasets) {
 
 function exportarXLSX() {
   if (!dadosGlobais.length) { toastWarn('Sem dados para exportar.'); return; }
-  const ws = XLSX.utils.json_to_sheet(dadosGlobais);
+  const dadosComAcertos = dadosGlobais.map(r => {
+    const { acertosRegistro, maxQ } = contarAcertosRegistro(r);
+    const pct = maxQ > 0 ? Math.round((acertosRegistro / maxQ) * 100) + '%' : '0%';
+    return { ...r, Acertos: acertosRegistro, Total_Questoes: maxQ, Percentual: pct };
+  });
+  const ws = XLSX.utils.json_to_sheet(dadosComAcertos);
   const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, 'Respostas');
-  XLSX.writeFile(wb, 'avaliacao_respostas.xlsx');
+  XLSX.utils.book_append_sheet(wb, ws, 'Respostas_Corrigidas');
+  XLSX.writeFile(wb, 'avaliacao_respostas_corrigidas.xlsx');
 }
 
 function exportarPDFEscola() {
@@ -1294,7 +1332,7 @@ function exportarPDFEscola() {
 
   doc.setFontSize(16);
   doc.setTextColor(40, 40, 40);
-  doc.text('Relatório Consolidado por Escola', 14, 20);
+  doc.text('Relatório Consolidado por Escola (Com Percentual de Acertos)', 14, 20);
   doc.setFontSize(10);
   doc.setTextColor(100, 100, 100);
   doc.text(`Gerado em: ${new Date().toLocaleDateString()} às ${new Date().toLocaleTimeString()}`, 14, 26);
@@ -1309,12 +1347,12 @@ function exportarPDFEscola() {
     grupos[r.Escola].totalPossivel += maxQ;
   });
 
-  const colunas = ['Escola', 'Qtd Registros', 'Média de Acertos', '% de Acerto'];
+  const colunas = ['Escola', 'Qtd Alunos', 'Acertos / Total Itens', 'Média de Acertos', '% de Acerto'];
   const linhas = [];
   Object.entries(grupos).forEach(([escola, g]) => {
     const media = (g.acertos / g.qtd).toFixed(1);
     const pct = g.totalPossivel ? Math.round((g.acertos / g.totalPossivel) * 100) + '%' : '0%';
-    linhas.push([escola, g.qtd, media, pct]);
+    linhas.push([escola, g.qtd, `${g.acertos}/${g.totalPossivel}`, media, pct]);
   });
 
   doc.autoTable({ head: [colunas], body: linhas, startY: 32, theme: 'striped', headStyles: { fillColor: [79, 70, 229] } });
@@ -1329,7 +1367,7 @@ function exportarPDFTurma() {
 
   doc.setFontSize(16);
   doc.setTextColor(40, 40, 40);
-  doc.text('Relatório Detalhado por Turma', 14, 20);
+  doc.text('Relatório Detalhado por Turma (Com Percentual de Acertos)', 14, 20);
   doc.setFontSize(10);
   doc.setTextColor(100, 100, 100);
   doc.text(`Gerado em: ${new Date().toLocaleDateString()} às ${new Date().toLocaleTimeString()}`, 14, 26);
@@ -1345,12 +1383,12 @@ function exportarPDFTurma() {
     grupos[chave].totalPossivel += maxQ;
   });
 
-  const colunas = ['Escola', 'Turma', 'Série', 'Disciplina', 'Qtd Registros', 'Média de Acertos', '% de Acerto'];
+  const colunas = ['Escola', 'Turma', 'Série', 'Disciplina', 'Qtd Alunos', 'Acertos / Total Itens', 'Média de Acertos', '% de Acerto'];
   const linhas = [];
   Object.values(grupos).forEach(g => {
     const media = (g.acertos / g.qtd).toFixed(1);
     const pct = g.totalPossivel ? Math.round((g.acertos / g.totalPossivel) * 100) + '%' : '0%';
-    linhas.push([g.escola, g.turma, g.serie, g.disciplina, g.qtd, media, pct]);
+    linhas.push([g.escola, g.turma, g.serie, g.disciplina, g.qtd, `${g.acertos}/${g.totalPossivel}`, media, pct]);
   });
 
   doc.autoTable({ head: [colunas], body: linhas, startY: 32, theme: 'striped', headStyles: { fillColor: [79, 70, 229] } });
