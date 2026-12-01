@@ -158,6 +158,10 @@
   table.respostas-grid thead th:first-child,
   table.respostas-grid thead th:last-child { z-index: 4; background: var(--card-bg); }
 
+  .gab-sub {
+    display: block; font-size: .65rem; color: var(--primary); font-weight: 800;
+  }
+
   .cell-q {
     width: 32px; height: 32px; padding: 0; border: 1.5px solid var(--border);
     background: var(--table-bg); color: var(--text); font-weight: 700; font-size: .9rem; text-align: center;
@@ -170,11 +174,12 @@
   }
   .cell-q.val-1 { background: #d1fae5; color: #065f46; border-color: var(--success); }
   .cell-q.val-0 { background: #fee2e2; color: #991b1b; border-color: var(--danger); }
+  .cell-q.val-neutro { background: #e0f2fe; color: #075985; border-color: var(--accent); }
   .cell-q[readonly] { cursor: not-allowed; opacity: .85; }
 
   .badge-nota {
-    display: inline-block; min-width: 42px; padding: .2rem .3rem;
-    border-radius: .3rem; font-weight: 700; font-size: .8rem;
+    display: inline-block; min-width: 72px; padding: .2rem .35rem;
+    border-radius: .3rem; font-weight: 700; font-size: .78rem;
     background: var(--border); color: var(--text);
   }
 
@@ -304,9 +309,12 @@
         <select class="form-select form-select-sm mb-3 bg-dark text-white border-secondary" id="selDisciplina"><option value="">Selecione...</option></select>
 
         <label for="selSerie" class="form-label text-uppercase small text-secondary fw-bold mb-1">Série / Etapa</label>
-        <select class="form-select form-select-sm mb-4 bg-dark text-white border-secondary" id="selSerie"><option value="">Selecione...</option></select>
+        <select class="form-select form-select-sm mb-3 bg-dark text-white border-secondary" id="selSerie"><option value="">Selecione...</option></select>
 
         <hr class="border-secondary my-3">
+
+        <!-- STATUS DE LEITURA AUTOMÁTICA DO GABARITO -->
+        <div class="text-center small text-info mb-3" id="statusGabarito"><i class="bi bi-hourglass-split"></i> Carregando gabarito.xlsx...</div>
 
         <button class="btn btn-primary btn-sm w-100 mb-2 py-2" onclick="carregarDadosFiltro()"><i class="bi bi-arrow-clockwise"></i> Recarregar</button>
         <button class="btn btn-outline-light btn-sm w-100 mb-2 d-none" id="btnExportar" onclick="exportarXLSX()"><i class="bi bi-file-earmark-excel"></i> Exportar .xlsx</button>
@@ -349,7 +357,7 @@
         <!-- INSERÇÃO -->
         <section class="tab-pane fade show active" id="tab-insercao">
           <div class="alert alert-light border py-2 px-3 mb-2 d-flex align-items-center justify-content-between flex-wrap gap-2 small">
-            <span><i class="bi bi-keyboard text-primary me-1"></i> Digite <strong>0</strong> ou <strong>1</strong>. O cursor avança sozinho. Use as setas para navegar.</span>
+            <span><i class="bi bi-keyboard text-primary me-1"></i> Digite <strong>1</strong> (A), <strong>2</strong> (B), <strong>3</strong> (C) ou <strong>4</strong> (D). O cursor avança sozinho. Use as setas para navegar.</span>
             <button class="btn btn-outline-primary btn-sm py-1 px-2" onclick="adicionarLinhaExtra()">
               <i class="bi bi-plus-lg"></i> +1 Linha
             </button>
@@ -494,13 +502,136 @@ const CONFIG = {
   ADMIN_PASS: '@admin'
 };
 
+/* ==================== MAPEAMENTO 1..4 <-> A..D E GABARITO AUTOMÁTICO ==================== */
+const NUM_PARA_LETRA = { '1': 'A', '2': 'B', '3': 'C', '4': 'D' };
+const LETRA_PARA_NUM = { 'A': '1', 'B': '2', 'C': '3', 'D': '4' };
+
+let GABARITOS = {
+  '4º ANO': {
+    'LINGUA PORTUGUESA': { Q1: 'C' },
+    'MATEMATICA': {}
+  },
+  '8º ANO': {
+    'LINGUA PORTUGUESA': {},
+    'MATEMATICA': {}
+  }
+};
+
+function normalizarChave(txt) {
+  return String(txt || '')
+    .trim()
+    .toUpperCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '');
+}
+
+function getGabaritoAtivo(serieParam, disciplinaParam) {
+  const serie = serieParam !== undefined ? serieParam : document.getElementById('selSerie').value;
+  const disc = disciplinaParam !== undefined ? disciplinaParam : document.getElementById('selDisciplina').value;
+  if (!serie || !disc) return {};
+
+  const sNorm = normalizarChave(serie);
+  const dNorm = normalizarChave(disc);
+
+  if (GABARITOS[sNorm] && GABARITOS[sNorm][dNorm]) {
+    return GABARITOS[sNorm][dNorm];
+  }
+  return {};
+}
+
+function avaliarRespostaItem(valor, questaoKey, serieParam, disciplinaParam) {
+  const v = String(valor || '').trim();
+  if (!['1', '2', '3', '4'].includes(v)) return null;
+
+  const letraDigitada = NUM_PARA_LETRA[v];
+  const gabMap = getGabaritoAtivo(serieParam, disciplinaParam);
+  const letraGabarito = String(gabMap[questaoKey] || '').trim().toUpperCase();
+
+  if (!['A', 'B', 'C', 'D'].includes(letraGabarito)) {
+    return { valido: true, letraDigitada, letraGabarito: null, acertou: null };
+  }
+  return {
+    valido: true,
+    letraDigitada,
+    letraGabarito,
+    acertou: letraDigitada === letraGabarito
+  };
+}
+
+async function carregarGabaritoAutomatico() {
+  try {
+    const response = await fetch('gabarito.xlsx');
+    if (!response.ok) throw new Error('Arquivo gabarito.xlsx não encontrado na pasta.');
+    const arrayBuffer = await response.arrayBuffer();
+    const data = new Uint8Array(arrayBuffer);
+    const workbook = XLSX.read(data, { type: 'array' });
+    const novoGabarito = {};
+    let totalItens = 0;
+
+    workbook.SheetNames.forEach(sheetName => {
+      const ws = workbook.Sheets[sheetName];
+      const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+      const etapaSheet = normalizarChave(sheetName);
+
+      rows.forEach(row => {
+        let etapaVal = '', compVal = '', questaoVal = '', gabVal = '';
+
+        Object.keys(row).forEach(col => {
+          const c = normalizarChave(col);
+          if (c.includes('ETAPA') || c.includes('SERIE')) etapaVal = row[col];
+          else if (c.includes('COMPONENTE') || c.includes('DISCIPLINA')) compVal = row[col];
+          else if (c.includes('QUESTAO') || c === 'Q') questaoVal = row[col];
+          else if (c.includes('GABAR') || c.includes('GABART')) gabVal = row[col];
+        });
+
+        const etapaNorm = normalizarChave(etapaVal) || etapaSheet;
+        const compNorm = normalizarChave(compVal);
+        let qNorm = normalizarChave(questaoVal);
+        if (qNorm && !qNorm.startsWith('Q')) qNorm = 'Q' + qNorm;
+
+        let gNorm = normalizarChave(gabVal);
+        if (NUM_PARA_LETRA[gNorm]) gNorm = NUM_PARA_LETRA[gNorm];
+
+        if (etapaNorm && compNorm && qNorm && ['A', 'B', 'C', 'D'].includes(gNorm)) {
+          if (!novoGabarito[etapaNorm]) novoGabarito[etapaNorm] = {};
+          if (!novoGabarito[etapaNorm][compNorm]) novoGabarito[etapaNorm][compNorm] = {};
+          novoGabarito[etapaNorm][compNorm][qNorm] = gNorm;
+          totalItens++;
+        }
+      });
+    });
+
+    if (totalItens > 0) {
+      GABARITOS = novoGabarito;
+      localStorage.setItem('sistema_gabaritos_xlsx_v1', JSON.stringify(GABARITOS));
+      const statusEl = document.getElementById('statusGabarito');
+      if (statusEl) statusEl.innerHTML = `<i class="bi bi-check-circle-fill text-success"></i> gabarito.xlsx lido (${totalItens} itens)`;
+      montarCabecalhoTabela();
+      recalcularTodasLinhas();
+    }
+  } catch (err) {
+    console.warn('Leitura automática via fetch indisponível (ex: protocolo file://). Tentando cache local.', err);
+    const salvo = localStorage.getItem('sistema_gabaritos_xlsx_v1');
+    if (salvo) {
+      try {
+        GABARITOS = JSON.parse(salvo);
+        const statusEl = document.getElementById('statusGabarito');
+        if (statusEl) statusEl.innerHTML = `<i class="bi bi-check-circle-fill text-success"></i> Gabarito carregado (cache)`;
+      } catch(e) {}
+    } else {
+      const statusEl = document.getElementById('statusGabarito');
+      if (statusEl) statusEl.innerHTML = `<i class="bi bi-exclamation-triangle text-warning"></i> gabarito.xlsx não acessível`;
+    }
+  }
+}
+
 let dadosGlobais = [];
 let charts = {};
 let autenticado = false;
 let totalLinhasAtual = CONFIG.LINHAS_PADRAO;
 
-function getTotalQuestoes() {
-  const serie = document.getElementById('selSerie').value;
+function getTotalQuestoes(serieParam) {
+  const serie = serieParam !== undefined ? serieParam : document.getElementById('selSerie').value;
   if (serie === '4º Ano') return 22;
   return 24;
 }
@@ -527,8 +658,9 @@ async function api(action, payload = {}) {
   return await res.json();
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('anoAtual').textContent = new Date().getFullYear();
+
   popularSelect('selEscola', CONFIG.ESCOLAS);
   popularSelect('selTurma', CONFIG.TURMAS);
   popularSelect('selDisciplina', CONFIG.DISCIPLINAS);
@@ -543,6 +675,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   montarCabecalhoTabela();
   renderizarTabela([]);
+
+  // Lê automaticamente o gabarito.xlsx na pasta ao abrir
+  await carregarGabaritoAutomatico();
 });
 
 function popularSelect(id, lista) {
@@ -697,11 +832,13 @@ function atualizarProgresso(enviados) {
 
 function montarCabecalhoTabela() {
   const totalQ = getTotalQuestoes();
+  const gabMap = getGabaritoAtivo();
   const tr = document.getElementById('theadRow');
   tr.innerHTML = '<th>#</th>';
   for (let q = 1; q <= totalQ; q++) {
     const th = document.createElement('th');
-    th.textContent = 'Q' + q;
+    const letraGab = gabMap['Q' + q] || '-';
+    th.innerHTML = `Q${q}<span class="gab-sub" title="Gabarito: ${letraGab}">${letraGab}</span>`;
     tr.appendChild(th);
   }
   tr.innerHTML += '<th>Nota</th><th>Ações</th>';
@@ -731,6 +868,7 @@ function criarLinha(idx, reg) {
   tr.appendChild(tdNum);
 
   let acertos = 0;
+
   for (let q = 1; q <= totalQ; q++) {
     const td = document.createElement('td');
     const inp = document.createElement('input');
@@ -741,9 +879,26 @@ function criarLinha(idx, reg) {
     inp.dataset.q = (q - 1);
 
     if (reg) {
-      const val = reg['Q' + q];
-      if (val === 1 || val === '1') { inp.value = '1'; inp.classList.add('val-1'); acertos++; }
-      else if (val === 0 || val === '0') { inp.value = '0'; inp.classList.add('val-0'); }
+      let val = reg['Q' + q];
+      if (val !== undefined && val !== null) {
+        val = String(val).trim().toUpperCase();
+        if (LETRA_PARA_NUM[val]) val = LETRA_PARA_NUM[val];
+      } else {
+        val = '';
+      }
+
+      if (['1', '2', '3', '4'].includes(val)) {
+        inp.value = val;
+        const aval = avaliarRespostaItem(val, 'Q' + q);
+        if (aval) {
+          if (aval.acertou === true) { inp.classList.add('val-1'); acertos++; }
+          else if (aval.acertou === false) { inp.classList.add('val-0'); }
+          else { inp.classList.add('val-neutro'); }
+          inp.title = aval.letraGabarito
+            ? `Digitado: ${val} (${aval.letraDigitada}) | Gabarito: ${aval.letraGabarito}`
+            : `Digitado: ${val} (${aval.letraDigitada})`;
+        }
+      }
       inp.readOnly = true;
     }
 
@@ -753,8 +908,9 @@ function criarLinha(idx, reg) {
     tr.appendChild(td);
   }
 
+  const pctLinha = totalQ > 0 ? Math.round((acertos / totalQ) * 100) : 0;
   const tdNota = document.createElement('td');
-  tdNota.innerHTML = `<span class="badge-nota" id="nota-${idx}">${acertos}/${totalQ}</span>`;
+  tdNota.innerHTML = `<span class="badge-nota" id="nota-${idx}">${acertos}/${totalQ} (${pctLinha}%)</span>`;
   tr.appendChild(tdNota);
 
   const tdAcoes = document.createElement('td');
@@ -798,10 +954,19 @@ function onCellInput(e, rowIdx, qIdx) {
   const inp = e.target;
   const val = inp.value.trim();
 
-  inp.classList.remove('val-0', 'val-1');
+  inp.classList.remove('val-0', 'val-1', 'val-neutro');
+  inp.removeAttribute('title');
 
-  if (val === '0' || val === '1') {
-    inp.classList.add(val === '1' ? 'val-1' : 'val-0');
+  if (['1', '2', '3', '4'].includes(val)) {
+    const aval = avaliarRespostaItem(val, 'Q' + (qIdx + 1));
+    if (aval) {
+      if (aval.acertou === true) inp.classList.add('val-1');
+      else if (aval.acertou === false) inp.classList.add('val-0');
+      else inp.classList.add('val-neutro');
+      inp.title = aval.letraGabarito
+        ? `Digitado: ${val} (${aval.letraDigitada}) | Gabarito: ${aval.letraGabarito}`
+        : `Digitado: ${val} (${aval.letraDigitada})`;
+    }
     recalcularNotaLinha(rowIdx);
 
     if (qIdx < totalQ - 1) {
@@ -832,21 +997,46 @@ function recalcularNotaLinha(rowIdx) {
   const tr = document.querySelector(`#tbodyRespostas tr[data-row-idx="${rowIdx}"]`);
   if (!tr) return;
   let soma = 0;
-  tr.querySelectorAll('.cell-q').forEach(c => { if (c.value === '1') soma++; });
-  document.getElementById(`nota-${rowIdx}`).textContent = `${soma}/${totalQ}`;
+  tr.querySelectorAll('.cell-q').forEach((c, idx) => {
+    if (['1', '2', '3', '4'].includes(c.value)) {
+      const aval = avaliarRespostaItem(c.value, 'Q' + (idx + 1));
+      if (aval && aval.acertou === true) soma++;
+    }
+  });
+  const pct = totalQ > 0 ? Math.round((soma / totalQ) * 100) : 0;
+  document.getElementById(`nota-${rowIdx}`).textContent = `${soma}/${totalQ} (${pct}%)`;
+}
+
+function recalcularTodasLinhas() {
+  document.querySelectorAll('#tbodyRespostas tr').forEach(tr => {
+    const rowIdx = Number(tr.dataset.rowIdx);
+    tr.querySelectorAll('.cell-q').forEach((inp, idx) => {
+      inp.classList.remove('val-0', 'val-1', 'val-neutro');
+      inp.removeAttribute('title');
+      const val = inp.value.trim();
+      if (['1', '2', '3', '4'].includes(val)) {
+        const aval = avaliarRespostaItem(val, 'Q' + (idx + 1));
+        if (aval) {
+          if (aval.acertou === true) inp.classList.add('val-1');
+          else if (aval.acertou === false) inp.classList.add('val-0');
+          else inp.classList.add('val-neutro');
+          inp.title = aval.letraGabarito
+            ? `Digitado: ${val} (${aval.letraDigitada}) | Gabarito: ${aval.letraGabarito}`
+            : `Digitado: ${val} (${aval.letraDigitada})`;
+        }
+      }
+    });
+    recalcularNotaLinha(rowIdx);
+  });
 }
 
 function lerRespostasLinha(tr) {
-  const totalQ = getTotalQuestoes();
   const inputs = [...tr.querySelectorAll('.cell-q')];
   const respostas = inputs.map(i => {
     const v = i.value.trim();
-    return (v === '0' || v === '1') ? Number(v) : 0;
+    return ['1', '2', '3', '4'].includes(v) ? Number(v) : 0;
   });
-  const preenchidas = inputs.filter(i => {
-    const v = i.value.trim();
-    return v === '0' || v === '1';
-  }).length;
+  const preenchidas = inputs.filter(i => ['1', '2', '3', '4'].includes(i.value.trim())).length;
   return { respostas, preenchidas };
 }
 
@@ -950,7 +1140,7 @@ async function excluirLinha(rowIdx) {
   const id = tr.dataset.id;
   
   if (!id) {
-    tr.querySelectorAll('.cell-q').forEach(c => { c.value = ''; c.classList.remove('val-0', 'val-1'); });
+    tr.querySelectorAll('.cell-q').forEach(c => { c.value = ''; c.classList.remove('val-0', 'val-1', 'val-neutro'); });
     recalcularNotaLinha(rowIdx);
     toastOk('Linha limpa.');
     return;
@@ -981,11 +1171,28 @@ function limparNaoSalvos() {
   document.querySelectorAll('#tbodyRespostas tr:not(.row-saved)').forEach(tr => {
     tr.querySelectorAll('.cell-q').forEach(c => {
       c.value = '';
-      c.classList.remove('val-0', 'val-1');
+      c.classList.remove('val-0', 'val-1', 'val-neutro');
     });
     recalcularNotaLinha(tr.dataset.rowIdx);
   });
   toastOk('Não salvos limpos.');
+}
+
+function contarAcertosRegistro(r) {
+  const maxQ = (r.Serie === '4º Ano') ? 22 : 24;
+  let acertosRegistro = 0;
+  for (let q = 1; q <= maxQ; q++) {
+    let val = r['Q' + q];
+    if (val !== undefined && val !== null) {
+      val = String(val).trim().toUpperCase();
+      if (LETRA_PARA_NUM[val]) val = LETRA_PARA_NUM[val];
+    }
+    const aval = avaliarRespostaItem(val, 'Q' + q, r.Serie, r.Disciplina);
+    if (aval && aval.acertou === true) {
+      acertosRegistro++;
+    }
+  }
+  return { acertosRegistro, maxQ };
 }
 
 function atualizarGerenciamentoCompleto() {
@@ -995,19 +1202,12 @@ function atualizarGerenciamentoCompleto() {
   document.getElementById('gerTurmas').textContent = turmasSet.size;
   document.getElementById('gerEnviados').textContent = dadosGlobais.length;
 
-  // 1. Processar dados para Relatório por Escola
   const gruposEscola = {};
-  // 2. Processar dados para Relatório por Turma
   const gruposTurma = {};
 
   dadosGlobais.forEach(r => {
-    const maxQ = (r.Serie === '4º Ano') ? 22 : 24;
-    let acertosRegistro = 0;
-    for (let q = 1; q <= maxQ; q++) {
-      acertosRegistro += Number(r['Q' + q]) || 0;
-    }
+    const { acertosRegistro, maxQ } = contarAcertosRegistro(r);
 
-    // Agrupamento Escola
     if (!gruposEscola[r.Escola]) {
       gruposEscola[r.Escola] = { qtd: 0, acertos: 0, totalPossivel: 0 };
     }
@@ -1015,7 +1215,6 @@ function atualizarGerenciamentoCompleto() {
     gruposEscola[r.Escola].acertos += acertosRegistro;
     gruposEscola[r.Escola].totalPossivel += maxQ;
 
-    // Agrupamento Turma
     const chaveTurma = `${r.Escola}|${r.Turma}|${r.Serie}|${r.Disciplina}`;
     if (!gruposTurma[chaveTurma]) {
       gruposTurma[chaveTurma] = { escola: r.Escola, turma: r.Turma, serie: r.Serie, disciplina: r.Disciplina, qtd: 0, acertos: 0, totalPossivel: 0 };
@@ -1025,7 +1224,6 @@ function atualizarGerenciamentoCompleto() {
     gruposTurma[chaveTurma].totalPossivel += maxQ;
   });
 
-  // Preencher Tabela Relatório por Escola
   const tbodyEscola = document.querySelector('#tabelaRelatorioEscola tbody');
   tbodyEscola.innerHTML = '';
   let totalAcertosGeral = 0;
@@ -1045,7 +1243,6 @@ function atualizarGerenciamentoCompleto() {
     </tr>`;
   });
 
-  // Preencher Tabela Relatório por Turma
   const tbodyTurma = document.querySelector('#tabelaRelatorioTurma tbody');
   tbodyTurma.innerHTML = '';
 
@@ -1104,9 +1301,7 @@ function exportarPDFEscola() {
 
   const grupos = {};
   dadosGlobais.forEach(r => {
-    const maxQ = (r.Serie === '4º Ano') ? 22 : 24;
-    let acertosRegistro = 0;
-    for (let q = 1; q <= maxQ; q++) acertosRegistro += Number(r['Q' + q]) || 0;
+    const { acertosRegistro, maxQ } = contarAcertosRegistro(r);
 
     if (!grupos[r.Escola]) grupos[r.Escola] = { qtd: 0, acertos: 0, totalPossivel: 0 };
     grupos[r.Escola].qtd++;
@@ -1141,9 +1336,7 @@ function exportarPDFTurma() {
 
   const grupos = {};
   dadosGlobais.forEach(r => {
-    const maxQ = (r.Serie === '4º Ano') ? 22 : 24;
-    let acertosRegistro = 0;
-    for (let q = 1; q <= maxQ; q++) acertosRegistro += Number(r['Q' + q]) || 0;
+    const { acertosRegistro, maxQ } = contarAcertosRegistro(r);
 
     const chave = `${r.Escola}|${r.Turma}|${r.Serie}|${r.Disciplina}`;
     if (!grupos[chave]) grupos[chave] = { escola: r.Escola, turma: r.Turma, serie: r.Serie, disciplina: r.Disciplina, qtd: 0, acertos: 0, totalPossivel: 0 };
