@@ -416,6 +416,7 @@
 
 <script>
 const CONFIG = {
+  // ATENÇÃO: Substitua esta URL pela URL da sua NOVA implantação do Apps Script
   API_URL: 'https://script.google.com/macros/s/AKfycbyeQeG6109_1KyvxWdc6bSAqaP1k-pRUQbHJ8k1G_5rU6S5lwxTbqssohkn0haH_zg/exec',
   LINHAS_PADRAO: 35,
   ESCOLAS: [
@@ -607,14 +608,16 @@ function processarWorkbookGabarito(workbook) {
 
 async function carregarGabaritoAutomatico() {
   try {
+    // Nota: Este arquivo deve estar na mesma pasta do HTML. Se não existir, o sistema continua funcionando sem gabarito pré-carregado.
     const response = await fetch('./gabarito.xlsx?t=' + Date.now());
-    if (!response.ok) throw new Error('Arquivo gabarito.xlsx não encontrado.');
+    if (!response.ok) throw new Error('Arquivo gabarito.xlsx não encontrado (opcional).');
     const arrayBuffer = await response.arrayBuffer();
     const workbook = XLSX.read(new Uint8Array(arrayBuffer), { type: 'array' });
     const qtd = processarWorkbookGabarito(workbook);
     if (qtd === 0) throw new Error('Nenhuma questão válida lida no gabarito.xlsx');
   } catch (err) {
-    document.getElementById('statusGabarito').innerHTML = `<i class="bi bi-exclamation-triangle-fill text-danger"></i> Erro: gabarito.xlsx não encontrado`;
+    console.warn("Aviso de Gabarito:", err.message);
+    document.getElementById('statusGabarito').innerHTML = `<i class="bi bi-exclamation-triangle-fill text-warning"></i> Gabarito não carregado (verifique se o arquivo gabarito.xlsx existe na pasta)`;
     atualizarBadgeGabaritoFiltro();
   }
 }
@@ -650,16 +653,33 @@ function setLoading(on, texto = 'Sincronizando dados...') {
   document.getElementById('loadingOverlay').classList.toggle('active', on);
 }
 
+// FUNÇÃO API CORRIGIDA E ROBUSTA PARA DETECTAR ERROS DE PERMISSÃO DO GOOGLE
 async function api(action, payload = {}) {
-  const res = await fetch(CONFIG.API_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ action, ...payload })
-  });
-  if (!res.ok) throw new Error('Falha HTTP: ' + res.status);
-  const data = await res.json();
-  if (!data || typeof data !== 'object') throw new Error('Resposta inválida do servidor.');
-  return data;
+  try {
+    console.log(`[API] Enviando requisição: ${action}`, payload);
+    const res = await fetch(CONFIG.API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // Essencial para evitar preflight CORS no GAS
+      body: JSON.stringify({ action, ...payload })
+    });
+
+    // Verifica se a resposta é realmente JSON. O Google retorna HTML quando há erro de permissão.
+    const contentType = res.headers.get("content-type");
+    if (contentType && contentType.includes("application/json")) {
+      const data = await res.json();
+      if (!data || typeof data !== 'object') throw new Error('Resposta inválida do servidor.');
+      console.log(`[API] Resposta recebida:`, data);
+      return data;
+    } else {
+      const text = await res.text();
+      console.error("[API] ERRO CRÍTICO: O servidor retornou HTML em vez de JSON. Isso geralmente significa que a implantação do Web App não está como 'Qualquer pessoa'.");
+      console.error("Trecho da resposta HTML:", text.substring(0, 300));
+      throw new Error('Erro de conexão: Verifique as permissões de implantação do Apps Script (Veja o console F12 para detalhes).');
+    }
+  } catch (err) {
+    console.error("[API] Falha na requisição:", err);
+    throw err;
+  }
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
