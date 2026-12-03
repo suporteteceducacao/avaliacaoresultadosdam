@@ -654,34 +654,96 @@ function setLoading(on, texto = 'Sincronizando dados...') {
 }
 
 // FUNÇÃO API CORRIGIDA E ROBUSTA PARA DETECTAR ERROS DE PERMISSÃO DO GOOGLE
+/**
+ * Chamada robusta à API com fallback XHR e mensagens de erro específicas.
+ * "Failed to fetch" indica bloqueio de rede/CORS antes da resposta chegar.
+ */
 async function api(action, payload = {}) {
+  const body = JSON.stringify({ action, ...payload });
+  const url = CONFIG.API_URL;
+
+  // Tentativa 1: fetch padrão
+  let fetchError = null;
   try {
-    console.log(`[API] Enviando requisição: ${action}`, payload);
-    const res = await fetch(CONFIG.API_URL, {
+    const res = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // Essencial para evitar preflight CORS no GAS
-      body: JSON.stringify({ action, ...payload })
+      redirect: 'follow',
+      cache: 'no-store',
+      headers: { 'Content-Type': 'text/plain' },
+      body
     });
 
-    // Verifica se a resposta é realmente JSON. O Google retorna HTML quando há erro de permissão.
-    const contentType = res.headers.get("content-type");
-    if (contentType && contentType.includes("application/json")) {
-      const data = await res.json();
-      if (!data || typeof data !== 'object') throw new Error('Resposta inválida do servidor.');
-      console.log(`[API] Resposta recebida:`, data);
+    const text = await res.text();
+
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status} — ${text.substring(0, 200)}`);
+    }
+
+    // Se a resposta for HTML, é tela de login (implantação privada)
+    if (/^\s*<(!doctype|html)/i.test(text)) {
+      throw new Error(
+        'O Apps Script retornou uma página HTML (tela de login). ' +
+        'A implantação NÃO está como "Qualquer pessoa". Reimplante conforme as instruções.'
+      );
+    }
+
+    try {
+      const data = JSON.parse(text);
+      if (data && data.success === false) {
+        console.error('[api] Servidor retornou erro:', data);
+      }
       return data;
-    } else {
-      const text = await res.text();
-      console.error("[API] ERRO CRÍTICO: O servidor retornou HTML em vez de JSON. Isso geralmente significa que a implantação do Web App não está como 'Qualquer pessoa'.");
-      console.error("Trecho da resposta HTML:", text.substring(0, 300));
-      throw new Error('Erro de conexão: Verifique as permissões de implantação do Apps Script (Veja o console F12 para detalhes).');
+    } catch {
+      throw new Error('Resposta não é JSON válido: ' + text.substring(0, 200));
     }
   } catch (err) {
-    console.error("[API] Falha na requisição:", err);
-    throw err;
+    fetchError = err;
+    console.warn('[api] fetch falhou:', err.name, '-', err.message);
+  }
+
+  // Tentativa 2: XHR (funciona em alguns ambientes onde fetch é bloqueado)
+  try {
+    console.log('[api] Tentando fallback XHR...');
+    return await xhrApi(url, body);
+  } catch (xhrErr) {
+    console.warn('[api] XHR também falhou:', xhrErr.message);
+
+    // Decisão da mensagem final
+    const isFetchNetwork = fetchError &&
+      (fetchError.name === 'TypeError' || /Failed to fetch|NetworkError/i.test(fetchError.message));
+
+    if (isFetchNetwork) {
+      throw new Error(
+        'Falha de rede/CORS. Causas mais comuns:\n' +
+        '1) A implantação do Apps Script NÃO está como "Qualquer pessoa" — reimplante.\n' +
+        '2) O script não foi AUTORIZADO após a última atualização — reimplante e autorize.\n' +
+        '3) A URL mudou — atualize CONFIG.API_URL.\n' +
+        'Use o botão "Diagnóstico de Conexão" no menu para detalhes.'
+      );
+    }
+    throw fetchError || xhrErr;
   }
 }
 
+function xhrApi(url, body) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', url, true);
+    xhr.setRequestHeader('Content-Type', 'text/plain');
+    xhr.timeout = 30000;
+    xhr.onload = () => {
+      if (xhr.status === 0 || (xhr.status >= 200 && xhr.status < 300)) {
+        try { resolve(JSON.parse(xhr.responseText)); }
+        catch { reject(new Error('Resposta inválida do servidor')); }
+      } else {
+        reject(new Error('HTTP ' + xhr.status));
+      }
+    };
+    xhr.onerror = () => reject(new Error('Falha de rede (XHR)'));
+    xhr.ontimeout = () => reject(new Error('Timeout'));
+    xhr.send(body);
+  });
+}
 document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('anoAtual').textContent = new Date().getFullYear();
   popularSelect('selEscola', CONFIG.ESCOLAS);
@@ -800,7 +862,8 @@ async function carregarDadosFiltro(forcarServidor = false) {
   const f = getFiltros();
 
   if (!filtrosCompletos()) {
-    document.getElementById('textoFiltro').innerHTML = 'Selecione todos os 4 filtros na barra lateral para carregar os registros existentes.';
+    document.getElementById('textoFiltro').innerHTML =
+      'Selecione todos os 4 filtros na barra lateral para carregar os registros existentes.';
     totalLinhasAtual = CONFIG.LINHAS_PADRAO;
     registrosAtuais = [];
     renderizarTabela([]);
@@ -827,10 +890,7 @@ async function carregarDadosFiltro(forcarServidor = false) {
     if (!resp.success) {
       throw new Error(resp.message || 'O servidor recusou a consulta.');
     }
-
-    if (resp.warning) {
-      toastWarn(resp.warning);
-    }
+    if (resp.warning) toastWarn(resp.warning);
 
     registrosAtuais = Array.isArray(resp.data) ? resp.data : [];
     cacheFiltros[chave] = registrosAtuais;
@@ -841,15 +901,38 @@ async function carregarDadosFiltro(forcarServidor = false) {
       `<i class="bi bi-circle-fill text-success"></i> Sincronizado (${resp.source || f.serie})`;
   } catch (err) {
     console.error('[carregarDadosFiltro]', err);
-    document.getElementById('statusApi').innerHTML = `<i class="bi bi-circle-fill text-danger"></i> Erro`;
+    document.getElementById('statusApi').innerHTML =
+      `<i class="bi bi-circle-fill text-danger"></i> Erro`;
     totalLinhasAtual = CONFIG.LINHAS_PADRAO;
     registrosAtuais = [];
     renderizarTabela([]);
+
+    // Detecta se é falha de rede para oferecer diagnóstico
+    const isNetwork = /Failed to fetch|NetworkError|cors/i.test(err.message);
+
     Swal.fire({
       icon: 'error',
       title: 'Falha ao buscar dados',
-      text: err.message || 'Erro de comunicação com o Apps Script.',
-      confirmButtonText: 'Fechar'
+      html: `
+        <div style="text-align:left;font-size:.9rem">
+          <p class="mb-2"><strong>Motivo:</strong></p>
+          <pre style="background:#f8f8f8;border:1px solid #ddd;border-radius:.4rem;padding:.5rem;font-size:.78rem;white-space:pre-wrap;max-height:200px;overflow:auto;text-align:left">${(err.message || 'erro desconhecido').replace(/</g, '&lt;')}</pre>
+          ${isNetwork ? `
+            <hr class="my-2">
+            <p class="small text-muted mb-0">
+              <strong>Solução:</strong> Reimplante o Apps Script com:<br>
+              • Executar como: <strong>Eu</strong><br>
+              • Quem tem acesso: <strong>Qualquer pessoa</strong><br>
+              • Clique em <strong>Autorizar</strong> quando o Google pedir.
+            </p>
+          ` : ''}
+        </div>`,
+      confirmButtonText: 'Fechar',
+      showCancelButton: isNetwork,
+      cancelButtonText: 'Abrir Diagnóstico',
+      width: 640
+    }).then(r => {
+      if (r.dismiss === Swal.DismissReason.cancel) diagnosticoConexao();
     });
   } finally {
     setLoading(false);
