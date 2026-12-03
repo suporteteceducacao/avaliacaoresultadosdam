@@ -183,14 +183,14 @@
     box-shadow: 0 0 0 3px rgba(79,70,229,0.28);
     background: rgba(79,70,229,0.08); transform: scale(1.06);
   }
-  .cell-q.val-1 { background: #d1fae5; color: #065f46; border-color: var(--success); }
-  .cell-q.val-0 { background: #fee2e2; color: #991b1b; border-color: var(--danger); }
-  .cell-q.val-neutro { background: #e0f2fe; color: #075985; border-color: var(--accent); }
-  .cell-q[readonly] { cursor: not-allowed; opacity: .88; }
+  .cell-q.val-1 { background: #d1fae5 !important; color: #065f46 !important; border-color: var(--success) !important; }
+  .cell-q.val-0 { background: #fee2e2 !important; color: #991b1b !important; border-color: var(--danger) !important; }
+  .cell-q.val-neutro { background: #e0f2fe !important; color: #075985 !important; border-color: var(--accent) !important; }
+  .cell-q[readonly] { cursor: not-allowed; opacity: .92; }
 
   .badge-nota {
-    display: inline-block; min-width: 82px; padding: .24rem .45rem;
-    border-radius: .4rem; font-weight: 700; font-size: .78rem;
+    display: inline-block; min-width: 88px; padding: .26rem .5rem;
+    border-radius: .4rem; font-weight: 700; font-size: .8rem;
     background: var(--border); color: var(--text); white-space: nowrap;
   }
   .badge-nota.nota-alta { background: #d1fae5; color: #065f46; border: 1px solid var(--success); }
@@ -497,7 +497,7 @@
               </div>
             </div>
 
-            <!-- SUB-ABA 2: RELATÓRIO POR ESCOLA (COM TOTAL DE TURMAS) -->
+            <!-- SUB-ABA 2: RELATÓRIO POR ESCOLA -->
             <div class="tab-pane fade" id="subtab-escolas">
               <div class="card-modern p-3">
                 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
@@ -564,7 +564,7 @@
               </div>
             </div>
 
-            <!-- SUB-ABA 4: RELATÓRIO GERAL POR QUESTÕES E ITENS (A, B, C, D) -->
+            <!-- SUB-ABA 4: RELATÓRIO GERAL POR QUESTÕES E ITENS -->
             <div class="tab-pane fade" id="subtab-questoes">
               <div class="card-modern p-3">
                 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
@@ -1030,11 +1030,11 @@ function montarCabecalhoTabela() {
   tr.innerHTML += '<th>Acertos (%)</th><th>Ações</th>';
 }
 
-function formatarBadgeNota(el, acertos, totalQ) {
+function formatarBadgeNota(el, acertos, totalQ, preenchidas = 0) {
   const pct = totalQ > 0 ? Math.round((acertos / totalQ) * 100) : 0;
   el.textContent = `${acertos}/${totalQ} (${pct}%)`;
   el.classList.remove('nota-alta', 'nota-media', 'nota-baixa');
-  if (acertos > 0 || pct > 0) {
+  if (preenchidas > 0 || acertos > 0) {
     if (pct >= 70) el.classList.add('nota-alta');
     else if (pct >= 50) el.classList.add('nota-media');
     else el.classList.add('nota-baixa');
@@ -1067,6 +1067,7 @@ function criarLinha(idx, reg) {
   tr.appendChild(tdNum);
 
   let acertos = 0;
+  let preenchidas = 0;
 
   for (let q = 1; q <= totalQ; q++) {
     const td = document.createElement('td');
@@ -1080,16 +1081,19 @@ function criarLinha(idx, reg) {
     if (reg) {
       const rawVal = reg['Q' + q];
       if (rawVal !== undefined && rawVal !== null && rawVal !== '') {
-        const numVal = Number(rawVal);
-        if (numVal === 1) {
+        preenchidas++;
+        const strVal = String(rawVal).trim();
+        if (strVal === '1') {
           inp.value = '1';
           inp.classList.add('val-1');
+          inp.dataset.binarioSalvo = '1';
           acertos++;
-          inp.title = `Acerto (1)`;
-        } else if (numVal === 0) {
+          inp.title = 'Acerto (1)';
+        } else if (strVal === '0') {
           inp.value = '0';
           inp.classList.add('val-0');
-          inp.title = `Erro (0)`;
+          inp.dataset.binarioSalvo = '0';
+          inp.title = 'Erro (0)';
         } else {
           const valNum = codificarParaNumero(rawVal);
           if (valNum) {
@@ -1117,7 +1121,7 @@ function criarLinha(idx, reg) {
   const spanNota = document.createElement('span');
   spanNota.className = 'badge-nota';
   spanNota.id = `nota-${idx}`;
-  formatarBadgeNota(spanNota, acertos, totalQ);
+  formatarBadgeNota(spanNota, acertos, totalQ, preenchidas);
   tdNota.appendChild(spanNota);
   tr.appendChild(tdNota);
 
@@ -1160,6 +1164,7 @@ function onCellKeyDown(e, rowIdx, qIdx) {
 function onCellInput(e, rowIdx, qIdx) {
   const totalQ = getTotalQuestoes();
   const inp = e.target;
+  delete inp.dataset.binarioSalvo;
   const valNum = codificarParaNumero(inp.value);
 
   inp.classList.remove('val-0', 'val-1', 'val-neutro');
@@ -1169,9 +1174,13 @@ function onCellInput(e, rowIdx, qIdx) {
     inp.value = valNum;
     const aval = avaliarRespostaItem(valNum, 'Q' + (qIdx + 1));
     if (aval) {
-      if (aval.acertou === true) inp.classList.add('val-1');
-      else if (aval.acertou === false) inp.classList.add('val-0');
-      else inp.classList.add('val-neutro');
+      if (aval.acertou === true) {
+        inp.classList.add('val-1');
+      } else if (aval.acertou === false) {
+        inp.classList.add('val-0');
+      } else {
+        inp.classList.add('val-neutro');
+      }
       inp.title = `Marcado: ${aval.numDigitado} (${aval.letraDigitada})`;
     }
     recalcularNotaLinha(rowIdx);
@@ -1201,21 +1210,34 @@ function recalcularNotaLinha(rowIdx) {
   const tr = document.querySelector(`#tbodyRespostas tr[data-row-idx="${rowIdx}"]`);
   if (!tr) return;
   let soma = 0;
+  let preenchidas = 0;
+
   tr.querySelectorAll('.cell-q').forEach((c, idx) => {
-    const valNum = codificarParaNumero(c.value);
+    const valStr = String(c.value).trim();
+    if (!valStr) return;
+    preenchidas++;
+
+    if (c.dataset.binarioSalvo !== undefined) {
+      if (valStr === '1') soma++;
+      return;
+    }
+
+    const valNum = codificarParaNumero(valStr);
     if (valNum) {
       const aval = avaliarRespostaItem(valNum, 'Q' + (idx + 1));
       if (aval && aval.acertou === true) soma++;
     }
   });
+
   const spanNota = document.getElementById(`nota-${rowIdx}`);
-  if (spanNota) formatarBadgeNota(spanNota, soma, totalQ);
+  if (spanNota) formatarBadgeNota(spanNota, soma, totalQ, preenchidas);
 }
 
 function recalcularTodasLinhas() {
   document.querySelectorAll('#tbodyRespostas tr').forEach(tr => {
     const rowIdx = Number(tr.dataset.rowIdx);
     tr.querySelectorAll('.cell-q').forEach((inp, idx) => {
+      if (inp.dataset.binarioSalvo !== undefined) return;
       inp.classList.remove('val-0', 'val-1', 'val-neutro');
       inp.removeAttribute('title');
       const valNum = codificarParaNumero(inp.value);
@@ -1234,7 +1256,7 @@ function recalcularTodasLinhas() {
   });
 }
 
-/* ==================== CONVERSÃO PARA BINÁRIO (0 e 1) NO SALVAMENTO ==================== */
+/* ==================== CONVERSÃO BINÁRIA (0 e 1) + COLUNAS AUTOMÁTICAS ==================== */
 function processarRespostasParaSalvar(tr) {
   const totalQ = getTotalQuestoes();
   const inputs = [...tr.querySelectorAll('.cell-q')];
@@ -1243,7 +1265,16 @@ function processarRespostasParaSalvar(tr) {
 
   inputs.forEach((inp, idx) => {
     const qKey = 'Q' + (idx + 1);
-    const valNum = codificarParaNumero(inp.value);
+    const valStr = String(inp.value).trim();
+
+    if (inp.dataset.binarioSalvo !== undefined) {
+      const bin = valStr === '1' ? 1 : 0;
+      respostasBinarias.push(bin);
+      if (bin === 1) totalAcertos++;
+      return;
+    }
+
+    const valNum = codificarParaNumero(valStr);
     if (valNum) {
       const aval = avaliarRespostaItem(valNum, qKey);
       if (aval && aval.acertou === true) {
@@ -1261,6 +1292,28 @@ function processarRespostasParaSalvar(tr) {
   return { respostas: respostasBinarias, totalAcertos, percentual };
 }
 
+function montarPayloadEnvio(filtros, dadosProcessados, idExistente = null) {
+  const { respostas, totalAcertos, percentual } = dadosProcessados;
+  const pctFormatado = percentual + '%';
+  const camposQuestoes = {};
+  respostas.forEach((bin, idx) => {
+    camposQuestoes['Q' + (idx + 1)] = bin;
+  });
+
+  return {
+    ...filtros,
+    ...camposQuestoes,
+    respostas: [...respostas, totalAcertos, pctFormatado],
+    respostasQuestoes: respostas,
+    Acertos: totalAcertos,
+    Total_Acertos: totalAcertos,
+    totalAcertos: totalAcertos,
+    Percentual: pctFormatado,
+    percentual: pctFormatado,
+    ...(idExistente ? { id: idExistente } : {})
+  };
+}
+
 function sincronizarCacheLocal() {
   const f = getFiltros();
   if (!filtrosCompletos()) return;
@@ -1275,7 +1328,8 @@ function sincronizarCacheLocal() {
       Turma: f.turma, 
       Disciplina: f.disciplina, 
       Serie: f.serie,
-      TotalAcertos: totalAcertos,
+      Acertos: totalAcertos,
+      Total_Acertos: totalAcertos,
       Percentual: percentual + '%'
     };
     respostas.forEach((bin, idx) => {
@@ -1290,7 +1344,7 @@ function sincronizarCacheLocal() {
   adminCarregado = false;
 }
 
-/* ==================== SALVAMENTO COM BINÁRIOS E COLUNAS AUTOMÁTICAS ==================== */
+/* ==================== SALVAMENTO ==================== */
 async function salvarLinha(rowIdx) {
   const totalQ = getTotalQuestoes();
   if (!filtrosCompletos()) {
@@ -1299,29 +1353,31 @@ async function salvarLinha(rowIdx) {
   }
 
   const tr = document.querySelector(`#tbodyRespostas tr[data-row-idx="${rowIdx}"]`);
-  const preenchidas = [...tr.querySelectorAll('.cell-q')].filter(i => codificarParaNumero(i.value) !== '').length;
+  const preenchidas = [...tr.querySelectorAll('.cell-q')].filter(i => String(i.value).trim() !== '').length;
 
   if (preenchidas < totalQ) {
     toastWarn(`Preencha todas as ${totalQ} questões.`);
     return;
   }
 
-  const { respostas, totalAcertos, percentual } = processarRespostasParaSalvar(tr);
+  const processado = processarRespostasParaSalvar(tr);
   const idExistente = tr.dataset.id || null;
   const action = idExistente ? 'update' : 'save';
-  
-  // Payload enviado contendo as respostas binárias (0 e 1) mais as colunas automáticas de total e percentual
-  const payload = { 
-    ...getFiltros(), 
-    respostas, 
-    totalAcertos, 
-    percentual: percentual + '%', 
-    ...(idExistente ? { id: idExistente } : {}) 
-  };
+  const payload = montarPayloadEnvio(getFiltros(), processado, idExistente);
 
   tr.classList.add('row-saved');
   tr.classList.remove('row-editing');
-  tr.querySelectorAll('.cell-q').forEach(c => c.readOnly = true);
+  tr.querySelectorAll('.cell-q').forEach((c, idx) => {
+    const bin = processado.respostas[idx];
+    c.value = String(bin);
+    c.dataset.binarioSalvo = String(bin);
+    c.classList.remove('val-0', 'val-1', 'val-neutro');
+    c.classList.add(bin === 1 ? 'val-1' : 'val-0');
+    c.title = bin === 1 ? 'Acerto (1)' : 'Erro (0)';
+    c.readOnly = true;
+  });
+  recalcularNotaLinha(rowIdx);
+
   tr.lastElementChild.innerHTML = `
     <button class="btn btn-warning btn-xs py-1 px-1 me-1" onclick="habilitarEdicao(${rowIdx})" title="Editar"><i class="bi bi-pencil"></i></button>
     <button class="btn btn-danger btn-xs py-1 px-1" onclick="excluirLinha(${rowIdx})" title="Excluir"><i class="bi bi-trash"></i></button>`;
@@ -1354,14 +1410,14 @@ async function salvarTodos() {
 
   for (const tr of linhas) {
     if (tr.classList.contains('row-saved') && !tr.classList.contains('row-editing')) continue;
-    const preenchidas = [...tr.querySelectorAll('.cell-q')].filter(i => codificarParaNumero(i.value) !== '').length;
+    const preenchidas = [...tr.querySelectorAll('.cell-q')].filter(i => String(i.value).trim() !== '').length;
     if (preenchidas === 0) continue;
     if (preenchidas < totalQ) {
       toastWarn(`Linha #${Number(tr.dataset.rowIdx) + 1} incompleta.`);
       return;
     }
-    const { respostas, totalAcertos, percentual } = processarRespostasParaSalvar(tr);
-    pendentes.push({ tr, respostas, totalAcertos, percentual, id: tr.dataset.id || null });
+    const processado = processarRespostasParaSalvar(tr);
+    pendentes.push({ tr, processado, id: tr.dataset.id || null });
   }
 
   if (pendentes.length === 0) {
@@ -1373,22 +1429,28 @@ async function salvarTodos() {
   try {
     await Promise.all(pendentes.map(async item => {
       const action = item.id ? 'update' : 'save';
-      const resp = await api(action, { 
-        ...getFiltros(), 
-        respostas: item.respostas, 
-        totalAcertos: item.totalAcertos,
-        percentual: item.percentual + '%',
-        ...(item.id ? { id: item.id } : {}) 
-      });
+      const payload = montarPayloadEnvio(getFiltros(), item.processado, item.id);
+      const resp = await api(action, payload);
       if (!resp.success) throw new Error(resp.message);
       if (resp.id) item.tr.dataset.id = resp.id;
 
+      const rowIdx = Number(item.tr.dataset.rowIdx);
       item.tr.classList.add('row-saved');
       item.tr.classList.remove('row-editing');
-      item.tr.querySelectorAll('.cell-q').forEach(c => c.readOnly = true);
+      item.tr.querySelectorAll('.cell-q').forEach((c, idx) => {
+        const bin = item.processado.respostas[idx];
+        c.value = String(bin);
+        c.dataset.binarioSalvo = String(bin);
+        c.classList.remove('val-0', 'val-1', 'val-neutro');
+        c.classList.add(bin === 1 ? 'val-1' : 'val-0');
+        c.title = bin === 1 ? 'Acerto (1)' : 'Erro (0)';
+        c.readOnly = true;
+      });
+      recalcularNotaLinha(rowIdx);
+
       item.tr.lastElementChild.innerHTML = `
-        <button class="btn btn-warning btn-xs py-1 px-1 me-1" onclick="habilitarEdicao(${item.tr.dataset.rowIdx})" title="Editar"><i class="bi bi-pencil"></i></button>
-        <button class="btn btn-danger btn-xs py-1 px-1" onclick="excluirLinha(${item.tr.dataset.rowIdx})" title="Excluir"><i class="bi bi-trash"></i></button>`;
+        <button class="btn btn-warning btn-xs py-1 px-1 me-1" onclick="habilitarEdicao(${rowIdx})" title="Editar"><i class="bi bi-pencil"></i></button>
+        <button class="btn btn-danger btn-xs py-1 px-1" onclick="excluirLinha(${rowIdx})" title="Excluir"><i class="bi bi-trash"></i></button>`;
     }));
 
     sincronizarCacheLocal();
@@ -1404,7 +1466,14 @@ function habilitarEdicao(rowIdx) {
   const tr = document.querySelector(`#tbodyRespostas tr[data-row-idx="${rowIdx}"]`);
   tr.classList.remove('row-saved');
   tr.classList.add('row-editing');
-  tr.querySelectorAll('.cell-q').forEach(c => c.readOnly = false);
+  tr.querySelectorAll('.cell-q').forEach(c => {
+    delete c.dataset.binarioSalvo;
+    c.value = '';
+    c.classList.remove('val-0', 'val-1', 'val-neutro');
+    c.removeAttribute('title');
+    c.readOnly = false;
+  });
+  recalcularNotaLinha(rowIdx);
   tr.lastElementChild.innerHTML = `<button class="btn btn-success btn-xs py-1 px-2" onclick="salvarLinha(${rowIdx})"><i class="bi bi-check-lg"></i> Atualizar</button>`;
   tr.querySelector('.cell-q').focus();
 }
@@ -1414,7 +1483,11 @@ async function excluirLinha(rowIdx) {
   const id = tr.dataset.id;
   
   if (!id) {
-    tr.querySelectorAll('.cell-q').forEach(c => { c.value = ''; c.classList.remove('val-0', 'val-1', 'val-neutro'); });
+    tr.querySelectorAll('.cell-q').forEach(c => {
+      delete c.dataset.binarioSalvo;
+      c.value = '';
+      c.classList.remove('val-0', 'val-1', 'val-neutro');
+    });
     recalcularNotaLinha(rowIdx);
     toastOk('Linha limpa.');
     return;
@@ -1436,6 +1509,7 @@ async function excluirLinha(rowIdx) {
     delete tr.dataset.id;
     tr.classList.remove('row-saved', 'row-editing');
     tr.querySelectorAll('.cell-q').forEach(c => {
+      delete c.dataset.binarioSalvo;
       c.value = '';
       c.readOnly = false;
       c.classList.remove('val-0', 'val-1', 'val-neutro');
@@ -1456,6 +1530,7 @@ async function excluirLinha(rowIdx) {
 function limparNaoSalvos() {
   document.querySelectorAll('#tbodyRespostas tr:not(.row-saved)').forEach(tr => {
     tr.querySelectorAll('.cell-q').forEach(c => {
+      delete c.dataset.binarioSalvo;
       c.value = '';
       c.classList.remove('val-0', 'val-1', 'val-neutro');
     });
@@ -1691,7 +1766,7 @@ function exportarXLSX() {
   const dadosComAcertos = dadosGlobais.map(r => {
     const { acertosRegistro, maxQ } = contarAcertosRegistro(r);
     const pct = maxQ > 0 ? Math.round((acertosRegistro / maxQ) * 100) + '%' : '0%';
-    return { ...r, Total_Acertos: acertosRegistro, Total_Questoes: maxQ, Percentual: pct };
+    return { ...r, Acertos: acertosRegistro, Total_Questoes: maxQ, Percentual: pct };
   });
   const ws = XLSX.utils.json_to_sheet(dadosComAcertos);
   const wb = XLSX.utils.book_new();
