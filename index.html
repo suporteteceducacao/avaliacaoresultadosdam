@@ -73,7 +73,6 @@
   table.respostas-grid { margin: 0; border-collapse: separate; border-spacing: 0; width: 100%; }
   table.respostas-grid th, table.respostas-grid td { vertical-align: middle; text-align: center; padding: .35rem .22rem !important; font-size: .85rem; border-bottom: 1px solid var(--border); color: var(--text); }
 
-  /* ✨ AJUSTE 2: primeira coluna mais larga para "Estudante N" */
   table.respostas-grid th:first-child,
   table.respostas-grid td:first-child {
     position: sticky; left: 0; background: var(--table-bg); z-index: 3;
@@ -261,7 +260,6 @@
             </div>
           </div>
 
-          <!-- ✨ AJUSTE 3: botão "+1 Linha" removido; texto "Sistema de envio de respostas" -->
           <div class="alert alert-light border py-2 px-3 mb-2 d-flex align-items-center flex-wrap gap-2 small">
             <span>
               <i class="bi bi-send-check-fill text-primary me-1"></i>
@@ -461,7 +459,7 @@ let autenticado = false;
 let totalLinhasAtual = CONFIG.LINHAS_PADRAO;
 
 function normalizarChave(txt) {
-  return String(txt || '').trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return String(txt === undefined || txt === null ? '' : txt).trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }
 
 function normalizarEtapaCanon(txt) {
@@ -487,11 +485,15 @@ function codificarParaNumero(val) {
 }
 
 function getGabaritoAtivo(serieParam, disciplinaParam) {
-  const serie = serieParam !== undefined ? serieParam : document.getElementById('selSerie').value;
-  const disc = disciplinaParam !== undefined ? disciplinaParam : document.getElementById('selDisciplina').value;
+  const serieEl = document.getElementById('selSerie');
+  const discEl = document.getElementById('selDisciplina');
+  const serie = serieParam !== undefined ? serieParam : (serieEl ? serieEl.value : '');
+  const disc = disciplinaParam !== undefined ? disciplinaParam : (discEl ? discEl.value : '');
   if (!serie || !disc) return {};
+
   const sCanon = normalizarEtapaCanon(serie);
   const dCanon = normalizarDisciplinaCanon(disc);
+
   if (GABARITOS[sCanon] && GABARITOS[sCanon][dCanon]) return GABARITOS[sCanon][dCanon];
   for (const kSerie of Object.keys(GABARITOS)) {
     if (kSerie === sCanon || kSerie.includes(sCanon) || sCanon.includes(kSerie)) {
@@ -513,10 +515,16 @@ function avaliarRespostaItem(valor, questaoKey, serieParam, disciplinaParam) {
   if (!itemGab || !itemGab.num) {
     return { valido: true, numDigitado, letraDigitada, numGabarito: null, letraGabarito: null, acertou: null };
   }
-  return { valido: true, numDigitado, letraDigitada, numGabarito: itemGab.num, letraGabarito: itemGab.letra, acertou: String(numDigitado) === String(itemGab.num) };
+  return {
+    valido: true,
+    numDigitado,
+    letraDigitada,
+    numGabarito: itemGab.num,
+    letraGabarito: itemGab.letra,
+    acertou: String(numDigitado) === String(itemGab.num)
+  };
 }
 
-/* ✨ CORREÇÃO 1: aceitar COMPONETE (typo), COMPOENTE e demais variações */
 function processarWorkbookGabarito(workbook) {
   const novoGabarito = {};
   let totalItens = 0;
@@ -567,7 +575,6 @@ function processarWorkbookGabarito(workbook) {
         totalItens++;
       }
 
-      // Suporte a formato alternativo (colunas Q1, Q2, ... em uma única linha)
       Object.keys(row).forEach(col => {
         const cName = normalizarChave(col);
         const valCell = row[col];
@@ -592,10 +599,8 @@ function processarWorkbookGabarito(workbook) {
     document.getElementById('statusGabarito').innerHTML = `<i class="bi bi-check-circle-fill text-success"></i> Gabarito ativo (${totalItens} itens)`;
     atualizarBadgeGabaritoFiltro();
     recalcularTodasLinhas();
-    console.log('[GABARITO] Estrutura:', JSON.stringify(novoGabarito, null, 2));
   } else {
-    document.getElementById('statusGabarito').innerHTML = `<i class="bi bi-exclamation-triangle-fill text-warning"></i> Gabarito lido, mas 0 itens válidos. Verifique colunas.`;
-    console.warn('[GABARITO] Nenhum item válido. Esperado: ETAPA, COMPONENTE/COMPONETE, QUESTÃO, GABARITO.');
+    document.getElementById('statusGabarito').innerHTML = `<i class="bi bi-exclamation-triangle-fill text-warning"></i> Gabarito lido, mas 0 itens válidos.`;
   }
   return totalItens;
 }
@@ -627,11 +632,12 @@ function atualizarBadgeGabaritoFiltro() {
 }
 
 function getTotalQuestoes(serieParam) {
-  const serie = serieParam !== undefined ? serieParam : document.getElementById('selSerie').value;
+  const serieEl = document.getElementById('selSerie');
+  const serie = serieParam !== undefined ? serieParam : (serieEl ? serieEl.value : '');
   const canon = normalizarEtapaCanon(serie);
-  if (canon === '1 ANO') return 10;   // ✨ NOVO
+  if (canon === '1 ANO') return 10;
   if (canon === '4 ANO') return 22;
-  return 24;                           // 8º Ano e fallback
+  return 24;
 }
 
 const Toast = Swal.mixin({ toast: true, position: 'top-end', showConfirmButton: false, timer: 1800, timerProgressBar: true });
@@ -651,7 +657,9 @@ async function api(action, payload = {}) {
     body: JSON.stringify({ action, ...payload })
   });
   if (!res.ok) throw new Error('Falha HTTP: ' + res.status);
-  return await res.json();
+  const data = await res.json();
+  if (!data || typeof data !== 'object') throw new Error('Resposta inválida do servidor.');
+  return data;
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -699,12 +707,12 @@ function getFiltros() {
 }
 
 function getChaveFiltro(f) { return `${f.escola}|${f.turma}|${f.disciplina}|${f.serie}`; }
-function filtrosCompletos() { const f = getFiltros(); return f.escola && f.turma && f.disciplina && f.serie; }
+function filtrosCompletos() { const f = getFiltros(); return Boolean(f.escola && f.turma && f.disciplina && f.serie); }
 
-/* ✨ AJUSTE 2: helper para calcular total de linhas com base no maior Estudante */
 function calcularTotalLinhas(registros) {
+  if (!Array.isArray(registros)) return CONFIG.LINHAS_PADRAO;
   const maxNum = registros.reduce((mx, r) => {
-    const n = parseInt(r.Estudante, 10) || 0;
+    const n = r && r.Estudante ? parseInt(r.Estudante, 10) || 0 : 0;
     return Math.max(mx, n);
   }, 0);
   return Math.max(CONFIG.LINHAS_PADRAO, registros.length + 5, maxNum + 5);
@@ -784,7 +792,7 @@ async function carregarDadosFiltro(forcarServidor = false) {
     `<strong>${f.escola}</strong> · Turma <strong>${f.turma}</strong> · <strong>${f.disciplina}</strong> · <strong>${f.serie}</strong>`;
   const chave = getChaveFiltro(f);
 
-  if (!forcarServidor && cacheFiltros[chave]) {
+  if (!forcarServidor && Array.isArray(cacheFiltros[chave])) {
     registrosAtuais = cacheFiltros[chave];
     totalLinhasAtual = calcularTotalLinhas(registrosAtuais);
     renderizarTabela(registrosAtuais);
@@ -796,43 +804,32 @@ async function carregarDadosFiltro(forcarServidor = false) {
   try {
     const resp = await api('list', f);
 
-    // Aviso do servidor (ex.: aba não encontrada)
-    if (resp.warning) {
-      console.warn('[AMI] Aviso do servidor:', resp.warning);
-      Swal.fire({
-        icon: 'warning',
-        title: 'Atenção',
-        html: `<p class="small text-start mb-0">${resp.warning}</p>`,
-        confirmButtonText: 'Entendi'
-      });
+    if (!resp.success) {
+      throw new Error(resp.message || 'O servidor recusou a consulta.');
     }
 
-    registrosAtuais = resp.data || [];
+    if (resp.warning) {
+      toastWarn(resp.warning);
+    }
+
+    registrosAtuais = Array.isArray(resp.data) ? resp.data : [];
     cacheFiltros[chave] = registrosAtuais;
     totalLinhasAtual = calcularTotalLinhas(registrosAtuais);
     renderizarTabela(registrosAtuais);
     atualizarProgresso(registrosAtuais.length);
     document.getElementById('statusApi').innerHTML =
-      `<i class="bi bi-circle-fill text-success"></i> Sincronizado (${resp.source || 'ok'})`;
+      `<i class="bi bi-circle-fill text-success"></i> Sincronizado (${resp.source || f.serie})`;
   } catch (err) {
     console.error('[carregarDadosFiltro]', err);
     document.getElementById('statusApi').innerHTML = `<i class="bi bi-circle-fill text-danger"></i> Erro`;
     totalLinhasAtual = CONFIG.LINHAS_PADRAO;
+    registrosAtuais = [];
     renderizarTabela([]);
     Swal.fire({
       icon: 'error',
       title: 'Falha ao buscar dados',
-      html: `
-        <p class="small text-start mb-2"><strong>Motivo técnico:</strong></p>
-        <p class="small text-start text-danger font-monospace bg-light p-2 rounded">${(err.message || 'erro desconhecido').replace(/</g, '&lt;')}</p>
-        <hr class="my-2">
-        <p class="small text-start text-muted mb-0">
-          Diagnóstico rápido: abra o console (F12), cole
-          <code class="small">fetch(CONFIG.API_URL, {method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'diagnostico'})}).then(r=>r.json()).then(console.log)</code>
-          e veja o resultado.
-        </p>`,
-      confirmButtonText: 'Fechar',
-      width: 620
+      text: err.message || 'Erro de comunicação com o Apps Script.',
+      confirmButtonText: 'Fechar'
     });
   } finally {
     setLoading(false);
@@ -844,13 +841,16 @@ async function carregarDadosGlobaisAdmin(forcarServidor = false) {
   setLoading(true, 'Consolidando relatórios...');
   try {
     const resp = await api('all');
-    if (resp.success) {
-      dadosGlobais = resp.data || [];
-      adminCarregado = true;
-      atualizarGerenciamentoCompleto();
-    }
-  } catch (e) { console.error(e); toastErr('Erro ao carregar dados administrativos.'); }
-  finally { setLoading(false); }
+    if (!resp.success) throw new Error(resp.message || 'Erro ao buscar dados gerais.');
+    dadosGlobais = Array.isArray(resp.data) ? resp.data : [];
+    adminCarregado = true;
+    atualizarGerenciamentoCompleto();
+  } catch (e) {
+    console.error(e);
+    toastErr('Erro ao carregar dados administrativos: ' + e.message);
+  } finally {
+    setLoading(false);
+  }
 }
 
 function atualizarProgresso(enviados) {
@@ -883,13 +883,13 @@ function formatarBadgeNota(el, acertos, totalQ, preenchidas = 0) {
   }
 }
 
-/* ✨ AJUSTE 2: renderizar respeitando Estudante persistido */
 function renderizarTabela(registrosSalvos) {
+  const lista = Array.isArray(registrosSalvos) ? registrosSalvos.filter(Boolean) : [];
   const tbody = document.getElementById('tbodyRespostas');
   tbody.innerHTML = '';
   const frag = document.createDocumentFragment();
   const porNumero = {};
-  const ordenados = [...registrosSalvos].sort((a, b) => {
+  const ordenados = [...lista].sort((a, b) => {
     const ta = a.Timestamp ? new Date(a.Timestamp).getTime() : 0;
     const tb = b.Timestamp ? new Date(b.Timestamp).getTime() : 0;
     return ta - tb;
@@ -920,7 +920,6 @@ function renderizarTabela(registrosSalvos) {
   tbody.appendChild(frag);
 }
 
-/* ✨ AJUSTE 2: rótulo "Estudante N" */
 function criarLinha(idx, reg) {
   const totalQ = getTotalQuestoes();
   const tr = document.createElement('tr');
@@ -1090,7 +1089,7 @@ function recalcularTodasLinhas() {
 function verificarGabaritoAntesDeSalvar() {
   const gabMap = getGabaritoAtivo();
   if (Object.keys(gabMap).length === 0) {
-    Swal.fire({ icon: 'warning', title: 'Gabarito não encontrado', text: 'Certifique-se de que o arquivo gabarito.xlsx está na raiz do repositório e o cabeçalho está correto (ETAPA, COMPONENTE/COMPONETE, QUESTÃO, GABARITO).' });
+    Swal.fire({ icon: 'warning', title: 'Gabarito não encontrado', text: 'Certifique-se de que o arquivo gabarito.xlsx está na raiz do repositório e contém a aba da série selecionada.' });
     return false;
   }
   return true;
@@ -1121,7 +1120,6 @@ function processarRespostasParaSalvar(tr) {
   return { respostas: respostasBinarias, totalAcertos, percentual };
 }
 
-/* ✨ AJUSTE 2: payload com Estudante */
 function montarPayloadEnvio(filtros, dadosProcessados, idExistente = null, numeroEstudante = null) {
   const { respostas, totalAcertos, percentual } = dadosProcessados;
   const pctFormatado = percentual + '%';
@@ -1139,7 +1137,6 @@ function montarPayloadEnvio(filtros, dadosProcessados, idExistente = null, numer
   };
 }
 
-/* ✨ AJUSTE 2: cache com Estudante */
 function sincronizarCacheLocal() {
   const f = getFiltros();
   if (!filtrosCompletos()) return;
@@ -1163,7 +1160,6 @@ function sincronizarCacheLocal() {
   adminCarregado = false;
 }
 
-/* ✨ AJUSTE 2: auto-expansão de linhas após salvar */
 function maybeExpandRows() {
   const maxNum = [...document.querySelectorAll('#tbodyRespostas tr.row-saved')].reduce((mx, tr) => {
     return Math.max(mx, Number(tr.dataset.rowIdx) + 1);
@@ -1186,6 +1182,8 @@ async function salvarLinha(rowIdx) {
   if (!verificarGabaritoAntesDeSalvar()) return;
 
   const tr = document.querySelector(`#tbodyRespostas tr[data-row-idx="${rowIdx}"]`);
+  if (!tr) return;
+
   const preenchidas = [...tr.querySelectorAll('.cell-q')].filter(i => String(i.value).trim() !== '').length;
   if (preenchidas < totalQ) { toastWarn(`Preencha todas as ${totalQ} questões.`); return; }
 
@@ -1206,14 +1204,16 @@ async function salvarLinha(rowIdx) {
     c.readOnly = true;
   });
   recalcularNotaLinha(rowIdx);
-  tr.lastElementChild.innerHTML = `
-    <button class="btn btn-warning btn-xs py-1 px-1 me-1" onclick="habilitarEdicao(${rowIdx})" title="Editar"><i class="bi bi-pencil"></i></button>
-    <button class="btn btn-danger btn-xs py-1 px-1" onclick="excluirLinha(${rowIdx})" title="Excluir"><i class="bi bi-trash"></i></button>`;
+  if (tr.lastElementChild) {
+    tr.lastElementChild.innerHTML = `
+      <button class="btn btn-warning btn-xs py-1 px-1 me-1" onclick="habilitarEdicao(${rowIdx})" title="Editar"><i class="bi bi-pencil"></i></button>
+      <button class="btn btn-danger btn-xs py-1 px-1" onclick="excluirLinha(${rowIdx})" title="Excluir"><i class="bi bi-trash"></i></button>`;
+  }
 
   document.getElementById('statusApi').innerHTML = `<i class="bi bi-arrow-repeat text-warning"></i> Salvando...`;
   try {
     const resp = await api(action, payload);
-    if (!resp.success) throw new Error(resp.message);
+    if (!resp.success) throw new Error(resp.message || 'Erro desconhecido ao salvar.');
     if (resp.id) tr.dataset.id = resp.id;
     sincronizarCacheLocal();
     maybeExpandRows();
@@ -1238,7 +1238,7 @@ async function salvarTodos() {
     if (tr.classList.contains('row-saved') && !tr.classList.contains('row-editing')) continue;
     const preenchidas = [...tr.querySelectorAll('.cell-q')].filter(i => String(i.value).trim() !== '').length;
     if (preenchidas === 0) continue;
-    if (preenchidas < totalQ) { toastWarn(`Linha #${Number(tr.dataset.rowIdx) + 1} incompleta.`); return; }
+    if (preenchidas < totalQ) { toastWarn(`Estudante ${Number(tr.dataset.rowIdx) + 1} incompleto.`); return; }
     const processado = processarRespostasParaSalvar(tr);
     pendentes.push({ tr, processado, id: tr.dataset.id || null, rowIdx: Number(tr.dataset.rowIdx) });
   }
@@ -1251,7 +1251,7 @@ async function salvarTodos() {
       const action = item.id ? 'update' : 'save';
       const payload = montarPayloadEnvio(getFiltros(), item.processado, item.id, item.rowIdx + 1);
       const resp = await api(action, payload);
-      if (!resp.success) throw new Error(resp.message);
+      if (!resp.success) throw new Error(resp.message || 'Falha no salvamento em lote.');
       if (resp.id) item.tr.dataset.id = resp.id;
       item.tr.classList.add('row-saved');
       item.tr.classList.remove('row-editing');
@@ -1265,9 +1265,11 @@ async function salvarTodos() {
         c.readOnly = true;
       });
       recalcularNotaLinha(item.rowIdx);
-      item.tr.lastElementChild.innerHTML = `
-        <button class="btn btn-warning btn-xs py-1 px-1 me-1" onclick="habilitarEdicao(${item.rowIdx})" title="Editar"><i class="bi bi-pencil"></i></button>
-        <button class="btn btn-danger btn-xs py-1 px-1" onclick="excluirLinha(${item.rowIdx})" title="Excluir"><i class="bi bi-trash"></i></button>`;
+      if (item.tr.lastElementChild) {
+        item.tr.lastElementChild.innerHTML = `
+          <button class="btn btn-warning btn-xs py-1 px-1 me-1" onclick="habilitarEdicao(${item.rowIdx})" title="Editar"><i class="bi bi-pencil"></i></button>
+          <button class="btn btn-danger btn-xs py-1 px-1" onclick="excluirLinha(${item.rowIdx})" title="Excluir"><i class="bi bi-trash"></i></button>`;
+      }
     }));
     sincronizarCacheLocal();
     maybeExpandRows();
@@ -1276,21 +1278,23 @@ async function salvarTodos() {
   finally { setLoading(false); }
 }
 
-/* ✨ AJUSTE 1: edição NÃO apaga a digitação; apenas destrava */
 function habilitarEdicao(rowIdx) {
   const tr = document.querySelector(`#tbodyRespostas tr[data-row-idx="${rowIdx}"]`);
+  if (!tr) return;
   tr.classList.remove('row-saved');
   tr.classList.add('row-editing');
-  // Apenas destrava — valores e binarioSalvo permanecem intactos
   tr.querySelectorAll('.cell-q').forEach(c => { c.readOnly = false; });
   recalcularNotaLinha(rowIdx);
-  tr.lastElementChild.innerHTML = `<button class="btn btn-success btn-xs py-1 px-2" onclick="salvarLinha(${rowIdx})"><i class="bi bi-check-lg"></i> Atualizar</button>`;
+  if (tr.lastElementChild) {
+    tr.lastElementChild.innerHTML = `<button class="btn btn-success btn-xs py-1 px-2" onclick="salvarLinha(${rowIdx})"><i class="bi bi-check-lg"></i> Atualizar</button>`;
+  }
   const firstCell = tr.querySelector('.cell-q');
   if (firstCell) { firstCell.focus(); firstCell.select(); }
 }
 
 async function excluirLinha(rowIdx) {
   const tr = document.querySelector(`#tbodyRespostas tr[data-row-idx="${rowIdx}"]`);
+  if (!tr) return;
   const id = tr.dataset.id;
   if (!id) {
     tr.querySelectorAll('.cell-q').forEach(c => {
@@ -1311,7 +1315,7 @@ async function excluirLinha(rowIdx) {
   setLoading(true, 'Excluindo registro...');
   try {
     const resp = await api('delete', { id });
-    if (!resp.success) throw new Error(resp.message);
+    if (!resp.success) throw new Error(resp.message || 'Erro ao excluir.');
     delete tr.dataset.id;
     tr.classList.remove('row-saved', 'row-editing');
     tr.querySelectorAll('.cell-q').forEach(c => {
@@ -1322,7 +1326,9 @@ async function excluirLinha(rowIdx) {
       c.removeAttribute('title');
     });
     recalcularNotaLinha(rowIdx);
-    tr.lastElementChild.innerHTML = `<button class="btn btn-primary btn-xs py-1 px-2" onclick="salvarLinha(${rowIdx})"><i class="bi bi-check-lg"></i> Salvar</button>`;
+    if (tr.lastElementChild) {
+      tr.lastElementChild.innerHTML = `<button class="btn btn-primary btn-xs py-1 px-2" onclick="salvarLinha(${rowIdx})"><i class="bi bi-check-lg"></i> Salvar</button>`;
+    }
     sincronizarCacheLocal();
     toastOk('Excluído. Posição do Estudante ' + (rowIdx + 1) + ' preservada.');
   } catch (err) { toastErr('Erro: ' + err.message); }
@@ -1362,14 +1368,15 @@ function contarAcertosRegistro(r) {
 }
 
 function atualizarGerenciamentoCompleto() {
-  const escolasSet = new Set(dadosGlobais.map(r => r.Escola));
-  const turmasSet = new Set(dadosGlobais.map(r => `${r.Escola}|${r.Turma}|${r.Serie}`));
+  const listaValida = Array.isArray(dadosGlobais) ? dadosGlobais.filter(Boolean) : [];
+  const escolasSet = new Set(listaValida.map(r => r.Escola));
+  const turmasSet = new Set(listaValida.map(r => `${r.Escola}|${r.Turma}|${r.Serie}`));
   document.getElementById('gerEscolas').textContent = escolasSet.size;
   document.getElementById('gerTurmas').textContent = turmasSet.size;
-  document.getElementById('gerEnviados').textContent = dadosGlobais.length;
+  document.getElementById('gerEnviados').textContent = listaValida.length;
 
   const gruposEscola = {}, gruposTurma = {};
-  dadosGlobais.forEach(r => {
+  listaValida.forEach(r => {
     const { acertosRegistro, maxQ } = contarAcertosRegistro(r);
     if (!gruposEscola[r.Escola]) gruposEscola[r.Escola] = { turmas: new Set(), qtd: 0, acertos: 0, totalPossivel: 0 };
     gruposEscola[r.Escola].turmas.add(`${r.Turma}|${r.Serie}`);
@@ -1442,7 +1449,8 @@ function getDadosFiltradosQuestoes() {
   const tur = document.getElementById('relQTurma').value;
   const ser = document.getElementById('relQSerie').value;
   const dis = document.getElementById('relQDisciplina').value;
-  return dadosGlobais.filter(r => (!esc || r.Escola === esc) && (!tur || r.Turma === tur) && (!ser || r.Serie === ser) && (!dis || r.Disciplina === dis));
+  const listaValida = Array.isArray(dadosGlobais) ? dadosGlobais.filter(Boolean) : [];
+  return listaValida.filter(r => (!esc || r.Escola === esc) && (!tur || r.Turma === tur) && (!ser || r.Serie === ser) && (!dis || r.Disciplina === dis));
 }
 
 function atualizarRelatorioQuestoes() {
