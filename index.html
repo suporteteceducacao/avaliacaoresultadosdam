@@ -1296,3 +1296,490 @@ async function salvarLinha(rowIdx) {
   if (!filtrosCompletos()) {
     toastWarn('Selecione todos os filtros antes de salvar.');
     return;
+  }
+
+  const tr = document.querySelector(`#tbodyRespostas tr[data-row-idx="${rowIdx}"]`);
+  const preenchidas = [...tr.querySelectorAll('.cell-q')].filter(i => codificarParaNumero(i.value) !== '').length;
+
+  if (preenchidas < totalQ) {
+    toastWarn(`Preencha todas as ${totalQ} questões.`);
+    return;
+  }
+
+  const { respostas, totalAcertos, percentual } = processarRespostasParaSalvar(tr);
+  const idExistente = tr.dataset.id || null;
+  const action = idExistente ? 'update' : 'save';
+  
+  // Payload enviado contendo as respostas binárias (0 e 1) mais as colunas automáticas de total e percentual
+  const payload = { 
+    ...getFiltros(), 
+    respostas, 
+    totalAcertos, 
+    percentual: percentual + '%', 
+    ...(idExistente ? { id: idExistente } : {}) 
+  };
+
+  tr.classList.add('row-saved');
+  tr.classList.remove('row-editing');
+  tr.querySelectorAll('.cell-q').forEach(c => c.readOnly = true);
+  tr.lastElementChild.innerHTML = `
+    <button class="btn btn-warning btn-xs py-1 px-1 me-1" onclick="habilitarEdicao(${rowIdx})" title="Editar"><i class="bi bi-pencil"></i></button>
+    <button class="btn btn-danger btn-xs py-1 px-1" onclick="excluirLinha(${rowIdx})" title="Excluir"><i class="bi bi-trash"></i></button>`;
+  
+  document.getElementById('statusApi').innerHTML = `<i class="bi bi-arrow-repeat text-warning"></i> Salvando...`;
+
+  try {
+    const resp = await api(action, payload);
+    if (!resp.success) throw new Error(resp.message);
+    if (resp.id) tr.dataset.id = resp.id;
+    sincronizarCacheLocal();
+    document.getElementById('statusApi').innerHTML = `<i class="bi bi-circle-fill text-success"></i> Salvo`;
+    toastOk(idExistente ? 'Atualizado!' : 'Salvo!');
+  } catch (err) {
+    toastErr('Erro ao salvar: ' + err.message);
+    habilitarEdicao(rowIdx);
+    document.getElementById('statusApi').innerHTML = `<i class="bi bi-circle-fill text-danger"></i> Erro`;
+  }
+}
+
+async function salvarTodos() {
+  const totalQ = getTotalQuestoes();
+  if (!filtrosCompletos()) {
+    toastWarn('Selecione todos os filtros.');
+    return;
+  }
+
+  const linhas = [...document.querySelectorAll('#tbodyRespostas tr')];
+  const pendentes = [];
+
+  for (const tr of linhas) {
+    if (tr.classList.contains('row-saved') && !tr.classList.contains('row-editing')) continue;
+    const preenchidas = [...tr.querySelectorAll('.cell-q')].filter(i => codificarParaNumero(i.value) !== '').length;
+    if (preenchidas === 0) continue;
+    if (preenchidas < totalQ) {
+      toastWarn(`Linha #${Number(tr.dataset.rowIdx) + 1} incompleta.`);
+      return;
+    }
+    const { respostas, totalAcertos, percentual } = processarRespostasParaSalvar(tr);
+    pendentes.push({ tr, respostas, totalAcertos, percentual, id: tr.dataset.id || null });
+  }
+
+  if (pendentes.length === 0) {
+    toastWarn('Nenhum registro pendente.');
+    return;
+  }
+
+  setLoading(true, `Salvando ${pendentes.length} registro(s)...`);
+  try {
+    await Promise.all(pendentes.map(async item => {
+      const action = item.id ? 'update' : 'save';
+      const resp = await api(action, { 
+        ...getFiltros(), 
+        respostas: item.respostas, 
+        totalAcertos: item.totalAcertos,
+        percentual: item.percentual + '%',
+        ...(item.id ? { id: item.id } : {}) 
+      });
+      if (!resp.success) throw new Error(resp.message);
+      if (resp.id) item.tr.dataset.id = resp.id;
+
+      item.tr.classList.add('row-saved');
+      item.tr.classList.remove('row-editing');
+      item.tr.querySelectorAll('.cell-q').forEach(c => c.readOnly = true);
+      item.tr.lastElementChild.innerHTML = `
+        <button class="btn btn-warning btn-xs py-1 px-1 me-1" onclick="habilitarEdicao(${item.tr.dataset.rowIdx})" title="Editar"><i class="bi bi-pencil"></i></button>
+        <button class="btn btn-danger btn-xs py-1 px-1" onclick="excluirLinha(${item.tr.dataset.rowIdx})" title="Excluir"><i class="bi bi-trash"></i></button>`;
+    }));
+
+    sincronizarCacheLocal();
+    toastOk(`${pendentes.length} registro(s) salvos!`);
+  } catch (err) {
+    toastErr('Erro no envio em lote: ' + err.message);
+  } finally {
+    setLoading(false);
+  }
+}
+
+function habilitarEdicao(rowIdx) {
+  const tr = document.querySelector(`#tbodyRespostas tr[data-row-idx="${rowIdx}"]`);
+  tr.classList.remove('row-saved');
+  tr.classList.add('row-editing');
+  tr.querySelectorAll('.cell-q').forEach(c => c.readOnly = false);
+  tr.lastElementChild.innerHTML = `<button class="btn btn-success btn-xs py-1 px-2" onclick="salvarLinha(${rowIdx})"><i class="bi bi-check-lg"></i> Atualizar</button>`;
+  tr.querySelector('.cell-q').focus();
+}
+
+async function excluirLinha(rowIdx) {
+  const tr = document.querySelector(`#tbodyRespostas tr[data-row-idx="${rowIdx}"]`);
+  const id = tr.dataset.id;
+  
+  if (!id) {
+    tr.querySelectorAll('.cell-q').forEach(c => { c.value = ''; c.classList.remove('val-0', 'val-1', 'val-neutro'); });
+    recalcularNotaLinha(rowIdx);
+    toastOk('Linha limpa.');
+    return;
+  }
+
+  const conf = await Swal.fire({
+    icon: 'warning', title: 'Excluir registro?',
+    text: 'Esta ação removerá permanentemente da planilha.',
+    showCancelButton: true, confirmButtonText: 'Sim, excluir', cancelButtonText: 'Cancelar',
+    confirmButtonColor: '#ef4444'
+  });
+  if (!conf.isConfirmed) return;
+
+  setLoading(true, 'Excluindo registro...');
+  try {
+    const resp = await api('delete', { id });
+    if (!resp.success) throw new Error(resp.message);
+    
+    delete tr.dataset.id;
+    tr.classList.remove('row-saved', 'row-editing');
+    tr.querySelectorAll('.cell-q').forEach(c => {
+      c.value = '';
+      c.readOnly = false;
+      c.classList.remove('val-0', 'val-1', 'val-neutro');
+      c.removeAttribute('title');
+    });
+    recalcularNotaLinha(rowIdx);
+    tr.lastElementChild.innerHTML = `<button class="btn btn-primary btn-xs py-1 px-2" onclick="salvarLinha(${rowIdx})"><i class="bi bi-check-lg"></i> Salvar</button>`;
+    
+    sincronizarCacheLocal();
+    toastOk('Excluído.');
+  } catch (err) {
+    toastErr('Erro: ' + err.message);
+  } finally {
+    setLoading(false);
+  }
+}
+
+function limparNaoSalvos() {
+  document.querySelectorAll('#tbodyRespostas tr:not(.row-saved)').forEach(tr => {
+    tr.querySelectorAll('.cell-q').forEach(c => {
+      c.value = '';
+      c.classList.remove('val-0', 'val-1', 'val-neutro');
+    });
+    recalcularNotaLinha(tr.dataset.rowIdx);
+  });
+  toastOk('Não salvos limpos.');
+}
+
+/* ==================== ADMINISTRAÇÃO & RELATÓRIOS CONSOLIDADOS ==================== */
+function contarAcertosRegistro(r) {
+  const maxQ = getTotalQuestoes(r.Serie);
+  let acertosRegistro = 0;
+  for (let q = 1; q <= maxQ; q++) {
+    const rawVal = r['Q' + q];
+    if (rawVal === 1 || rawVal === '1') {
+      acertosRegistro++;
+    } else if (rawVal !== 0 && rawVal !== '0') {
+      const valNum = codificarParaNumero(rawVal);
+      if (valNum) {
+        const aval = avaliarRespostaItem(valNum, 'Q' + q, r.Serie, r.Disciplina);
+        if (aval && aval.acertou === true) acertosRegistro++;
+      }
+    }
+  }
+  return { acertosRegistro, maxQ };
+}
+
+function atualizarGerenciamentoCompleto() {
+  const escolasSet = new Set(dadosGlobais.map(r => r.Escola));
+  const turmasSet = new Set(dadosGlobais.map(r => `${r.Escola}|${r.Turma}|${r.Serie}`));
+  document.getElementById('gerEscolas').textContent = escolasSet.size;
+  document.getElementById('gerTurmas').textContent = turmasSet.size;
+  document.getElementById('gerEnviados').textContent = dadosGlobais.length;
+
+  const gruposEscola = {};
+  const gruposTurma = {};
+
+  dadosGlobais.forEach(r => {
+    const { acertosRegistro, maxQ } = contarAcertosRegistro(r);
+
+    if (!gruposEscola[r.Escola]) {
+      gruposEscola[r.Escola] = { turmas: new Set(), qtd: 0, acertos: 0, totalPossivel: 0 };
+    }
+    gruposEscola[r.Escola].turmas.add(`${r.Turma}|${r.Serie}`);
+    gruposEscola[r.Escola].qtd++;
+    gruposEscola[r.Escola].acertos += acertosRegistro;
+    gruposEscola[r.Escola].totalPossivel += maxQ;
+
+    const chaveTurma = `${r.Escola}|${r.Turma}|${r.Serie}|${r.Disciplina}`;
+    if (!gruposTurma[chaveTurma]) {
+      gruposTurma[chaveTurma] = { escola: r.Escola, turma: r.Turma, serie: r.Serie, disciplina: r.Disciplina, qtd: 0, acertos: 0, totalPossivel: 0 };
+    }
+    gruposTurma[chaveTurma].qtd++;
+    gruposTurma[chaveTurma].acertos += acertosRegistro;
+    gruposTurma[chaveTurma].totalPossivel += maxQ;
+  });
+
+  const tbodyEscola = document.querySelector('#tabelaRelatorioEscola tbody');
+  tbodyEscola.innerHTML = '';
+  let totalAcertosGeral = 0;
+  let totalQuestoesGeral = 0;
+  const labelsEscolas = [];
+  const dadosPctEscolas = [];
+
+  Object.entries(gruposEscola).sort((a, b) => a[0].localeCompare(b[0])).forEach(([escola, g]) => {
+    const media = (g.acertos / g.qtd).toFixed(1);
+    const pct = g.totalPossivel ? Math.round((g.acertos / g.totalPossivel) * 100) : 0;
+    totalAcertosGeral += g.acertos;
+    totalQuestoesGeral += g.totalPossivel;
+
+    labelsEscolas.push(escola.length > 20 ? escola.substring(0, 20) + '...' : escola);
+    dadosPctEscolas.push(pct);
+
+    tbodyEscola.innerHTML += `<tr>
+      <td class="fw-semibold">${escola}</td>
+      <td class="text-center"><span class="badge bg-secondary">${g.turmas.size}</span></td>
+      <td class="text-center">${g.qtd}</td>
+      <td class="text-center">${g.acertos}/${g.totalPossivel}</td>
+      <td class="text-center">${media}</td>
+      <td class="text-center"><span class="badge ${pct >= 70 ? 'bg-success' : (pct >= 50 ? 'bg-warning text-dark' : 'bg-danger')}">${pct}%</span></td>
+    </tr>`;
+  });
+
+  window._gruposTurmaCache = Object.values(gruposTurma).sort((a, b) => a.escola.localeCompare(b.escola) || a.turma.localeCompare(b.turma));
+  filtrarTabelaTurma();
+
+  const pctGlobal = totalQuestoesGeral ? Math.round((totalAcertosGeral / totalQuestoesGeral) * 100) : 0;
+  document.getElementById('gerMediaGlobal').textContent = `${pctGlobal}%`;
+
+  renderChart('chartEscolas', 'bar', labelsEscolas, [{
+    label: '% Médio de Acerto',
+    data: dadosPctEscolas,
+    backgroundColor: '#4f46e5',
+    borderRadius: 6
+  }]);
+
+  const errosGlobais = totalQuestoesGeral - totalAcertosGeral;
+  renderChart('chartPizza', 'doughnut', [`Acertos (${pctGlobal}%)`, `Erros (${100 - pctGlobal}%)`], [{
+    data: [totalAcertosGeral, errosGlobais],
+    backgroundColor: ['#10b981', '#ef4444']
+  }]);
+
+  atualizarRelatorioQuestoes();
+}
+
+function filtrarTabelaTurma() {
+  const filtroEsc = document.getElementById('filtroTurmaEscola').value;
+  const tbodyTurma = document.querySelector('#tabelaRelatorioTurma tbody');
+  tbodyTurma.innerHTML = '';
+
+  const lista = (window._gruposTurmaCache || []).filter(g => !filtroEsc || g.escola === filtroEsc);
+  lista.forEach(g => {
+    const media = (g.acertos / g.qtd).toFixed(1);
+    const pct = g.totalPossivel ? Math.round((g.acertos / g.totalPossivel) * 100) : 0;
+
+    tbodyTurma.innerHTML += `<tr>
+      <td class="fw-semibold">${g.escola}</td>
+      <td class="text-center"><strong>${g.turma}</strong></td>
+      <td class="text-center">${g.serie}</td>
+      <td class="text-center">${g.disciplina}</td>
+      <td class="text-center">${g.qtd}</td>
+      <td class="text-center">${g.acertos}/${g.totalPossivel}</td>
+      <td class="text-center">${media}</td>
+      <td class="text-center"><span class="badge ${pct >= 70 ? 'bg-success' : (pct >= 50 ? 'bg-warning text-dark' : 'bg-danger')}">${pct}%</span></td>
+    </tr>`;
+  });
+}
+
+/* ==================== RELATÓRIO POR QUESTÕES E ITENS ==================== */
+function getDadosFiltradosQuestoes() {
+  const esc = document.getElementById('relQEscola').value;
+  const tur = document.getElementById('relQTurma').value;
+  const ser = document.getElementById('relQSerie').value;
+  const dis = document.getElementById('relQDisciplina').value;
+
+  return dadosGlobais.filter(r =>
+    (!esc || r.Escola === esc) &&
+    (!tur || r.Turma === tur) &&
+    (!ser || r.Serie === ser) &&
+    (!dis || r.Disciplina === dis)
+  );
+}
+
+function atualizarRelatorioQuestoes() {
+  const filtrados = getDadosFiltradosQuestoes();
+  const serieSel = document.getElementById('relQSerie').value;
+  const discSel = document.getElementById('relQDisciplina').value;
+
+  const maxQuestoes = serieSel ? getTotalQuestoes(serieSel) : 24;
+  const gabMap = (serieSel && discSel) ? getGabaritoAtivo(serieSel, discSel) : {};
+
+  document.getElementById('resumoQuestoesInfo').innerHTML = `
+    <span class="badge bg-primary">Alunos Filtrados: ${filtrados.length}</span>
+    <span class="badge bg-secondary">Questões Analisadas: ${maxQuestoes}</span>
+    ${(!serieSel || !discSel) ? '<span class="text-warning fw-semibold"><i class="bi bi-info-circle"></i> Selecione Etapa e Disciplina para destacar o gabarito oficial de cada questão.</span>' : ''}
+  `;
+
+  const tbody = document.querySelector('#tabelaRelatorioQuestoes tbody');
+  tbody.innerHTML = '';
+
+  if (filtrados.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="8" class="text-muted py-4">Nenhum registro encontrado para os filtros selecionados.</td></tr>';
+    return;
+  }
+
+  window._relatorioQuestoesExport = [];
+
+  for (let q = 1; q <= maxQuestoes; q++) {
+    const qKey = 'Q' + q;
+    const contagem = { '1': 0, '2': 0, '3': 0, '4': 0 };
+    let totalRespondidas = 0;
+    let totalAcertos = 0;
+
+    filtrados.forEach(r => {
+      const maxQAluno = getTotalQuestoes(r.Serie);
+      if (q > maxQAluno) return;
+
+      const rawVal = r[qKey];
+      if (rawVal === 1 || rawVal === '1') {
+        totalAcertos++;
+        totalRespondidas++;
+      } else if (rawVal === 0 || rawVal === '0') {
+        totalRespondidas++;
+      } else {
+        const num = codificarParaNumero(rawVal);
+        if (num && contagem[num] !== undefined) {
+          contagem[num]++;
+          totalRespondidas++;
+          const aval = avaliarRespostaItem(num, qKey, r.Serie, r.Disciplina);
+          if (aval && aval.acertou === true) totalAcertos++;
+        }
+      }
+    });
+
+    const pctA = totalRespondidas ? Math.round((contagem['1'] / totalRespondidas) * 100) : 0;
+    const pctB = totalRespondidas ? Math.round((contagem['2'] / totalRespondidas) * 100) : 0;
+    const pctC = totalRespondidas ? Math.round((contagem['3'] / totalRespondidas) * 100) : 0;
+    const pctD = totalRespondidas ? Math.round((contagem['4'] / totalRespondidas) * 100) : 0;
+    const pctAcerto = totalRespondidas ? Math.round((totalAcertos / totalRespondidas) * 100) : 0;
+
+    const itemGab = gabMap[qKey];
+    const gabLetra = itemGab ? `${itemGab.letra} (${itemGab.num})` : '-';
+
+    window._relatorioQuestoesExport.push({
+      questao: qKey, gab: gabLetra, total: totalRespondidas,
+      a: `${pctA}%`, b: `${pctB}%`, c: `${pctC}%`, d: `${pctD}%`,
+      acerto: `${pctAcerto}%`
+    });
+
+    tbody.innerHTML += `<tr>
+      <td class="fw-bold">${qKey}</td>
+      <td><span class="badge bg-dark">${gabLetra}</span></td>
+      <td>${totalRespondidas}</td>
+      <td><span class="item-opt-badge ${itemGab?.num === '1' ? 'is-gabarito' : ''}">${pctA}%</span></td>
+      <td><span class="item-opt-badge ${itemGab?.num === '2' ? 'is-gabarito' : ''}">${pctB}%</span></td>
+      <td><span class="item-opt-badge ${itemGab?.num === '3' ? 'is-gabarito' : ''}">${pctC}%</span></td>
+      <td><span class="item-opt-badge ${itemGab?.num === '4' ? 'is-gabarito' : ''}">${pctD}%</span></td>
+      <td><span class="badge ${pctAcerto >= 70 ? 'bg-success' : (pctAcerto >= 50 ? 'bg-warning text-dark' : 'bg-danger')}">${pctAcerto}%</span></td>
+    </tr>`;
+  }
+}
+
+function renderChart(id, type, labels, datasets) {
+  if (charts[id]) charts[id].destroy();
+  const ctx = document.getElementById(id);
+  if (!ctx) return;
+  charts[id] = new Chart(ctx, { type, data: { labels, datasets }, options: { responsive: true, maintainAspectRatio: false } });
+}
+
+/* ==================== EXPORTAÇÕES XLSX E PDF ==================== */
+function exportarXLSX() {
+  if (!dadosGlobais.length) { toastWarn('Sem dados para exportar.'); return; }
+  const dadosComAcertos = dadosGlobais.map(r => {
+    const { acertosRegistro, maxQ } = contarAcertosRegistro(r);
+    const pct = maxQ > 0 ? Math.round((acertosRegistro / maxQ) * 100) + '%' : '0%';
+    return { ...r, Total_Acertos: acertosRegistro, Total_Questoes: maxQ, Percentual: pct };
+  });
+  const ws = XLSX.utils.json_to_sheet(dadosComAcertos);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Respostas_Binarias');
+  XLSX.writeFile(wb, 'avaliacao_respostas_binarias.xlsx');
+}
+
+function exportarPDFEscola() {
+  if (!dadosGlobais.length) { toastWarn('Sem dados para gerar PDF.'); return; }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF('landscape');
+
+  doc.setFontSize(16);
+  doc.text('Relatório Consolidado por Escola (Com Total de Turmas e % Acertos)', 14, 20);
+  doc.setFontSize(10);
+  doc.text(`Gerado em: ${new Date().toLocaleDateString()} às ${new Date().toLocaleTimeString()}`, 14, 26);
+
+  const grupos = {};
+  dadosGlobais.forEach(r => {
+    const { acertosRegistro, maxQ } = contarAcertosRegistro(r);
+    if (!grupos[r.Escola]) grupos[r.Escola] = { turmas: new Set(), qtd: 0, acertos: 0, totalPossivel: 0 };
+    grupos[r.Escola].turmas.add(`${r.Turma}|${r.Serie}`);
+    grupos[r.Escola].qtd++;
+    grupos[r.Escola].acertos += acertosRegistro;
+    grupos[r.Escola].totalPossivel += maxQ;
+  });
+
+  const colunas = ['Escola', 'Total de Turmas', 'Qtd Alunos', 'Acertos / Itens', 'Média Acertos', '% Acerto Geral'];
+  const linhas = Object.entries(grupos).sort((a, b) => a[0].localeCompare(b[0])).map(([escola, g]) => {
+    const media = (g.acertos / g.qtd).toFixed(1);
+    const pct = g.totalPossivel ? Math.round((g.acertos / g.totalPossivel) * 100) + '%' : '0%';
+    return [escola, g.turmas.size, g.qtd, `${g.acertos}/${g.totalPossivel}`, media, pct];
+  });
+
+  doc.autoTable({ head: [colunas], body: linhas, startY: 32, theme: 'striped', headStyles: { fillColor: [79, 70, 229] } });
+  doc.save('relatorio_por_escola.pdf');
+  toastOk('PDF por Escola gerado!');
+}
+
+function exportarPDFTurma() {
+  if (!dadosGlobais.length) { toastWarn('Sem dados para gerar PDF.'); return; }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF('landscape');
+
+  doc.setFontSize(16);
+  doc.text('Relatório Segmentado por Turma (Com Percentual de Acertos)', 14, 20);
+  doc.setFontSize(10);
+  doc.text(`Gerado em: ${new Date().toLocaleDateString()} às ${new Date().toLocaleTimeString()}`, 14, 26);
+
+  const filtroEsc = document.getElementById('filtroTurmaEscola').value;
+  const lista = (window._gruposTurmaCache || []).filter(g => !filtroEsc || g.escola === filtroEsc);
+
+  const colunas = ['Escola', 'Turma', 'Série', 'Disciplina', 'Qtd Alunos', 'Acertos / Itens', 'Média', '% Acerto'];
+  const linhas = lista.map(g => {
+    const media = (g.acertos / g.qtd).toFixed(1);
+    const pct = g.totalPossivel ? Math.round((g.acertos / g.totalPossivel) * 100) + '%' : '0%';
+    return [g.escola, g.turma, g.serie, g.disciplina, g.qtd, `${g.acertos}/${g.totalPossivel}`, media, pct];
+  });
+
+  doc.autoTable({ head: [colunas], body: linhas, startY: 32, theme: 'striped', headStyles: { fillColor: [79, 70, 229] } });
+  doc.save('relatorio_segmentado_turmas.pdf');
+  toastOk('PDF por Turma gerado!');
+}
+
+function exportarPDFQuestoes() {
+  const lista = window._relatorioQuestoesExport || [];
+  if (!lista.length) { toastWarn('Sem dados filtrados para gerar PDF.'); return; }
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF('landscape');
+
+  const esc = document.getElementById('relQEscola').value || 'Todas';
+  const tur = document.getElementById('relQTurma').value || 'Todas';
+  const ser = document.getElementById('relQSerie').value || 'Todas';
+  const dis = document.getElementById('relQDisciplina').value || 'Todas';
+
+  doc.setFontSize(15);
+  doc.text('Relatório Analítico por Questões e Itens (Binário 0/1)', 14, 18);
+  doc.setFontSize(9);
+  doc.text(`Filtros: Escola: ${esc} | Turma: ${tur} | Etapa: ${ser} | Disciplina: ${dis}`, 14, 24);
+
+  const colunas = ['Questão', 'Gabarito', 'Resp. Válidas', 'Item A', 'Item B', 'Item C', 'Item D', '% Acerto'];
+  const linhas = lista.map(item => [item.questao, item.gab, item.total, item.a, item.b, item.c, item.d, item.acerto]);
+
+  doc.autoTable({ head: [colunas], body: linhas, startY: 30, theme: 'striped', headStyles: { fillColor: [79, 70, 229] } });
+  doc.save('relatorio_questoes_itens.pdf');
+  toastOk('PDF por Questões gerado!');
+}
+</script>
+</body>
+</html>
