@@ -19,7 +19,6 @@
     --card-bg: #ffffff; --table-bg: #ffffff; --font-size-base: 0.96rem;
   }
 
-  /* Temas de Acessibilidade */
   body.theme-dark {
     --bg: #0b1120; --text: #f8fafc; --muted: #94a3b8; --border: #334155;
     --card-bg: #1e293b; --table-bg: #1e293b;
@@ -49,7 +48,6 @@
   }
   .skip-link:focus { left: 0; outline: 3px solid var(--accent); }
 
-  /* HOME & LOGIN */
   #view-home, #view-login {
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     min-height: 100vh; padding: 2rem;
@@ -79,7 +77,6 @@
     box-shadow: 0 25px 50px rgba(0,0,0,.25); border: 1px solid var(--border);
   }
 
-  /* APP LAYOUT */
   #view-app { display: none; flex: 1; flex-direction: column; min-height: 100vh; }
   #view-app.active { display: flex; }
   .app-main { display: flex; flex: 1; width: 100%; position: relative; align-items: flex-start; }
@@ -128,7 +125,6 @@
   .stat-card small { color: var(--muted); text-transform: uppercase; font-size: .72rem; font-weight: 700; letter-spacing: .03em; }
   .chart-box { position: relative; height: 280px; }
 
-  /* NAVEGAÇÃO POR ABAS ESTILIZADA */
   .nav-pills-modern {
     background: var(--card-bg); padding: .4rem; border-radius: .75rem;
     border: 1px solid var(--border); display: inline-flex; flex-wrap: wrap; gap: .35rem;
@@ -142,7 +138,6 @@
     background: var(--primary); color: #fff; box-shadow: 0 2px 8px rgba(79,70,229,.35);
   }
 
-  /* TABELA DE LANÇAMENTO */
   .table-wrap {
     overflow: auto; background: var(--table-bg); border-radius: .85rem;
     box-shadow: 0 4px 15px rgba(0,0,0,.05); border: 1px solid var(--border);
@@ -209,7 +204,6 @@
   .badge-nota.nota-media { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
   .badge-nota.nota-baixa { background: #fecaca; color: #7f1d1d; border: 1px solid #ef4444; }
 
-  /* ESTILO DA TABELA DE ANÁLISE POR QUESTÃO */
   .item-opt-badge {
     display: inline-block; min-width: 54px; padding: .2rem .4rem; border-radius: .35rem;
     font-weight: 700; font-size: .8rem; background: rgba(100,116,139,.12); color: var(--text);
@@ -258,7 +252,6 @@
 
 <a href="#main-content" class="skip-link">Ir para o conteúdo principal</a>
 
-<!-- BARRA DE ACESSIBILIDADE -->
 <div class="accessibility-bar">
   <span><i class="bi bi-universal-access"></i> Acessibilidade:</span>
   <button onclick="alternarTema('light')" title="Modo Claro"><i class="bi bi-sun-fill"></i> Claro</button>
@@ -274,7 +267,6 @@
   </div>
 </div>
 
-<!-- HOME -->
 <section id="view-home">
   <div class="text-center text-white mb-5">
     <span class="badge bg-white bg-opacity-10 text-white px-3 py-2 rounded-pill mb-3 fw-semibold">
@@ -301,7 +293,6 @@
   </div>
 </section>
 
-<!-- LOGIN -->
 <section id="view-login">
   <div class="login-card">
     <div class="text-center mb-4">
@@ -326,7 +317,6 @@
   </div>
 </section>
 
-<!-- APP -->
 <div id="view-app">
   <button class="mobile-menu-btn" onclick="toggleSidebar()"><i class="bi bi-list"></i></button>
 
@@ -369,7 +359,6 @@
     </aside>
 
     <main class="content" id="main-content" tabindex="-1">
-      <!-- NAVEGAÇÃO PRINCIPAL (INSERÇÃO VS ADMIN) -->
       <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
         <ul class="nav nav-pills nav-pills-modern" role="tablist">
           <li class="nav-item">
@@ -386,7 +375,6 @@
       </div>
 
       <div class="tab-content">
-        <!-- ==================== ABA 1: INSERÇÃO ==================== -->
         <section class="tab-pane fade show active" id="tab-insercao">
           <div class="alert alert-primary py-2 px-3 mb-3 d-flex align-items-center justify-content-between flex-wrap gap-2 small shadow-sm" id="resumoFiltro">
             <div><i class="bi bi-info-circle-fill me-1"></i> <span id="textoFiltro">Selecione todos os 4 filtros na barra lateral para carregar e iniciar.</span></div>
@@ -433,7 +421,6 @@
           </div>
         </section>
 
-        <!-- ==================== ABA 2: ADMINISTRAÇÃO & RELATÓRIOS ==================== -->
         <section class="tab-pane fade" id="tab-gerenciamento">
           <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
             <div>
@@ -445,7 +432,6 @@
             </button>
           </div>
 
-          <!-- KPIs GLOBAIS -->
           <div class="row g-3 mb-4">
             <div class="col-6 col-md-3">
               <div class="stat-card">
@@ -473,7 +459,6 @@
             </div>
           </div>
 
-          <!-- SUB-ABAS DE NAVEGAÇÃO ENTRE OS RELATÓRIOS -->
           <ul class="nav nav-tabs mb-3 fw-semibold" id="adminSubTabs" role="tablist">
             <li class="nav-item">
               <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#subtab-visao-geral" type="button">
@@ -498,7 +483,6 @@
           </ul>
 
           <div class="tab-content">
-            <!-- SUB-ABA 1: GRÁFICOS -->
             <div class="tab-pane fade show active" id="subtab-visao-geral">
               <div class="row g-3">
                 <div class="col-lg-7">
@@ -516,7 +500,6 @@
               </div>
             </div>
 
-            <!-- SUB-ABA 2: RELATÓRIO POR ESCOLA -->
             <div class="tab-pane fade" id="subtab-escolas">
               <div class="card-modern p-3">
                 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
@@ -546,7 +529,6 @@
               </div>
             </div>
 
-            <!-- SUB-ABA 3: RELATÓRIO SEGMENTADO POR TURMA -->
             <div class="tab-pane fade" id="subtab-turmas">
               <div class="card-modern p-3">
                 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
@@ -583,7 +565,6 @@
               </div>
             </div>
 
-            <!-- SUB-ABA 4: RELATÓRIO GERAL POR QUESTÕES E ITENS -->
             <div class="tab-pane fade" id="subtab-questoes">
               <div class="card-modern p-3">
                 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
@@ -596,7 +577,6 @@
                   </button>
                 </div>
 
-                <!-- FILTROS DO RELATÓRIO DE QUESTÕES -->
                 <div class="row g-2 mb-3 p-2 rounded border bg-light bg-opacity-50">
                   <div class="col-md-3">
                     <label class="form-label small fw-bold mb-1">Escola</label>
@@ -624,7 +604,6 @@
                   </div>
                 </div>
 
-                <!-- RESUMO DO FILTRO DE QUESTÕES -->
                 <div class="d-flex gap-3 flex-wrap mb-3 small" id="resumoQuestoesInfo"></div>
 
                 <div class="table-responsive">
@@ -664,7 +643,6 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.0/dist/sweetalert2.all.min.js"></script>
 
 <script>
-/* ==================== CONFIGURAÇÃO E LISTA DE ESCOLAS ==================== */
 const CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbx1yJgEj84h-bxGe-_YHvHca5y5TaWTEx8tEjB_FhG7FJ3E2kQk6TGEXTQQEx44ig/exec',
   LINHAS_PADRAO: 35,
@@ -698,7 +676,6 @@ const CONFIG = {
   ADMIN_PASS: '@admin'
 };
 
-/* ==================== DECODIFICAÇÃO 1=A, 2=B, 3=C, 4=D & GABARITO ROBUSTO ==================== */
 const NUM_PARA_LETRA = { '1': 'A', '2': 'B', '3': 'C', '4': 'D' };
 const LETRA_PARA_NUM = { 'A': '1', 'B': '2', 'C': '3', 'D': '4' };
 
@@ -715,7 +692,6 @@ function normalizarChave(txt) {
   return String(txt || '').trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }
 
-// Normaliza etapas (ex: "1º Ano", "1 ANO", "1ºANO", "1" -> "1 ANO")
 function normalizarEtapaCanon(txt) {
   const s = normalizarChave(txt).replace(/[º°ª]/g, '').replace(/\s+/g, ' ').trim();
   if (s.includes('1') && !s.includes('10') && !s.includes('11') && !s.includes('12')) return '1 ANO';
@@ -724,7 +700,6 @@ function normalizarEtapaCanon(txt) {
   return s;
 }
 
-// Normaliza disciplinas (ex: "Língua Portuguesa", "PORTUGUÊS", "LP" -> "PORTUGUES")
 function normalizarDisciplinaCanon(txt) {
   const s = normalizarChave(txt).replace(/\s+/g, ' ').trim();
   if (s.includes('PORT') || s === 'LP' || s.includes('LINGUA')) return 'PORTUGUES';
@@ -751,7 +726,6 @@ function getGabaritoAtivo(serieParam, disciplinaParam) {
     return GABARITOS[sCanon][dCanon];
   }
 
-  // Fallback por correspondência parcial caso o Excel tenha nomenclatura diferente
   for (const kSerie of Object.keys(GABARITOS)) {
     if (kSerie === sCanon || kSerie.includes(sCanon) || sCanon.includes(kSerie)) {
       const mapaDisc = GABARITOS[kSerie];
@@ -794,6 +768,7 @@ function processarWorkbookGabarito(workbook) {
   workbook.SheetNames.forEach(sheetName => {
     const ws = workbook.Sheets[sheetName];
     const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+    // Trata abas como '4º ANO ' ou '8º ANO'
     const etapaSheet = normalizarEtapaCanon(sheetName);
 
     rows.forEach(row => {
@@ -807,17 +782,53 @@ function processarWorkbookGabarito(workbook) {
       });
 
       const etapaCanon = etapaVal ? normalizarEtapaCanon(etapaVal) : etapaSheet;
-      const compCanon = normalizarDisciplinaCanon(compVal);
+      
+      // Se a estrutura da aba tiver as colunas lado a lado (ex: coluna A = Portuguesa, coluna B = Matemática, ou linha a linha)
+      // Vamos verificar se compVal está vazio, se estiver, podemos deduzir ou mapear
+      let compCanon = compVal ? normalizarDisciplinaCanon(compVal) : '';
+      
+      // Caso a aba inteira seja dedicada a uma disciplina ou contenha ambas, tratamos de forma flexível:
+      if (!compCanon) {
+        // Se a linha não especificou disciplina, tentamos inferir pelas colunas da linha se houver valores separados
+        Object.keys(row).forEach(col => {
+          const cName = normalizarChave(col);
+          const valCell = row[col];
+          if (valCell && (cName.includes('PORT') || cName.includes('LP') || cName.includes('MAT'))) {
+            compCanon = normalizarDisciplinaCanon(cName);
+          }
+        });
+      }
+
+      // Se ainda assim não achou disciplina na linha, assumimos que a planilha pode ter colunas de gabarito para Portuguesa e Matemática separadas
+      // Vamos iterar nas colunas da linha para extrair perguntas e gabaritos de ambas as disciplinas se necessário:
+      Object.keys(row).forEach(col => {
+        const cName = normalizarChave(col);
+        const valCell = row[col];
+        // Se a coluna for uma questão explícita ou contém gabarito
+        if ((cName.includes('Q') || cName.startsWith('QUESTAO')) && valCell) {
+          let qNorm = cName.replace(/\s+/g, '');
+          if (!qNorm.startsWith('Q')) qNorm = 'Q' + qNorm;
+          const numGab = codificarParaNumero(valCell);
+          if (numGab && etapaCanon) {
+            // Se não temos disciplina definida, atribuímos às duas principais disciplinas daquela série se houver dúvida, ou procuramos no nome da coluna
+            const discDetectada = cName.includes('MAT') ? 'MATEMATICA' : 'PORTUGUES';
+            if (!novoGabarito[etapaCanon]) novoGabarito[etapaCanon] = {};
+            if (!novoGabarito[etapaCanon][discDetectada]) novoGabarito[etapaCanon][discDetectada] = {};
+            novoGabarito[etapaCanon][discDetectada][qNorm] = { num: numGab, letra: NUM_PARA_LETRA[numGab] };
+            totalItens++;
+          }
+        }
+      });
+
+      // Formato padrão (linha com Etapa, Componente, Questão, Gabarito)
       let qNorm = normalizarChave(questaoVal).replace(/\s+/g, '');
       if (qNorm && !qNorm.startsWith('Q')) qNorm = 'Q' + qNorm;
-
       const numGab = codificarParaNumero(gabVal);
-      const letraGab = NUM_PARA_LETRA[numGab];
 
       if (etapaCanon && compCanon && qNorm && numGab) {
         if (!novoGabarito[etapaCanon]) novoGabarito[etapaCanon] = {};
         if (!novoGabarito[etapaCanon][compCanon]) novoGabarito[etapaCanon][compCanon] = {};
-        novoGabarito[etapaCanon][compCanon][qNorm] = { num: numGab, letra: letraGab };
+        novoGabarito[etapaCanon][compCanon][qNorm] = { num: numGab, letra: NUM_PARA_LETRA[numGab] };
         totalItens++;
       }
     });
@@ -825,7 +836,7 @@ function processarWorkbookGabarito(workbook) {
 
   if (totalItens > 0) {
     GABARITOS = novoGabarito;
-    localStorage.setItem('sistema_gabaritos_xlsx_v3', JSON.stringify(GABARITOS));
+    localStorage.setItem('sistema_gabaritos_xlsx_v4', JSON.stringify(GABARITOS));
     document.getElementById('statusGabarito').innerHTML = `<i class="bi bi-check-circle-fill text-success"></i> Gabarito ativo (${totalItens} itens)`;
     atualizarBadgeGabaritoFiltro();
     recalcularTodasLinhas();
@@ -842,7 +853,7 @@ async function carregarGabaritoAutomatico() {
     const qtd = processarWorkbookGabarito(workbook);
     if (qtd === 0) throw new Error('Nenhuma questão válida lida no gabarito.xlsx');
   } catch (err) {
-    const salvo = localStorage.getItem('sistema_gabaritos_xlsx_v3');
+    const salvo = localStorage.getItem('sistema_gabaritos_xlsx_v4');
     if (salvo) {
       try {
         GABARITOS = JSON.parse(salvo);
@@ -855,7 +866,7 @@ async function carregarGabaritoAutomatico() {
         }
       } catch(e) {}
     }
-    document.getElementById('statusGabarito').innerHTML = `<i class="bi bi-exclamation-triangle-fill text-warning"></i> Gabarito não carregado`;
+    document.getElementById('statusGabarito').innerHTML = `<i class="bi bi-exclamation-triangle-fill text-warning"></i> Clique abaixo para carregar o gabarito.xlsx`;
     atualizarBadgeGabaritoFiltro();
   }
 }
@@ -1042,7 +1053,6 @@ function alternarFonte() {
   document.body.classList.toggle('font-dyslexia');
 }
 
-/* ==================== CARREGAMENTO OTIMIZADO (COM CACHE EM MEMÓRIA) ==================== */
 async function carregarDadosFiltro(forcarServidor = false) {
   const f = getFiltros();
   
@@ -1118,7 +1128,6 @@ function atualizarProgresso(enviados) {
   document.getElementById('progressBar').style.width = pct + '%';
 }
 
-/* ==================== TABELA DE LANÇAMENTO ==================== */
 function montarCabecalhoTabela() {
   const totalQ = getTotalQuestoes();
   const tr = document.getElementById('theadRow');
@@ -1170,7 +1179,6 @@ function criarLinha(idx, reg) {
   let acertos = 0;
   let preenchidas = 0;
 
-  // Detecta se o registro salvo no banco está em formato binário (apenas 0 e 1)
   let ehRegistroBinario = false;
   if (reg) {
     const vals = [];
@@ -1383,14 +1391,13 @@ function recalcularTodasLinhas() {
   });
 }
 
-/* ==================== CONVERSÃO BINÁRIA (0 e 1) + COLUNAS AUTOMÁTICAS ==================== */
 function verificarGabaritoAntesDeSalvar() {
   const gabMap = getGabaritoAtivo();
   if (Object.keys(gabMap).length === 0) {
     Swal.fire({
       icon: 'warning',
       title: 'Gabarito não encontrado',
-      text: 'Carregue o arquivo gabarito.xlsx na barra lateral antes de salvar, caso contrário todas as questões serão gravadas como 0 (erro).'
+      text: 'Carregue o arquivo gabarito.xlsx na barra lateral antes de salvar.'
     });
     return false;
   }
@@ -1484,7 +1491,6 @@ function sincronizarCacheLocal() {
   adminCarregado = false;
 }
 
-/* ==================== SALVAMENTO ==================== */
 async function salvarLinha(rowIdx) {
   const totalQ = getTotalQuestoes();
   if (!filtrosCompletos()) {
@@ -1681,7 +1687,6 @@ function limparNaoSalvos() {
   toastOk('Não salvos limpos.');
 }
 
-/* ==================== ADMINISTRAÇÃO & RELATÓRIOS CONSOLIDADOS ==================== */
 function contarAcertosRegistro(r) {
   const maxQ = getTotalQuestoes(r.Serie);
   let acertosRegistro = 0;
@@ -1808,7 +1813,6 @@ function filtrarTabelaTurma() {
   });
 }
 
-/* ==================== RELATÓRIO POR QUESTÕES E ITENS ==================== */
 function getDadosFiltradosQuestoes() {
   const esc = document.getElementById('relQEscola').value;
   const tur = document.getElementById('relQTurma').value;
@@ -1917,7 +1921,6 @@ function renderChart(id, type, labels, datasets) {
   charts[id] = new Chart(ctx, { type, data: { labels, datasets }, options: { responsive: true, maintainAspectRatio: false } });
 }
 
-/* ==================== EXPORTAÇÕES XLSX E PDF ==================== */
 function exportarXLSX() {
   if (!dadosGlobais.length) { toastWarn('Sem dados para exportar.'); return; }
   const dadosComAcertos = dadosGlobais.map(r => {
