@@ -628,8 +628,10 @@ function atualizarBadgeGabaritoFiltro() {
 
 function getTotalQuestoes(serieParam) {
   const serie = serieParam !== undefined ? serieParam : document.getElementById('selSerie').value;
-  if (normalizarEtapaCanon(serie) === '4 ANO') return 22;
-  return 24;
+  const canon = normalizarEtapaCanon(serie);
+  if (canon === '1 ANO') return 10;   // ✨ NOVO
+  if (canon === '4 ANO') return 22;
+  return 24;                           // 8º Ano e fallback
 }
 
 const Toast = Swal.mixin({ toast: true, position: 'top-end', showConfirmButton: false, timer: 1800, timerProgressBar: true });
