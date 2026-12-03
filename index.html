@@ -341,7 +341,7 @@
 
         <hr class="border-secondary my-3">
 
-        <div class="text-center small text-info mb-3" id="statusGabarito"><i class="bi bi-hourglass-split"></i> Carregando gabarito do servidor...</div>
+        <div class="text-center small text-info mb-3" id="statusGabarito"><i class="bi bi-hourglass-split"></i> Carregando gabarito...</div>
 
         <button class="btn btn-primary btn-sm w-100 mb-2 py-2 fw-semibold" onclick="carregarDadosFiltro(true)"><i class="bi bi-arrow-clockwise"></i> Atualizar Dados</button>
         <button class="btn btn-outline-light btn-sm w-100 mb-2 d-none" id="btnExportar" onclick="exportarXLSX()"><i class="bi bi-file-earmark-excel"></i> Exportar .xlsx</button>
@@ -828,14 +828,14 @@ function processarWorkbookGabarito(workbook) {
 
 async function carregarGabaritoAutomatico() {
   try {
-    const response = await fetch('gabarito.xlsx?t=' + Date.now());
+    const response = await fetch('./gabarito.xlsx?t=' + Date.now());
     if (!response.ok) throw new Error('Arquivo gabarito.xlsx não encontrado.');
     const arrayBuffer = await response.arrayBuffer();
     const workbook = XLSX.read(new Uint8Array(arrayBuffer), { type: 'array' });
     const qtd = processarWorkbookGabarito(workbook);
     if (qtd === 0) throw new Error('Nenhuma questão válida lida no gabarito.xlsx');
   } catch (err) {
-    document.getElementById('statusGabarito').innerHTML = `<i class="bi bi-exclamation-triangle-fill text-danger"></i> Erro ao carregar gabarito.xlsx`;
+    document.getElementById('statusGabarito').innerHTML = `<i class="bi bi-exclamation-triangle-fill text-danger"></i> Erro: gabarito.xlsx não encontrado`;
     atualizarBadgeGabaritoFiltro();
   }
 }
@@ -1350,8 +1350,8 @@ function verificarGabaritoAntesDeSalvar() {
   if (Object.keys(gabMap).length === 0) {
     Swal.fire({
       icon: 'warning',
-      title: 'Gabarito online não encontrado',
-      text: 'Certifique-se de que o arquivo gabarito.xlsx está na mesma pasta do sistema no servidor.'
+      title: 'Gabarito não encontrado',
+      text: 'Certifique-se de que o arquivo gabarito.xlsx está na raiz do repositório.'
     });
     return false;
   }
