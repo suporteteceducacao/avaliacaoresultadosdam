@@ -341,7 +341,7 @@
 
         <hr class="border-secondary my-3">
 
-        <div class="text-center small text-info mb-3" id="statusGabarito"><i class="bi bi-hourglass-split"></i> Carregando gabarito online...</div>
+        <div class="text-center small text-info mb-3" id="statusGabarito"><i class="bi bi-hourglass-split"></i> Carregando gabarito do servidor...</div>
 
         <button class="btn btn-primary btn-sm w-100 mb-2 py-2 fw-semibold" onclick="carregarDadosFiltro(true)"><i class="bi bi-arrow-clockwise"></i> Atualizar Dados</button>
         <button class="btn btn-outline-light btn-sm w-100 mb-2 d-none" id="btnExportar" onclick="exportarXLSX()"><i class="bi bi-file-earmark-excel"></i> Exportar .xlsx</button>
@@ -819,7 +819,6 @@ function processarWorkbookGabarito(workbook) {
 
   if (totalItens > 0) {
     GABARITOS = novoGabarito;
-    localStorage.setItem('sistema_gabaritos_xlsx_online_v4', JSON.stringify(GABARITOS));
     document.getElementById('statusGabarito').innerHTML = `<i class="bi bi-check-circle-fill text-success"></i> Gabarito ativo (${totalItens} itens)`;
     atualizarBadgeGabaritoFiltro();
     recalcularTodasLinhas();
@@ -836,20 +835,7 @@ async function carregarGabaritoAutomatico() {
     const qtd = processarWorkbookGabarito(workbook);
     if (qtd === 0) throw new Error('Nenhuma questão válida lida no gabarito.xlsx');
   } catch (err) {
-    const salvo = localStorage.getItem('sistema_gabaritos_xlsx_online_v4');
-    if (salvo) {
-      try {
-        GABARITOS = JSON.parse(salvo);
-        const qtdCache = Object.values(GABARITOS).reduce((acc, d) => acc + Object.values(d).reduce((a, q) => a + Object.keys(q).length, 0), 0);
-        if (qtdCache > 0) {
-          document.getElementById('statusGabarito').innerHTML = `<i class="bi bi-check-circle-fill text-success"></i> Gabarito ativo (${qtdCache} itens)`;
-          atualizarBadgeGabaritoFiltro();
-          recalcularTodasLinhas();
-          return;
-        }
-      } catch(e) {}
-    }
-    document.getElementById('statusGabarito').innerHTML = `<i class="bi bi-exclamation-triangle-fill text-warning"></i> Aguardando gabarito.xlsx no servidor`;
+    document.getElementById('statusGabarito').innerHTML = `<i class="bi bi-exclamation-triangle-fill text-danger"></i> Erro ao carregar gabarito.xlsx`;
     atualizarBadgeGabaritoFiltro();
   }
 }
