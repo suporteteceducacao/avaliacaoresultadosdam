@@ -770,6 +770,7 @@ function alternarFonte() { document.body.classList.toggle('font-dyslexia'); }
 
 async function carregarDadosFiltro(forcarServidor = false) {
   const f = getFiltros();
+
   if (!filtrosCompletos()) {
     document.getElementById('textoFiltro').innerHTML = 'Selecione todos os 4 filtros na barra lateral para carregar os registros existentes.';
     totalLinhasAtual = CONFIG.LINHAS_PADRAO;
@@ -779,7 +780,8 @@ async function carregarDadosFiltro(forcarServidor = false) {
     return;
   }
 
-  document.getElementById('textoFiltro').innerHTML = `<strong>${f.escola}</strong> · Turma <strong>${f.turma}</strong> · <strong>${f.disciplina}</strong> · <strong>${f.serie}</strong>`;
+  document.getElementById('textoFiltro').innerHTML =
+    `<strong>${f.escola}</strong> · Turma <strong>${f.turma}</strong> · <strong>${f.disciplina}</strong> · <strong>${f.serie}</strong>`;
   const chave = getChaveFiltro(f);
 
   if (!forcarServidor && cacheFiltros[chave]) {
@@ -793,20 +795,48 @@ async function carregarDadosFiltro(forcarServidor = false) {
   setLoading(true, 'Buscando registros da turma...');
   try {
     const resp = await api('list', f);
-    if (!resp.success) throw new Error(resp.message || 'Erro na API');
+
+    // Aviso do servidor (ex.: aba não encontrada)
+    if (resp.warning) {
+      console.warn('[AMI] Aviso do servidor:', resp.warning);
+      Swal.fire({
+        icon: 'warning',
+        title: 'Atenção',
+        html: `<p class="small text-start mb-0">${resp.warning}</p>`,
+        confirmButtonText: 'Entendi'
+      });
+    }
+
     registrosAtuais = resp.data || [];
     cacheFiltros[chave] = registrosAtuais;
     totalLinhasAtual = calcularTotalLinhas(registrosAtuais);
     renderizarTabela(registrosAtuais);
     atualizarProgresso(registrosAtuais.length);
-    document.getElementById('statusApi').innerHTML = `<i class="bi bi-circle-fill text-success"></i> Sincronizado`;
+    document.getElementById('statusApi').innerHTML =
+      `<i class="bi bi-circle-fill text-success"></i> Sincronizado (${resp.source || 'ok'})`;
   } catch (err) {
-    console.error(err);
+    console.error('[carregarDadosFiltro]', err);
     document.getElementById('statusApi').innerHTML = `<i class="bi bi-circle-fill text-danger"></i> Erro`;
     totalLinhasAtual = CONFIG.LINHAS_PADRAO;
     renderizarTabela([]);
-    toastErr('Falha ao buscar dados do servidor.');
-  } finally { setLoading(false); }
+    Swal.fire({
+      icon: 'error',
+      title: 'Falha ao buscar dados',
+      html: `
+        <p class="small text-start mb-2"><strong>Motivo técnico:</strong></p>
+        <p class="small text-start text-danger font-monospace bg-light p-2 rounded">${(err.message || 'erro desconhecido').replace(/</g, '&lt;')}</p>
+        <hr class="my-2">
+        <p class="small text-start text-muted mb-0">
+          Diagnóstico rápido: abra o console (F12), cole
+          <code class="small">fetch(CONFIG.API_URL, {method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'diagnostico'})}).then(r=>r.json()).then(console.log)</code>
+          e veja o resultado.
+        </p>`,
+      confirmButtonText: 'Fechar',
+      width: 620
+    });
+  } finally {
+    setLoading(false);
+  }
 }
 
 async function carregarDadosGlobaisAdmin(forcarServidor = false) {
