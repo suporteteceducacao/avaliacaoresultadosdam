@@ -341,13 +341,7 @@
 
         <hr class="border-secondary my-3">
 
-        <div class="text-center small text-info mb-2" id="statusGabarito"><i class="bi bi-hourglass-split"></i> Carregando gabarito...</div>
-        <div class="mb-3 text-center">
-          <label for="inputGabaritoManual" class="btn btn-outline-info btn-xs py-1 px-2 small w-100" style="cursor:pointer; font-size:.75rem;">
-            <i class="bi bi-file-earmark-spreadsheet"></i> Carregar gabarito.xlsx
-          </label>
-          <input type="file" id="inputGabaritoManual" accept=".xlsx,.xls" class="d-none" onchange="importarGabaritoManual(event)">
-        </div>
+        <div class="text-center small text-info mb-3" id="statusGabarito"><i class="bi bi-hourglass-split"></i> Carregando gabarito online...</div>
 
         <button class="btn btn-primary btn-sm w-100 mb-2 py-2 fw-semibold" onclick="carregarDadosFiltro(true)"><i class="bi bi-arrow-clockwise"></i> Atualizar Dados</button>
         <button class="btn btn-outline-light btn-sm w-100 mb-2 d-none" id="btnExportar" onclick="exportarXLSX()"><i class="bi bi-file-earmark-excel"></i> Exportar .xlsx</button>
@@ -768,7 +762,6 @@ function processarWorkbookGabarito(workbook) {
   workbook.SheetNames.forEach(sheetName => {
     const ws = workbook.Sheets[sheetName];
     const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
-    // Trata abas como '4º ANO ' ou '8º ANO'
     const etapaSheet = normalizarEtapaCanon(sheetName);
 
     rows.forEach(row => {
@@ -782,14 +775,9 @@ function processarWorkbookGabarito(workbook) {
       });
 
       const etapaCanon = etapaVal ? normalizarEtapaCanon(etapaVal) : etapaSheet;
-      
-      // Se a estrutura da aba tiver as colunas lado a lado (ex: coluna A = Portuguesa, coluna B = Matemática, ou linha a linha)
-      // Vamos verificar se compVal está vazio, se estiver, podemos deduzir ou mapear
       let compCanon = compVal ? normalizarDisciplinaCanon(compVal) : '';
       
-      // Caso a aba inteira seja dedicada a uma disciplina ou contenha ambas, tratamos de forma flexível:
       if (!compCanon) {
-        // Se a linha não especificou disciplina, tentamos inferir pelas colunas da linha se houver valores separados
         Object.keys(row).forEach(col => {
           const cName = normalizarChave(col);
           const valCell = row[col];
@@ -799,18 +787,14 @@ function processarWorkbookGabarito(workbook) {
         });
       }
 
-      // Se ainda assim não achou disciplina na linha, assumimos que a planilha pode ter colunas de gabarito para Portuguesa e Matemática separadas
-      // Vamos iterar nas colunas da linha para extrair perguntas e gabaritos de ambas as disciplinas se necessário:
       Object.keys(row).forEach(col => {
         const cName = normalizarChave(col);
         const valCell = row[col];
-        // Se a coluna for uma questão explícita ou contém gabarito
         if ((cName.includes('Q') || cName.startsWith('QUESTAO')) && valCell) {
           let qNorm = cName.replace(/\s+/g, '');
           if (!qNorm.startsWith('Q')) qNorm = 'Q' + qNorm;
           const numGab = codificarParaNumero(valCell);
           if (numGab && etapaCanon) {
-            // Se não temos disciplina definida, atribuímos às duas principais disciplinas daquela série se houver dúvida, ou procuramos no nome da coluna
             const discDetectada = cName.includes('MAT') ? 'MATEMATICA' : 'PORTUGUES';
             if (!novoGabarito[etapaCanon]) novoGabarito[etapaCanon] = {};
             if (!novoGabarito[etapaCanon][discDetectada]) novoGabarito[etapaCanon][discDetectada] = {};
@@ -820,7 +804,6 @@ function processarWorkbookGabarito(workbook) {
         }
       });
 
-      // Formato padrão (linha com Etapa, Componente, Questão, Gabarito)
       let qNorm = normalizarChave(questaoVal).replace(/\s+/g, '');
       if (qNorm && !qNorm.startsWith('Q')) qNorm = 'Q' + qNorm;
       const numGab = codificarParaNumero(gabVal);
@@ -836,7 +819,7 @@ function processarWorkbookGabarito(workbook) {
 
   if (totalItens > 0) {
     GABARITOS = novoGabarito;
-    localStorage.setItem('sistema_gabaritos_xlsx_v4', JSON.stringify(GABARITOS));
+    localStorage.setItem('sistema_gabaritos_xlsx_online_v4', JSON.stringify(GABARITOS));
     document.getElementById('statusGabarito').innerHTML = `<i class="bi bi-check-circle-fill text-success"></i> Gabarito ativo (${totalItens} itens)`;
     atualizarBadgeGabaritoFiltro();
     recalcularTodasLinhas();
@@ -853,7 +836,7 @@ async function carregarGabaritoAutomatico() {
     const qtd = processarWorkbookGabarito(workbook);
     if (qtd === 0) throw new Error('Nenhuma questão válida lida no gabarito.xlsx');
   } catch (err) {
-    const salvo = localStorage.getItem('sistema_gabaritos_xlsx_v4');
+    const salvo = localStorage.getItem('sistema_gabaritos_xlsx_online_v4');
     if (salvo) {
       try {
         GABARITOS = JSON.parse(salvo);
@@ -866,24 +849,9 @@ async function carregarGabaritoAutomatico() {
         }
       } catch(e) {}
     }
-    document.getElementById('statusGabarito').innerHTML = `<i class="bi bi-exclamation-triangle-fill text-warning"></i> Clique abaixo para carregar o gabarito.xlsx`;
+    document.getElementById('statusGabarito').innerHTML = `<i class="bi bi-exclamation-triangle-fill text-warning"></i> Aguardando gabarito.xlsx no servidor`;
     atualizarBadgeGabaritoFiltro();
   }
-}
-
-async function importarGabaritoManual(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  try {
-    const arrayBuffer = await file.arrayBuffer();
-    const workbook = XLSX.read(new Uint8Array(arrayBuffer), { type: 'array' });
-    const qtd = processarWorkbookGabarito(workbook);
-    if (qtd > 0) toastOk(`Gabarito carregado com sucesso (${qtd} itens)!`);
-    else toastErr('Não foi possível identificar as colunas no arquivo Excel.');
-  } catch (err) {
-    toastErr('Erro ao ler o arquivo gabarito.xlsx.');
-  }
-  e.target.value = '';
 }
 
 function atualizarBadgeGabaritoFiltro() {
@@ -1396,8 +1364,8 @@ function verificarGabaritoAntesDeSalvar() {
   if (Object.keys(gabMap).length === 0) {
     Swal.fire({
       icon: 'warning',
-      title: 'Gabarito não encontrado',
-      text: 'Carregue o arquivo gabarito.xlsx na barra lateral antes de salvar.'
+      title: 'Gabarito online não encontrado',
+      text: 'Certifique-se de que o arquivo gabarito.xlsx está na mesma pasta do sistema no servidor.'
     });
     return false;
   }
