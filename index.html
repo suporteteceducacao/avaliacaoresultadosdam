@@ -654,28 +654,43 @@ function setLoading(on, texto = 'Sincronizando dados...') {
    ============================================================ */
 async function api(action, payload = {}) {
   const body = JSON.stringify({ action, ...payload });
-  let res;
+  
+  // URLSearchParams é uma forma de enviar dados que não dispara o preflight CORS
+  const formData = new URLSearchParams();
+  formData.append('data', body);
 
   try {
-    res = await fetch(CONFIG.API_URL, {
+    const res = await fetch(CONFIG.API_URL, {
       method: 'POST',
-      redirect: 'follow',
-      cache: 'no-store',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body
+      body: formData // O corpo agora é URLSearchParams, não string JSON
+      // Não definimos o header 'Content-Type', o navegador fará isso automaticamente
     });
+
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status} — ${res.statusText}`);
+    }
+
+    const text = await res.text();
+
+    if (/^\s*<(!doctype|html)/i.test(text)) {
+      throw new Error('O Apps Script retornou uma tela de login. Reimplante com acesso "Qualquer pessoa".');
+    }
+
+    try {
+      return JSON.parse(text);
+    } catch {
+      console.error('[api] Resposta não-JSON:', text.substring(0, 500));
+      throw new Error('Resposta inválida do servidor. Reimplante o Apps Script como "Nova versão".');
+    }
   } catch (netErr) {
-    // "Failed to fetch" — problema de rede/CORS antes de chegar ao servidor
     if (netErr.name === 'TypeError') {
       throw new Error(
-        'Falha de rede ao contactar o Apps Script. Verifique:\n' +
-        '• A URL em CONFIG.API_URL está correta?\n' +
-        '• A implantação está como "Qualquer pessoa"?\n' +
-        '• O script foi autorizado após a última reimplantação?'
+        'Falha de rede. Verifique se a URL do Apps Script está correta e se a implantação está como "Qualquer pessoa".'
       );
     }
     throw netErr;
   }
+}
 
   if (!res.ok) {
     throw new Error(`HTTP ${res.status} — ${res.statusText}`);
