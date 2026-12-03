@@ -173,29 +173,41 @@
   table.respostas-grid thead th:first-child,
   table.respostas-grid thead th:last-child { z-index: 4; background: var(--card-bg); }
 
-  .cell-q {
-    width: 33px; height: 33px; padding: 0; border: 1.5px solid var(--border);
-    background: var(--table-bg); color: var(--text); font-weight: 700; font-size: .92rem; text-align: center;
-    border-radius: .35rem; transition: border-color .1s, background .1s;
+  table.respostas-grid input.cell-q {
+    width: 34px; height: 34px; padding: 0; border: 1.5px solid var(--border);
+    background-color: var(--table-bg); color: var(--text); font-weight: 800; font-size: .94rem; text-align: center;
+    border-radius: .35rem; transition: border-color .1s, background-color .1s;
   }
-  .cell-q:focus {
+  table.respostas-grid input.cell-q:focus {
     outline: none; border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(79,70,229,0.28);
-    background: rgba(79,70,229,0.08); transform: scale(1.06);
+    box-shadow: 0 0 0 3px rgba(79,70,229,0.32);
+    transform: scale(1.06);
   }
-  .cell-q.val-1 { background: #d1fae5 !important; color: #065f46 !important; border-color: var(--success) !important; }
-  .cell-q.val-0 { background: #fee2e2 !important; color: #991b1b !important; border-color: var(--danger) !important; }
-  .cell-q.val-neutro { background: #e0f2fe !important; color: #075985 !important; border-color: var(--accent) !important; }
-  .cell-q[readonly] { cursor: not-allowed; opacity: .92; }
+  table.respostas-grid input.cell-q.val-1 {
+    background-color: #bbf7d0 !important;
+    color: #064e3b !important;
+    border-color: #10b981 !important;
+  }
+  table.respostas-grid input.cell-q.val-0 {
+    background-color: #fecaca !important;
+    color: #7f1d1d !important;
+    border-color: #ef4444 !important;
+  }
+  table.respostas-grid input.cell-q.val-neutro {
+    background-color: #bae6fd !important;
+    color: #0c4a6e !important;
+    border-color: #06b6d4 !important;
+  }
+  table.respostas-grid input.cell-q[readonly] { cursor: not-allowed; opacity: .94; }
 
   .badge-nota {
-    display: inline-block; min-width: 88px; padding: .26rem .5rem;
-    border-radius: .4rem; font-weight: 700; font-size: .8rem;
+    display: inline-block; min-width: 90px; padding: .26rem .5rem;
+    border-radius: .4rem; font-weight: 800; font-size: .8rem;
     background: var(--border); color: var(--text); white-space: nowrap;
   }
-  .badge-nota.nota-alta { background: #d1fae5; color: #065f46; border: 1px solid var(--success); }
-  .badge-nota.nota-media { background: #fef3c7; color: #92400e; border: 1px solid var(--warning); }
-  .badge-nota.nota-baixa { background: #fee2e2; color: #991b1b; border: 1px solid var(--danger); }
+  .badge-nota.nota-alta { background: #bbf7d0; color: #064e3b; border: 1px solid #10b981; }
+  .badge-nota.nota-media { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+  .badge-nota.nota-baixa { background: #fecaca; color: #7f1d1d; border: 1px solid #ef4444; }
 
   /* ESTILO DA TABELA DE ANÁLISE POR QUESTÃO */
   .item-opt-badge {
@@ -339,7 +351,13 @@
 
         <hr class="border-secondary my-3">
 
-        <div class="text-center small text-info mb-3" id="statusGabarito"><i class="bi bi-hourglass-split"></i> Carregando gabarito...</div>
+        <div class="text-center small text-info mb-2" id="statusGabarito"><i class="bi bi-hourglass-split"></i> Carregando gabarito...</div>
+        <div class="mb-3 text-center">
+          <label for="inputGabaritoManual" class="btn btn-outline-info btn-xs py-1 px-2 small w-100" style="cursor:pointer; font-size:.75rem;">
+            <i class="bi bi-file-earmark-spreadsheet"></i> Carregar gabarito.xlsx
+          </label>
+          <input type="file" id="inputGabaritoManual" accept=".xlsx,.xls" class="d-none" onchange="importarGabaritoManual(event)">
+        </div>
 
         <button class="btn btn-primary btn-sm w-100 mb-2 py-2 fw-semibold" onclick="carregarDadosFiltro(true)"><i class="bi bi-arrow-clockwise"></i> Atualizar Dados</button>
         <button class="btn btn-outline-light btn-sm w-100 mb-2 d-none" id="btnExportar" onclick="exportarXLSX()"><i class="bi bi-file-earmark-excel"></i> Exportar .xlsx</button>
@@ -372,6 +390,7 @@
         <section class="tab-pane fade show active" id="tab-insercao">
           <div class="alert alert-primary py-2 px-3 mb-3 d-flex align-items-center justify-content-between flex-wrap gap-2 small shadow-sm" id="resumoFiltro">
             <div><i class="bi bi-info-circle-fill me-1"></i> <span id="textoFiltro">Selecione todos os 4 filtros na barra lateral para carregar e iniciar.</span></div>
+            <div id="badgeGabaritoFiltro" class="fw-bold"></div>
           </div>
 
           <div class="card-modern p-3 mb-3">
@@ -385,7 +404,7 @@
           </div>
 
           <div class="alert alert-light border py-2 px-3 mb-2 d-flex align-items-center justify-content-between flex-wrap gap-2 small">
-            <span><i class="bi bi-keyboard text-primary me-1"></i> Codificação: <strong>1 = A</strong>, <strong>2 = B</strong>, <strong>3 = C</strong>, <strong>4 = D</strong>. O cursor avança sozinho e calcula os acertos em tempo real.</span>
+            <span><i class="bi bi-keyboard text-primary me-1"></i> Codificação: <strong>1 = A</strong>, <strong>2 = B</strong>, <strong>3 = C</strong>, <strong>4 = D</strong>. Quadrinho <span class="badge bg-success">Verde = Acerto</span> | <span class="badge bg-danger">Vermelho = Erro</span>.</span>
             <button class="btn btn-outline-primary btn-sm py-1 px-2 fw-semibold" onclick="adicionarLinhaExtra()">
               <i class="bi bi-plus-lg"></i> +1 Linha
             </button>
@@ -679,7 +698,7 @@ const CONFIG = {
   ADMIN_PASS: '@admin'
 };
 
-/* ==================== DECODIFICAÇÃO 1=A, 2=B, 3=C, 4=D & GABARITO ==================== */
+/* ==================== DECODIFICAÇÃO 1=A, 2=B, 3=C, 4=D & GABARITO ROBUSTO ==================== */
 const NUM_PARA_LETRA = { '1': 'A', '2': 'B', '3': 'C', '4': 'D' };
 const LETRA_PARA_NUM = { 'A': '1', 'B': '2', 'C': '3', 'D': '4' };
 
@@ -696,6 +715,23 @@ function normalizarChave(txt) {
   return String(txt || '').trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }
 
+// Normaliza etapas (ex: "1º Ano", "1 ANO", "1ºANO", "1" -> "1 ANO")
+function normalizarEtapaCanon(txt) {
+  const s = normalizarChave(txt).replace(/[º°ª]/g, '').replace(/\s+/g, ' ').trim();
+  if (s.includes('1') && !s.includes('10') && !s.includes('11') && !s.includes('12')) return '1 ANO';
+  if (s.includes('4')) return '4 ANO';
+  if (s.includes('8')) return '8 ANO';
+  return s;
+}
+
+// Normaliza disciplinas (ex: "Língua Portuguesa", "PORTUGUÊS", "LP" -> "PORTUGUES")
+function normalizarDisciplinaCanon(txt) {
+  const s = normalizarChave(txt).replace(/\s+/g, ' ').trim();
+  if (s.includes('PORT') || s === 'LP' || s.includes('LINGUA')) return 'PORTUGUES';
+  if (s.includes('MAT')) return 'MATEMATICA';
+  return s;
+}
+
 function codificarParaNumero(val) {
   const s = normalizarChave(val);
   if (['1', '2', '3', '4'].includes(s)) return s;
@@ -708,9 +744,26 @@ function getGabaritoAtivo(serieParam, disciplinaParam) {
   const disc = disciplinaParam !== undefined ? disciplinaParam : document.getElementById('selDisciplina').value;
   if (!serie || !disc) return {};
 
-  const sNorm = normalizarChave(serie);
-  const dNorm = normalizarChave(disc);
-  return (GABARITOS[sNorm] && GABARITOS[sNorm][dNorm]) ? GABARITOS[sNorm][dNorm] : {};
+  const sCanon = normalizarEtapaCanon(serie);
+  const dCanon = normalizarDisciplinaCanon(disc);
+
+  if (GABARITOS[sCanon] && GABARITOS[sCanon][dCanon]) {
+    return GABARITOS[sCanon][dCanon];
+  }
+
+  // Fallback por correspondência parcial caso o Excel tenha nomenclatura diferente
+  for (const kSerie of Object.keys(GABARITOS)) {
+    if (kSerie === sCanon || kSerie.includes(sCanon) || sCanon.includes(kSerie)) {
+      const mapaDisc = GABARITOS[kSerie];
+      for (const kDisc of Object.keys(mapaDisc)) {
+        if (kDisc === dCanon || kDisc.includes(dCanon) || dCanon.includes(kDisc)) {
+          return mapaDisc[kDisc];
+        }
+      }
+    }
+  }
+
+  return {};
 }
 
 function avaliarRespostaItem(valor, questaoKey, serieParam, disciplinaParam) {
@@ -730,8 +783,54 @@ function avaliarRespostaItem(valor, questaoKey, serieParam, disciplinaParam) {
     letraDigitada,
     numGabarito: itemGab.num,
     letraGabarito: itemGab.letra,
-    acertou: numDigitado === itemGab.num
+    acertou: String(numDigitado) === String(itemGab.num)
   };
+}
+
+function processarWorkbookGabarito(workbook) {
+  const novoGabarito = {};
+  let totalItens = 0;
+
+  workbook.SheetNames.forEach(sheetName => {
+    const ws = workbook.Sheets[sheetName];
+    const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+    const etapaSheet = normalizarEtapaCanon(sheetName);
+
+    rows.forEach(row => {
+      let etapaVal = '', compVal = '', questaoVal = '', gabVal = '';
+      Object.keys(row).forEach(col => {
+        const c = normalizarChave(col);
+        if (c.includes('ETAPA') || c.includes('SERIE') || c.includes('ANO')) etapaVal = row[col];
+        else if (c.includes('COMPONENTE') || c.includes('DISCIPLINA') || c.includes('MATERIA')) compVal = row[col];
+        else if (c.includes('QUESTAO') || c === 'Q' || c.includes('ITEM')) questaoVal = row[col];
+        else if (c.includes('GABAR') || c.includes('GABART') || c.includes('RESPOSTA') || c.includes('CORRETA')) gabVal = row[col];
+      });
+
+      const etapaCanon = etapaVal ? normalizarEtapaCanon(etapaVal) : etapaSheet;
+      const compCanon = normalizarDisciplinaCanon(compVal);
+      let qNorm = normalizarChave(questaoVal).replace(/\s+/g, '');
+      if (qNorm && !qNorm.startsWith('Q')) qNorm = 'Q' + qNorm;
+
+      const numGab = codificarParaNumero(gabVal);
+      const letraGab = NUM_PARA_LETRA[numGab];
+
+      if (etapaCanon && compCanon && qNorm && numGab) {
+        if (!novoGabarito[etapaCanon]) novoGabarito[etapaCanon] = {};
+        if (!novoGabarito[etapaCanon][compCanon]) novoGabarito[etapaCanon][compCanon] = {};
+        novoGabarito[etapaCanon][compCanon][qNorm] = { num: numGab, letra: letraGab };
+        totalItens++;
+      }
+    });
+  });
+
+  if (totalItens > 0) {
+    GABARITOS = novoGabarito;
+    localStorage.setItem('sistema_gabaritos_xlsx_v3', JSON.stringify(GABARITOS));
+    document.getElementById('statusGabarito').innerHTML = `<i class="bi bi-check-circle-fill text-success"></i> Gabarito ativo (${totalItens} itens)`;
+    atualizarBadgeGabaritoFiltro();
+    recalcularTodasLinhas();
+  }
+  return totalItens;
 }
 
 async function carregarGabaritoAutomatico() {
@@ -740,64 +839,65 @@ async function carregarGabaritoAutomatico() {
     if (!response.ok) throw new Error('Arquivo gabarito.xlsx não encontrado.');
     const arrayBuffer = await response.arrayBuffer();
     const workbook = XLSX.read(new Uint8Array(arrayBuffer), { type: 'array' });
-    const novoGabarito = {};
-    let totalItens = 0;
-
-    workbook.SheetNames.forEach(sheetName => {
-      const ws = workbook.Sheets[sheetName];
-      const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
-      const etapaSheet = normalizarChave(sheetName);
-
-      rows.forEach(row => {
-        let etapaVal = '', compVal = '', questaoVal = '', gabVal = '';
-        Object.keys(row).forEach(col => {
-          const c = normalizarChave(col);
-          if (c.includes('ETAPA') || c.includes('SERIE')) etapaVal = row[col];
-          else if (c.includes('COMPONENTE') || c.includes('DISCIPLINA')) compVal = row[col];
-          else if (c.includes('QUESTAO') || c === 'Q') questaoVal = row[col];
-          else if (c.includes('GABAR') || c.includes('GABART') || c.includes('RESPOSTA')) gabVal = row[col];
-        });
-
-        const etapaNorm = normalizarChave(etapaVal) || etapaSheet;
-        const compNorm = normalizarChave(compVal);
-        let qNorm = normalizarChave(questaoVal).replace(/\s+/g, '');
-        if (qNorm && !qNorm.startsWith('Q')) qNorm = 'Q' + qNorm;
-
-        const numGab = codificarParaNumero(gabVal);
-        const letraGab = NUM_PARA_LETRA[numGab];
-
-        if (etapaNorm && compNorm && qNorm && numGab) {
-          if (!novoGabarito[etapaNorm]) novoGabarito[etapaNorm] = {};
-          if (!novoGabarito[etapaNorm][compNorm]) novoGabarito[etapaNorm][compNorm] = {};
-          novoGabarito[etapaNorm][compNorm][qNorm] = { num: numGab, letra: letraGab };
-          totalItens++;
-        }
-      });
-    });
-
-    if (totalItens > 0) {
-      GABARITOS = novoGabarito;
-      localStorage.setItem('sistema_gabaritos_xlsx_v2', JSON.stringify(GABARITOS));
-      document.getElementById('statusGabarito').innerHTML = `<i class="bi bi-check-circle-fill text-success"></i> Gabarito ativo (${totalItens} itens)`;
-      recalcularTodasLinhas();
-    }
+    const qtd = processarWorkbookGabarito(workbook);
+    if (qtd === 0) throw new Error('Nenhuma questão válida lida no gabarito.xlsx');
   } catch (err) {
-    const salvo = localStorage.getItem('sistema_gabaritos_xlsx_v2');
+    const salvo = localStorage.getItem('sistema_gabaritos_xlsx_v3');
     if (salvo) {
       try {
         GABARITOS = JSON.parse(salvo);
-        document.getElementById('statusGabarito').innerHTML = `<i class="bi bi-check-circle-fill text-success"></i> Gabarito ativo (cache)`;
-        recalcularTodasLinhas();
+        const qtdCache = Object.values(GABARITOS).reduce((acc, d) => acc + Object.values(d).reduce((a, q) => a + Object.keys(q).length, 0), 0);
+        if (qtdCache > 0) {
+          document.getElementById('statusGabarito').innerHTML = `<i class="bi bi-check-circle-fill text-success"></i> Gabarito ativo (${qtdCache} itens)`;
+          atualizarBadgeGabaritoFiltro();
+          recalcularTodasLinhas();
+          return;
+        }
       } catch(e) {}
-    } else {
-      document.getElementById('statusGabarito').innerHTML = `<i class="bi bi-exclamation-triangle text-warning"></i> Gabarito não encontrado`;
     }
+    document.getElementById('statusGabarito').innerHTML = `<i class="bi bi-exclamation-triangle-fill text-warning"></i> Gabarito não carregado`;
+    atualizarBadgeGabaritoFiltro();
+  }
+}
+
+async function importarGabaritoManual(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const arrayBuffer = await file.arrayBuffer();
+    const workbook = XLSX.read(new Uint8Array(arrayBuffer), { type: 'array' });
+    const qtd = processarWorkbookGabarito(workbook);
+    if (qtd > 0) toastOk(`Gabarito carregado com sucesso (${qtd} itens)!`);
+    else toastErr('Não foi possível identificar as colunas no arquivo Excel.');
+  } catch (err) {
+    toastErr('Erro ao ler o arquivo gabarito.xlsx.');
+  }
+  e.target.value = '';
+}
+
+function atualizarBadgeGabaritoFiltro() {
+  const badge = document.getElementById('badgeGabaritoFiltro');
+  if (!badge) return;
+  const serie = document.getElementById('selSerie').value;
+  const disc = document.getElementById('selDisciplina').value;
+
+  if (!serie || !disc) {
+    badge.innerHTML = '';
+    return;
+  }
+
+  const gabMap = getGabaritoAtivo(serie, disc);
+  const qtd = Object.keys(gabMap).length;
+  if (qtd > 0) {
+    badge.innerHTML = `<span class="badge bg-success"><i class="bi bi-check-circle-fill"></i> Gabarito vinculado (${qtd} questões)</span>`;
+  } else {
+    badge.innerHTML = `<span class="badge bg-danger"><i class="bi bi-exclamation-octagon-fill"></i> Sem gabarito para ${serie} - ${disc}</span>`;
   }
 }
 
 function getTotalQuestoes(serieParam) {
   const serie = serieParam !== undefined ? serieParam : document.getElementById('selSerie').value;
-  if (normalizarChave(serie) === '4º ANO' || normalizarChave(serie) === '4 ANO') return 22;
+  if (normalizarEtapaCanon(serie) === '4 ANO') return 22;
   return 24;
 }
 
@@ -841,6 +941,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   ['selEscola', 'selTurma', 'selDisciplina', 'selSerie'].forEach(id => {
     document.getElementById(id).addEventListener('change', () => {
       montarCabecalhoTabela();
+      atualizarBadgeGabaritoFiltro();
       carregarDadosFiltro(false);
     });
   });
@@ -1069,6 +1170,16 @@ function criarLinha(idx, reg) {
   let acertos = 0;
   let preenchidas = 0;
 
+  // Detecta se o registro salvo no banco está em formato binário (apenas 0 e 1)
+  let ehRegistroBinario = false;
+  if (reg) {
+    const vals = [];
+    for (let q = 1; q <= totalQ; q++) {
+      if (reg['Q' + q] !== undefined && reg['Q' + q] !== '') vals.push(String(reg['Q' + q]).trim());
+    }
+    ehRegistroBinario = vals.length > 0 && vals.every(v => v === '0' || v === '1');
+  }
+
   for (let q = 1; q <= totalQ; q++) {
     const td = document.createElement('td');
     const inp = document.createElement('input');
@@ -1083,27 +1194,35 @@ function criarLinha(idx, reg) {
       if (rawVal !== undefined && rawVal !== null && rawVal !== '') {
         preenchidas++;
         const strVal = String(rawVal).trim();
-        if (strVal === '1') {
-          inp.value = '1';
-          inp.classList.add('val-1');
-          inp.dataset.binarioSalvo = '1';
-          acertos++;
-          inp.title = 'Acerto (1)';
-        } else if (strVal === '0') {
-          inp.value = '0';
-          inp.classList.add('val-0');
-          inp.dataset.binarioSalvo = '0';
-          inp.title = 'Erro (0)';
+
+        if (ehRegistroBinario) {
+          inp.value = strVal;
+          inp.dataset.binarioSalvo = strVal;
+          if (strVal === '1') {
+            inp.classList.add('val-1');
+            acertos++;
+            inp.title = 'Acerto (1)';
+          } else {
+            inp.classList.add('val-0');
+            inp.title = 'Erro (0)';
+          }
         } else {
           const valNum = codificarParaNumero(rawVal);
           if (valNum) {
             inp.value = valNum;
             const aval = avaliarRespostaItem(valNum, 'Q' + q);
             if (aval) {
-              if (aval.acertou === true) { inp.classList.add('val-1'); acertos++; }
-              else if (aval.acertou === false) { inp.classList.add('val-0'); }
-              else { inp.classList.add('val-neutro'); }
-              inp.title = `Marcado: ${aval.numDigitado} (${aval.letraDigitada})`;
+              if (aval.acertou === true) {
+                inp.classList.add('val-1');
+                acertos++;
+                inp.title = `Acerto: ${aval.numDigitado} (${aval.letraDigitada})`;
+              } else if (aval.acertou === false) {
+                inp.classList.add('val-0');
+                inp.title = `Erro: ${aval.numDigitado} (${aval.letraDigitada}) | Gab: ${aval.numGabarito} (${aval.letraGabarito})`;
+              } else {
+                inp.classList.add('val-neutro');
+                inp.title = `Marcado: ${aval.numDigitado} (${aval.letraDigitada})`;
+              }
             }
           }
         }
@@ -1176,12 +1295,14 @@ function onCellInput(e, rowIdx, qIdx) {
     if (aval) {
       if (aval.acertou === true) {
         inp.classList.add('val-1');
+        inp.title = `Acerto: ${aval.numDigitado} (${aval.letraDigitada})`;
       } else if (aval.acertou === false) {
         inp.classList.add('val-0');
+        inp.title = `Erro: ${aval.numDigitado} (${aval.letraDigitada}) | Gab: ${aval.numGabarito} (${aval.letraGabarito})`;
       } else {
         inp.classList.add('val-neutro');
+        inp.title = `Marcado: ${aval.numDigitado} (${aval.letraDigitada})`;
       }
-      inp.title = `Marcado: ${aval.numDigitado} (${aval.letraDigitada})`;
     }
     recalcularNotaLinha(rowIdx);
 
@@ -1245,10 +1366,16 @@ function recalcularTodasLinhas() {
         inp.value = valNum;
         const aval = avaliarRespostaItem(valNum, 'Q' + (idx + 1));
         if (aval) {
-          if (aval.acertou === true) inp.classList.add('val-1');
-          else if (aval.acertou === false) inp.classList.add('val-0');
-          else inp.classList.add('val-neutro');
-          inp.title = `Marcado: ${aval.numDigitado} (${aval.letraDigitada})`;
+          if (aval.acertou === true) {
+            inp.classList.add('val-1');
+            inp.title = `Acerto: ${aval.numDigitado} (${aval.letraDigitada})`;
+          } else if (aval.acertou === false) {
+            inp.classList.add('val-0');
+            inp.title = `Erro: ${aval.numDigitado} (${aval.letraDigitada}) | Gab: ${aval.numGabarito} (${aval.letraGabarito})`;
+          } else {
+            inp.classList.add('val-neutro');
+            inp.title = `Marcado: ${aval.numDigitado} (${aval.letraDigitada})`;
+          }
         }
       }
     });
@@ -1257,6 +1384,19 @@ function recalcularTodasLinhas() {
 }
 
 /* ==================== CONVERSÃO BINÁRIA (0 e 1) + COLUNAS AUTOMÁTICAS ==================== */
+function verificarGabaritoAntesDeSalvar() {
+  const gabMap = getGabaritoAtivo();
+  if (Object.keys(gabMap).length === 0) {
+    Swal.fire({
+      icon: 'warning',
+      title: 'Gabarito não encontrado',
+      text: 'Carregue o arquivo gabarito.xlsx na barra lateral antes de salvar, caso contrário todas as questões serão gravadas como 0 (erro).'
+    });
+    return false;
+  }
+  return true;
+}
+
 function processarRespostasParaSalvar(tr) {
   const totalQ = getTotalQuestoes();
   const inputs = [...tr.querySelectorAll('.cell-q')];
@@ -1351,6 +1491,7 @@ async function salvarLinha(rowIdx) {
     toastWarn('Selecione todos os filtros antes de salvar.');
     return;
   }
+  if (!verificarGabaritoAntesDeSalvar()) return;
 
   const tr = document.querySelector(`#tbodyRespostas tr[data-row-idx="${rowIdx}"]`);
   const preenchidas = [...tr.querySelectorAll('.cell-q')].filter(i => String(i.value).trim() !== '').length;
@@ -1404,6 +1545,7 @@ async function salvarTodos() {
     toastWarn('Selecione todos os filtros.');
     return;
   }
+  if (!verificarGabaritoAntesDeSalvar()) return;
 
   const linhas = [...document.querySelectorAll('#tbodyRespostas tr')];
   const pendentes = [];
@@ -1543,11 +1685,18 @@ function limparNaoSalvos() {
 function contarAcertosRegistro(r) {
   const maxQ = getTotalQuestoes(r.Serie);
   let acertosRegistro = 0;
+
+  const vals = [];
+  for (let q = 1; q <= maxQ; q++) {
+    if (r['Q' + q] !== undefined && r['Q' + q] !== '') vals.push(String(r['Q' + q]).trim());
+  }
+  const ehBinario = vals.length > 0 && vals.every(v => v === '0' || v === '1');
+
   for (let q = 1; q <= maxQ; q++) {
     const rawVal = r['Q' + q];
-    if (rawVal === 1 || rawVal === '1') {
-      acertosRegistro++;
-    } else if (rawVal !== 0 && rawVal !== '0') {
+    if (ehBinario) {
+      if (String(rawVal).trim() === '1') acertosRegistro++;
+    } else {
       const valNum = codificarParaNumero(rawVal);
       if (valNum) {
         const aval = avaliarRespostaItem(valNum, 'Q' + q, r.Serie, r.Disciplina);
@@ -1708,12 +1857,20 @@ function atualizarRelatorioQuestoes() {
       const maxQAluno = getTotalQuestoes(r.Serie);
       if (q > maxQAluno) return;
 
+      const vals = [];
+      for (let i = 1; i <= maxQAluno; i++) {
+        if (r['Q' + i] !== undefined && r['Q' + i] !== '') vals.push(String(r['Q' + i]).trim());
+      }
+      const ehBinario = vals.length > 0 && vals.every(v => v === '0' || v === '1');
+
       const rawVal = r[qKey];
-      if (rawVal === 1 || rawVal === '1') {
-        totalAcertos++;
-        totalRespondidas++;
-      } else if (rawVal === 0 || rawVal === '0') {
-        totalRespondidas++;
+      if (ehBinario) {
+        if (String(rawVal).trim() === '1') {
+          totalAcertos++;
+          totalRespondidas++;
+        } else if (String(rawVal).trim() === '0') {
+          totalRespondidas++;
+        }
       } else {
         const num = codificarParaNumero(rawVal);
         if (num && contagem[num] !== undefined) {
