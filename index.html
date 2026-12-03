@@ -1,135 +1,1567 @@
-const SHEET_NAME = 'Respostas';
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema de Avaliação — Lançamento Rápido</title>
 
-function doPost(e) {
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.0/dist/sweetalert2.min.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+
+<style>
+  :root {
+    --primary: #4f46e5; --primary-dark: #4338ca; --accent: #06b6d4;
+    --bg: #f1f5f9; --text: #1e293b; --muted: #64748b; --border: #cbd5e1;
+    --success: #10b981; --danger: #ef4444; --warning: #f59e0b; --sidebar: #0f172a;
+    --card-bg: #ffffff; --table-bg: #ffffff; --font-size-base: 0.96rem;
+  }
+  body.theme-dark { --bg: #0b1120; --text: #f8fafc; --muted: #94a3b8; --border: #334155; --card-bg: #1e293b; --table-bg: #1e293b; }
+  body.theme-highcontrast { --bg: #000; --text: #fff; --muted: #ff0; --border: #fff; --card-bg: #000; --table-bg: #000; --primary: #ffff00; }
+  body.font-dyslexia { font-family: 'Comic Sans MS', 'Comic Sans', Arial, sans-serif !important; letter-spacing: 0.04em; }
+  body.font-large { font-size: 1.05rem !important; }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100vh; font-size: var(--font-size-base); }
+  body { background: var(--bg); color: var(--text); font-family: 'Inter', system-ui, -apple-system, sans-serif; display: flex; flex-direction: column; transition: background .25s, color .25s; }
+
+  .skip-link { position: absolute; left: -999px; top: 0; z-index: 9999; background: var(--primary); color: #fff; padding: .75rem 1.25rem; border-radius: 0 0 .5rem 0; font-weight: 600; text-decoration: none; }
+  .skip-link:focus { left: 0; outline: 3px solid var(--accent); }
+
+  #view-home, #view-login { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 2rem; background: radial-gradient(circle at top right, #6366f1, #312e81 75%); }
+  #view-login { display: none; }
+  #view-login.active { display: flex; }
+
+  .home-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1.75rem; max-width: 960px; width: 100%; }
+  .home-card { background: var(--card-bg); color: var(--text); border-radius: 1.25rem; padding: 2.25rem 2rem; text-align: center; cursor: pointer; border: 1px solid rgba(255,255,255,.15); box-shadow: 0 15px 35px rgba(0,0,0,.18); transition: transform .2s ease, box-shadow .2s ease; }
+  .home-card:hover { transform: translateY(-6px); box-shadow: 0 24px 45px rgba(0,0,0,.28); }
+  .home-card .icon-wrap { width: 76px; height: 76px; margin: 0 auto 1.2rem; border-radius: 1.25rem; display: flex; align-items: center; justify-content: center; font-size: 2.1rem; color: #fff; box-shadow: 0 8px 20px rgba(79,70,229,.3); }
+
+  .login-card { background: var(--card-bg); color: var(--text); border-radius: 1.25rem; padding: 2.5rem; max-width: 420px; width: 100%; box-shadow: 0 25px 50px rgba(0,0,0,.25); border: 1px solid var(--border); }
+
+  #view-app { display: none; flex: 1; flex-direction: column; min-height: 100vh; }
+  #view-app.active { display: flex; }
+  .app-main { display: flex; flex: 1; width: 100%; position: relative; align-items: flex-start; }
+
+  .mobile-menu-btn { display: none; position: fixed; top: .75rem; left: .75rem; z-index: 110; width: 44px; height: 44px; border-radius: 50%; background: var(--primary); color: #fff; border: none; align-items: center; justify-content: center; font-size: 1.3rem; box-shadow: 0 4px 12px rgba(79,70,229,.4); }
+
+  .sidebar { width: 285px; min-width: 285px; background: var(--sidebar); color: #fff; padding: 1.25rem; transition: width .25s ease, min-width .25s ease; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; flex-shrink: 0; overflow-y: auto; z-index: 100; border-right: 1px solid rgba(255,255,255,.08); }
+  .sidebar.collapsed { width: 68px; min-width: 68px; padding: .75rem .5rem; }
+  .sidebar.collapsed .sidebar-content, .sidebar.collapsed .sidebar-header h5 { display: none; }
+
+  .sidebar-header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,.12); margin-bottom: 1rem; }
+  .hamburger-btn { background: transparent; border: none; color: #fff; font-size: 1.4rem; cursor: pointer; padding: .25rem .5rem; border-radius: .4rem; }
+  .hamburger-btn:hover { background: rgba(255,255,255,.1); }
+
+  .content { flex: 1; padding: 1.5rem; min-width: 0; overflow-x: auto; outline: none; }
+
+  .card-modern { background: var(--card-bg); color: var(--text); border-radius: .9rem; box-shadow: 0 2px 10px rgba(0,0,0,.04); border: 1px solid var(--border); }
+  .stat-card { background: var(--card-bg); color: var(--text); border-radius: .9rem; padding: 1.25rem 1.35rem; border-left: 5px solid var(--primary); box-shadow: 0 3px 12px rgba(0,0,0,.05); border-top: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); transition: transform .15s ease; }
+  .stat-card:hover { transform: translateY(-2px); }
+  .stat-card h3 { margin: .25rem 0 0; font-weight: 800; font-size: 1.65rem; }
+  .stat-card small { color: var(--muted); text-transform: uppercase; font-size: .72rem; font-weight: 700; letter-spacing: .03em; }
+  .chart-box { position: relative; height: 280px; }
+
+  .nav-pills-modern { background: var(--card-bg); padding: .4rem; border-radius: .75rem; border: 1px solid var(--border); display: inline-flex; flex-wrap: wrap; gap: .35rem; }
+  .nav-pills-modern .nav-link { color: var(--muted); font-weight: 600; border-radius: .55rem; padding: .5rem 1rem; font-size: .88rem; transition: all .15s ease; }
+  .nav-pills-modern .nav-link:hover { color: var(--text); background: rgba(79,70,229,.08); }
+  .nav-pills-modern .nav-link.active { background: var(--primary); color: #fff; box-shadow: 0 2px 8px rgba(79,70,229,.35); }
+
+  .table-wrap { overflow: auto; background: var(--table-bg); border-radius: .85rem; box-shadow: 0 4px 15px rgba(0,0,0,.05); border: 1px solid var(--border); max-height: 70vh; width: 100%; }
+  table.respostas-grid { margin: 0; border-collapse: separate; border-spacing: 0; width: 100%; }
+  table.respostas-grid th, table.respostas-grid td { vertical-align: middle; text-align: center; padding: .35rem .22rem !important; font-size: .85rem; border-bottom: 1px solid var(--border); color: var(--text); }
+
+  /* ✨ AJUSTE 2: primeira coluna mais larga para "Estudante N" */
+  table.respostas-grid th:first-child,
+  table.respostas-grid td:first-child {
+    position: sticky; left: 0; background: var(--table-bg); z-index: 3;
+    min-width: 110px; font-weight: 700; color: var(--muted);
+    border-right: 2px solid var(--border);
+    white-space: nowrap; text-align: left;
+    padding-left: .55rem !important; font-size: .82rem;
+  }
+
+  table.respostas-grid th:last-child,
+  table.respostas-grid td:last-child { position: sticky; right: 0; background: var(--table-bg); z-index: 3; min-width: 105px; border-left: 2px solid var(--border); }
+  table.respostas-grid thead th { font-size: .78rem; text-transform: uppercase; color: var(--muted); font-weight: 800; background: var(--card-bg); position: sticky; top: 0; z-index: 2; padding: .55rem .22rem !important; }
+  table.respostas-grid thead th:first-child,
+  table.respostas-grid thead th:last-child { z-index: 4; background: var(--card-bg); }
+
+  table.respostas-grid input.cell-q { width: 34px; height: 34px; padding: 0; border: 1.5px solid var(--border); background-color: var(--table-bg); color: var(--text); font-weight: 800; font-size: .94rem; text-align: center; border-radius: .35rem; transition: border-color .1s, background-color .1s; }
+  table.respostas-grid input.cell-q:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79,70,229,0.32); transform: scale(1.06); }
+  table.respostas-grid input.cell-q.val-1 { background-color: #bbf7d0 !important; color: #064e3b !important; border-color: #10b981 !important; }
+  table.respostas-grid input.cell-q.val-0 { background-color: #fecaca !important; color: #7f1d1d !important; border-color: #ef4444 !important; }
+  table.respostas-grid input.cell-q.val-neutro { background-color: #bae6fd !important; color: #0c4a6e !important; border-color: #06b6d4 !important; }
+  table.respostas-grid input.cell-q[readonly] { cursor: not-allowed; opacity: .94; }
+
+  .badge-nota { display: inline-block; min-width: 90px; padding: .26rem .5rem; border-radius: .4rem; font-weight: 800; font-size: .8rem; background: var(--border); color: var(--text); white-space: nowrap; }
+  .badge-nota.nota-alta { background: #bbf7d0; color: #064e3b; border: 1px solid #10b981; }
+  .badge-nota.nota-media { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+  .badge-nota.nota-baixa { background: #fecaca; color: #7f1d1d; border: 1px solid #ef4444; }
+
+  .item-opt-badge { display: inline-block; min-width: 54px; padding: .2rem .4rem; border-radius: .35rem; font-weight: 700; font-size: .8rem; background: rgba(100,116,139,.12); color: var(--text); }
+  .item-opt-badge.is-gabarito { background: #d1fae5; color: #065f46; border: 1.5px solid #10b981; }
+
+  .progress-modern { height: 10px; border-radius: 999px; background: var(--border); overflow: hidden; }
+  .progress-modern .progress-bar { background: linear-gradient(90deg, #10b981, #06b6d4); transition: width .3s ease; }
+
+  .app-footer { background: var(--card-bg); color: var(--muted); padding: .75rem 1.5rem; border-top: 1px solid var(--border); font-size: .82rem; display: flex; justify-content: space-between; }
+
+  .loading-overlay { position: fixed; inset: 0; background: rgba(15,23,42,.45); display: none; align-items: center; justify-content: center; z-index: 5000; backdrop-filter: blur(2px); }
+  .loading-overlay.active { display: flex; }
+
+  .accessibility-bar { background: var(--sidebar); color: #fff; padding: .35rem 1rem; display: flex; justify-content: flex-end; align-items: center; gap: .6rem; font-size: .78rem; }
+  .accessibility-bar button { background: rgba(255,255,255,0.14); border: none; color: #fff; padding: .2rem .55rem; border-radius: .35rem; cursor: pointer; transition: background .2s; }
+  .accessibility-bar button:hover { background: rgba(255,255,255,0.28); }
+
+  @media (max-width: 768px) {
+    .mobile-menu-btn { display: flex; }
+    .sidebar { position: fixed; inset: 0 auto 0 0; width: 280px; min-width: 280px; z-index: 120; transform: translateX(-100%); transition: transform .25s ease; }
+    .sidebar.mobile-open { transform: translateX(0); }
+    .content { padding: 1rem; padding-top: 3.5rem; }
+  }
+</style>
+</head>
+<body class="font-large">
+
+<a href="#main-content" class="skip-link">Ir para o conteúdo principal</a>
+
+<div class="accessibility-bar">
+  <span><i class="bi bi-universal-access"></i> Acessibilidade:</span>
+  <button onclick="alternarTema('light')" title="Modo Claro"><i class="bi bi-sun-fill"></i> Claro</button>
+  <button onclick="alternarTema('dark')" title="Modo Escuro/Noite"><i class="bi bi-moon-fill"></i> Noite</button>
+  <button onclick="alternarTema('highcontrast')" title="Alto Contraste"><i class="bi bi-eye-fill"></i> Contraste</button>
+  <button onclick="alternarFonte()" title="Alternar Fonte / Dislexia"><i class="bi bi-file-text"></i> Dislexia</button>
+</div>
+
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="bg-dark text-white px-4 py-3 rounded-4 shadow-lg d-flex align-items-center gap-3">
+    <div class="spinner-border text-info" role="status" style="width: 2rem; height: 2rem;"></div>
+    <span class="fw-semibold" id="loadingText">Sincronizando dados...</span>
+  </div>
+</div>
+
+<section id="view-home">
+  <div class="text-center text-white mb-5">
+    <span class="badge bg-white bg-opacity-10 text-white px-3 py-2 rounded-pill mb-3 fw-semibold">
+      <i class="bi bi-lightning-charge-fill text-warning"></i> Plataforma de Avaliação Educacional
+    </span>
+    <h1 class="fw-bold display-5"><i class="bi bi-mortarboard-fill"></i> Sistema de Avaliação</h1>
+    <p class="opacity-75 fs-5">Lançamento rápido de cartões-resposta e relatórios analíticos</p>
+  </div>
+  <div class="home-cards">
+    <button class="home-card" onclick="abrirSecao('insercao')">
+      <div class="icon-wrap" style="background: linear-gradient(135deg, #4f46e5, #7c3aed)">
+        <i class="bi bi-grid-3x3-gap-fill"></i>
+      </div>
+      <h3 class="h4 fw-bold mb-2">Inserir Respostas</h3>
+      <p class="text-muted mb-0">Digitação contínua (1=A, 2=B, 3=C, 4=D) com cálculo automático de acertos</p>
+    </button>
+    <button class="home-card" onclick="solicitarLogin()">
+      <div class="icon-wrap" style="background: linear-gradient(135deg, #f59e0b, #d97706)">
+        <i class="bi bi-shield-lock-fill"></i>
+      </div>
+      <h3 class="h4 fw-bold mb-2">Área Administrativa</h3>
+      <p class="text-muted mb-0">KPIs, relatórios por escola, turma, análise por item (A-D) e PDF</p>
+    </button>
+  </div>
+</section>
+
+<section id="view-login">
+  <div class="login-card">
+    <div class="text-center mb-4">
+      <div class="mx-auto mb-3" style="width:60px; height:60px; background:var(--primary); color:#fff; border-radius:1rem; display:flex; align-items:center; justify-content:center; font-size:1.6rem;">
+        <i class="bi bi-shield-lock"></i>
+      </div>
+      <h2 class="h4 fw-bold">Acesso Administrativo</h2>
+      <p class="text-muted small">Insira suas credenciais para visualizar relatórios</p>
+    </div>
+    <form id="loginForm" onsubmit="fazerLogin(event)">
+      <div class="mb-3">
+        <label for="loginUser" class="form-label small fw-bold">Usuário</label>
+        <input type="text" class="form-control" id="loginUser" required autocomplete="username">
+      </div>
+      <div class="mb-3">
+        <label for="loginPass" class="form-label small fw-bold">Senha</label>
+        <input type="password" class="form-control" id="loginPass" required autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn btn-primary w-100 mb-2 py-2 fw-bold">Entrar</button>
+      <button type="button" class="btn btn-outline-secondary w-100 py-2" onclick="voltarHome()">Voltar</button>
+    </form>
+  </div>
+</section>
+
+<div id="view-app">
+  <button class="mobile-menu-btn" onclick="toggleSidebar()"><i class="bi bi-list"></i></button>
+
+  <div class="app-main">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <h5 class="m-0 fw-bold fs-6"><i class="bi bi-funnel-fill text-info"></i> Filtros de Lançamento</h5>
+        <button class="hamburger-btn" onclick="toggleSidebar()"><i class="bi bi-list"></i></button>
+      </div>
+      <div class="sidebar-content">
+        <label for="selEscola" class="form-label text-uppercase small text-secondary fw-bold mb-1">Escola</label>
+        <select class="form-select form-select-sm mb-3 bg-dark text-white border-secondary" id="selEscola"><option value="">Selecione...</option></select>
+
+        <label for="selTurma" class="form-label text-uppercase small text-secondary fw-bold mb-1">Turma</label>
+        <select class="form-select form-select-sm mb-3 bg-dark text-white border-secondary" id="selTurma"><option value="">Selecione...</option></select>
+
+        <label for="selDisciplina" class="form-label text-uppercase small text-secondary fw-bold mb-1">Disciplina</label>
+        <select class="form-select form-select-sm mb-3 bg-dark text-white border-secondary" id="selDisciplina"><option value="">Selecione...</option></select>
+
+        <label for="selSerie" class="form-label text-uppercase small text-secondary fw-bold mb-1">Série / Etapa</label>
+        <select class="form-select form-select-sm mb-3 bg-dark text-white border-secondary" id="selSerie"><option value="">Selecione...</option></select>
+
+        <hr class="border-secondary my-3">
+
+        <div class="text-center small text-info mb-3" id="statusGabarito"><i class="bi bi-hourglass-split"></i> Carregando gabarito...</div>
+
+        <button class="btn btn-primary btn-sm w-100 mb-2 py-2 fw-semibold" onclick="carregarDadosFiltro(true)"><i class="bi bi-arrow-clockwise"></i> Atualizar Dados</button>
+        <button class="btn btn-outline-light btn-sm w-100 mb-2 d-none" id="btnExportar" onclick="exportarXLSX()"><i class="bi bi-file-earmark-excel"></i> Exportar .xlsx</button>
+        <button class="btn btn-outline-light btn-sm w-100 mb-2 py-2" onclick="voltarHome()"><i class="bi bi-house"></i> Início</button>
+        <button class="btn btn-danger btn-sm w-100 d-none py-2" id="btnSair" onclick="logout()"><i class="bi bi-box-arrow-right"></i> Sair</button>
+
+        <div class="mt-3 text-center small text-secondary" id="statusApi">Pronto</div>
+      </div>
+    </aside>
+
+    <main class="content" id="main-content" tabindex="-1">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <ul class="nav nav-pills nav-pills-modern" role="tablist">
+          <li class="nav-item">
+            <button class="nav-link active" id="btnTabInsercao" data-bs-toggle="tab" data-bs-target="#tab-insercao" type="button">
+              <i class="bi bi-grid-3x3"></i> Inserção Rápida
+            </button>
+          </li>
+          <li class="nav-item d-none" id="tabAdmItem">
+            <button class="nav-link" id="btnTabAdmin" data-bs-toggle="tab" data-bs-target="#tab-gerenciamento" type="button" onclick="carregarDadosGlobaisAdmin(false)">
+              <i class="bi bi-bar-chart-line-fill"></i> Administração & Relatórios
+            </button>
+          </li>
+        </ul>
+      </div>
+
+      <div class="tab-content">
+        <section class="tab-pane fade show active" id="tab-insercao">
+          <div class="alert alert-primary py-2 px-3 mb-3 d-flex align-items-center justify-content-between flex-wrap gap-2 small shadow-sm" id="resumoFiltro">
+            <div><i class="bi bi-info-circle-fill me-1"></i> <span id="textoFiltro">Selecione todos os 4 filtros na barra lateral para carregar e iniciar.</span></div>
+            <div id="badgeGabaritoFiltro" class="fw-bold"></div>
+          </div>
+
+          <div class="card-modern p-3 mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="small fw-semibold text-muted"><i class="bi bi-check2-circle"></i> Progresso de Registros</span>
+              <span class="small fw-bold" id="progressLabel">0 / 35 (0%)</span>
+            </div>
+            <div class="progress-modern">
+              <div class="progress-bar" id="progressBar" style="width:0%"></div>
+            </div>
+          </div>
+
+          <!-- ✨ AJUSTE 3: botão "+1 Linha" removido; texto "Sistema de envio de respostas" -->
+          <div class="alert alert-light border py-2 px-3 mb-2 d-flex align-items-center flex-wrap gap-2 small">
+            <span>
+              <i class="bi bi-send-check-fill text-primary me-1"></i>
+              <strong>Sistema de envio de respostas.</strong>
+              Codificação: <strong>1 = A</strong>, <strong>2 = B</strong>, <strong>3 = C</strong>, <strong>4 = D</strong>.
+              Quadrinho <span class="badge bg-success">Verde = Acerto</span> | <span class="badge bg-danger">Vermelho = Erro</span>.
+            </span>
+          </div>
+
+          <div class="table-wrap">
+            <table class="table table-sm respostas-grid mb-0" id="tabelaRespostas">
+              <thead>
+                <tr id="theadRow">
+                  <th>#</th>
+                  <th>Acertos (%)</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyRespostas"></tbody>
+            </table>
+          </div>
+
+          <div class="mt-3 d-flex gap-2 flex-wrap">
+            <button class="btn btn-success fw-bold" onclick="salvarTodos()">
+              <i class="bi bi-cloud-arrow-up-fill"></i> Salvar Todos Pendentes
+            </button>
+            <button class="btn btn-outline-secondary fw-bold" onclick="limparNaoSalvos()">
+              <i class="bi bi-eraser"></i> Limpar Não Salvos
+            </button>
+          </div>
+        </section>
+
+        <section class="tab-pane fade" id="tab-gerenciamento">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <div>
+              <h4 class="fw-bold m-0">Painel Administrativo & Relatórios</h4>
+              <small class="text-muted">Indicadores consolidados, desempenho por escola, turmas e análise por questão</small>
+            </div>
+            <button class="btn btn-primary btn-sm fw-bold" onclick="carregarDadosGlobaisAdmin(true)">
+              <i class="bi bi-arrow-repeat"></i> Sincronizar Servidor
+            </button>
+          </div>
+
+          <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3"><div class="stat-card"><small><i class="bi bi-building"></i> Escolas com Envios</small><h3 id="gerEscolas">0</h3></div></div>
+            <div class="col-6 col-md-3"><div class="stat-card" style="border-left-color:#7c3aed"><small><i class="bi bi-diagram-3"></i> Turmas Ativas</small><h3 id="gerTurmas">0</h3></div></div>
+            <div class="col-6 col-md-3"><div class="stat-card" style="border-left-color:#10b981"><small><i class="bi bi-people"></i> Total de Envios</small><h3 id="gerEnviados">0</h3></div></div>
+            <div class="col-6 col-md-3"><div class="stat-card" style="border-left-color:#f59e0b"><small><i class="bi bi-trophy"></i> Percentual Geral Acertos</small><h3 id="gerMediaGlobal">0%</h3></div></div>
+          </div>
+
+          <ul class="nav nav-tabs mb-3 fw-semibold" id="adminSubTabs" role="tablist">
+            <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#subtab-visao-geral" type="button"><i class="bi bi-pie-chart-fill"></i> Visão Geral & Gráficos</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#subtab-escolas" type="button"><i class="bi bi-building-check"></i> Relatório por Escola</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#subtab-turmas" type="button"><i class="bi bi-people-fill"></i> Segmentado por Turma</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#subtab-questoes" type="button" onclick="atualizarRelatorioQuestoes()"><i class="bi bi-list-check"></i> Relatório por Questões (A, B, C, D)</button></li>
+          </ul>
+
+          <div class="tab-content">
+            <div class="tab-pane fade show active" id="subtab-visao-geral">
+              <div class="row g-3">
+                <div class="col-lg-7"><div class="card-modern p-3 h-100"><h6 class="mb-3 fw-bold">Percentual Médio de Acertos por Escola (%)</h6><div class="chart-box"><canvas id="chartEscolas"></canvas></div></div></div>
+                <div class="col-lg-5"><div class="card-modern p-3 h-100"><h6 class="mb-3 fw-bold">Proporção Geral: Acertos vs Erros</h6><div class="chart-box"><canvas id="chartPizza"></canvas></div></div></div>
+              </div>
+            </div>
+
+            <div class="tab-pane fade" id="subtab-escolas">
+              <div class="card-modern p-3">
+                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                  <div>
+                    <h5 class="fw-bold m-0"><i class="bi bi-building"></i> Relatório Consolidado por Escola</h5>
+                    <small class="text-muted">Total de turmas avaliadas, alunos enviados e percentual geral de acertos por unidade</small>
+                  </div>
+                  <button class="btn btn-danger btn-sm fw-bold" onclick="exportarPDFEscola()"><i class="bi bi-file-earmark-pdf"></i> Exportar PDF Escolas</button>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-sm table-hover align-middle mb-0" id="tabelaRelatorioEscola">
+                    <thead class="table-dark">
+                      <tr><th>Escola</th><th class="text-center">Total de Turmas</th><th class="text-center">Total Alunos (Envios)</th><th class="text-center">Acertos / Total Itens</th><th class="text-center">Média Acertos</th><th class="text-center">% Acerto Geral</th></tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="tab-pane fade" id="subtab-turmas">
+              <div class="card-modern p-3">
+                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                  <div>
+                    <h5 class="fw-bold m-0"><i class="bi bi-people-fill"></i> Relatório Segmentado por Turma</h5>
+                    <small class="text-muted">Desempenho detalhado por Escola, Turma, Etapa/Série e Disciplina</small>
+                  </div>
+                  <div class="d-flex gap-2 align-items-center">
+                    <select class="form-select form-select-sm" id="filtroTurmaEscola" onchange="filtrarTabelaTurma()" style="max-width: 240px;"><option value="">Todas as Escolas</option></select>
+                    <button class="btn btn-danger btn-sm fw-bold text-nowrap" onclick="exportarPDFTurma()"><i class="bi bi-file-earmark-pdf"></i> PDF Turmas</button>
+                  </div>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-sm table-hover align-middle mb-0" id="tabelaRelatorioTurma">
+                    <thead class="table-dark">
+                      <tr><th>Escola</th><th class="text-center">Turma</th><th class="text-center">Etapa / Série</th><th class="text-center">Disciplina</th><th class="text-center">Qtd Alunos</th><th class="text-center">Acertos / Itens</th><th class="text-center">Média</th><th class="text-center">% Acerto</th></tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="tab-pane fade" id="subtab-questoes">
+              <div class="card-modern p-3">
+                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                  <div>
+                    <h5 class="fw-bold m-0"><i class="bi bi-list-check"></i> Relatório por Questões e Distribuição por Item (A, B, C, D)</h5>
+                    <small class="text-muted">Decodificação automática: 1 = A, 2 = B, 3 = C, 4 = D. Percentual de escolha em cada alternativa e taxa de acerto.</small>
+                  </div>
+                  <button class="btn btn-danger btn-sm fw-bold" onclick="exportarPDFQuestoes()"><i class="bi bi-file-earmark-pdf"></i> PDF por Questões</button>
+                </div>
+
+                <div class="row g-2 mb-3 p-2 rounded border bg-light bg-opacity-50">
+                  <div class="col-md-3"><label class="form-label small fw-bold mb-1">Escola</label><select class="form-select form-select-sm" id="relQEscola" onchange="atualizarRelatorioQuestoes()"><option value="">Todas as Escolas</option></select></div>
+                  <div class="col-md-3"><label class="form-label small fw-bold mb-1">Turma</label><select class="form-select form-select-sm" id="relQTurma" onchange="atualizarRelatorioQuestoes()"><option value="">Todas as Turmas</option></select></div>
+                  <div class="col-md-3"><label class="form-label small fw-bold mb-1">Etapa / Série</label><select class="form-select form-select-sm" id="relQSerie" onchange="atualizarRelatorioQuestoes()"><option value="">Todas as Etapas</option></select></div>
+                  <div class="col-md-3"><label class="form-label small fw-bold mb-1">Disciplina</label><select class="form-select form-select-sm" id="relQDisciplina" onchange="atualizarRelatorioQuestoes()"><option value="">Todas as Disciplinas</option></select></div>
+                </div>
+
+                <div class="d-flex gap-3 flex-wrap mb-3 small" id="resumoQuestoesInfo"></div>
+
+                <div class="table-responsive">
+                  <table class="table table-sm table-hover align-middle text-center mb-0" id="tabelaRelatorioQuestoes">
+                    <thead class="table-dark">
+                      <tr><th>Questão</th><th>Gabarito</th><th>Respostas Válidas</th><th>Item A (1)</th><th>Item B (2)</th><th>Item C (3)</th><th>Item D (4)</th><th>% Acerto da Questão</th></tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <footer class="app-footer">
+    <div><strong>Sistema de Avaliação</strong> &copy; <span id="anoAtual"></span></div>
+    <div>Lançamento Rápido & Análise Pedagógica</div>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.0/dist/sweetalert2.all.min.js"></script>
+
+<script>
+const CONFIG = {
+  API_URL: 'https://script.google.com/macros/s/AKfycbx1yJgEj84h-bxGe-_YHvHca5y5TaWTEx8tEjB_FhG7FJ3E2kQk6TGEXTQQEx44ig/exec',
+  LINHAS_PADRAO: 35,
+  ESCOLAS: [
+    'ADAUTO BEZERRA EMEF CEL', 'ADAUTO FERREIRA LIMA EMEIEF', 'ALMIR FREITAS DUTRA EMEIEF PREFEITO',
+    'ANA BEATRIZ MACEDO TAVARES MARQUES EMEF ESTUDANTE', 'ANTONIO DE ALBUQUERQUE SOUSA FILHO EMEIEF',
+    'ANTONIO GONDIM DE LIMA EMEIEF', 'BENEDITO GOMES DA SILVA EMEIEF', 'CARLOS JEREISSATI EMEIEF SENADOR',
+    'CESAR CALS DE OLIVEIRA FILHO ECIM GOVERNADOR', 'CESAR CALS NETO EMEIEF', 'CEZARINA DE OLIVEIRA GOMES EMEIEF PROFª',
+    'CONSTRUINDO O SABER MARIA ISIS MENEZES ANDRADE EMEIEF', 'DULCE EMEIEF IRMA', 'EDSON QUEIROZ EMEIEF',
+    'EDWIRGES EMEIEF SANTA', 'ELIAS SILVA OLIVEIRA EMEIEF', 'EVANDRO AYRES DE MOURA EMEF',
+    'FRANCISCA FLORENCIA DA SILVA EMEIEF PROFª', 'FRANCISCO ANTONIO FONTENELE EMEIEF', 'FRANCISCO BARBOSA EMEIEF COMISSARIO',
+    'FRANCISCO TABOZA FILHO EMEF', 'GENCIANO GUERREIRO DE BRITO EMEIEF', 'HELDER PESSOA CAMARA EMEIEF DOM',
+    'HERBERT JOSE DE SOUZA BETINHO EMEIEF', 'INTEGRANDO O SABER EMEIEF', 'JOAO MAGALHAES DE OLIVEIRA EMEIEF',
+    'JOAQUIM AGUIAR EMEIEF', 'JOSE ASSIS DE OLIVEIRA EMEIEF', 'JOSE BELISARIO DE SOUSA EMEF',
+    'JOSE DANTAS SOBRINHO ECIM', 'JOSE DE BORBA VASCONCELOS ECIM DR', 'JOSE MARIA BARROS PINHO ECIM PROFESSOR',
+    'JOSE MARIO BARBOSA ECIM', 'JOSE MARTINS RODRIGUES EMEIEF DEPUTADO', 'JOSE NOGUEIRA MOTA EMEIEF',
+    'LUIZ GONZAGA DOS SANTOS EMEIEF', 'MANOEL MOREIRA LIMA EMEIEF', 'MANOEL RODRIGUES PINHEIRO DE MELO EMEIEF',
+    'MANOEL ROSEO LANDIM ECIM', 'MARIA DE LOURDES SILVA EMEF PROFª', 'MARIA DO SOCORRO VIANA FREITAS EMEIEF PROFª',
+    'MARIA PEREIRA DA SILVA ECIM', 'NAPOLEAO BONAPARTE VIANA EMEIEF', 'NARCISO PESSOA DE ARAUJO EMEIEF',
+    'NORBERTO ALVES BATALHA EMEIEF', 'NORMA CELIA PINHEIRO CRISPIM EMEIEF PROFª', 'POVO PITAGUARI EMIEB DO',
+    'RACHEL DE QUEIROZ ECIM', 'RAIMUNDO NOGUEIRA DA COSTA ECIM', 'RODOLFO TEOFILO ECIM',
+    'RUI BARBOSA EMEIEF', 'SINFRONIO PEIXOTO DE MORAIS EMEIEF', 'TANCREDO NEVES ECIM PRESIDENTE',
+    'TEREZA DE CALCUTA EMEF MADRE', 'ULYSSES GUIMARAES EMEF DEPUTADO', 'VALDENIA ACELINO DA SILVA ECIM'
+  ],
+  TURMAS: ['A', 'B', 'C', 'D', 'E', 'F'],
+  DISCIPLINAS: ['Língua Portuguesa', 'Matemática'],
+  SERIES: ['1º Ano', '4º Ano', '8º Ano'],
+  ADMIN_USER: 'admin',
+  ADMIN_PASS: '@admin'
+};
+
+const NUM_PARA_LETRA = { '1': 'A', '2': 'B', '3': 'C', '4': 'D' };
+const LETRA_PARA_NUM = { 'A': '1', 'B': '2', 'C': '3', 'D': '4' };
+
+let GABARITOS = {};
+let cacheFiltros = {};
+let registrosAtuais = [];
+let dadosGlobais = [];
+let adminCarregado = false;
+let charts = {};
+let autenticado = false;
+let totalLinhasAtual = CONFIG.LINHAS_PADRAO;
+
+function normalizarChave(txt) {
+  return String(txt || '').trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+
+function normalizarEtapaCanon(txt) {
+  const s = normalizarChave(txt).replace(/[º°ª]/g, '').replace(/\s+/g, ' ').trim();
+  if (s.includes('1') && !s.includes('10') && !s.includes('11') && !s.includes('12')) return '1 ANO';
+  if (s.includes('4')) return '4 ANO';
+  if (s.includes('8')) return '8 ANO';
+  return s;
+}
+
+function normalizarDisciplinaCanon(txt) {
+  const s = normalizarChave(txt).replace(/\s+/g, ' ').trim();
+  if (s.includes('PORT') || s === 'LP' || s.includes('LINGUA')) return 'PORTUGUES';
+  if (s.includes('MAT')) return 'MATEMATICA';
+  return s;
+}
+
+function codificarParaNumero(val) {
+  const s = normalizarChave(val);
+  if (['1', '2', '3', '4'].includes(s)) return s;
+  if (LETRA_PARA_NUM[s]) return LETRA_PARA_NUM[s];
+  return '';
+}
+
+function getGabaritoAtivo(serieParam, disciplinaParam) {
+  const serie = serieParam !== undefined ? serieParam : document.getElementById('selSerie').value;
+  const disc = disciplinaParam !== undefined ? disciplinaParam : document.getElementById('selDisciplina').value;
+  if (!serie || !disc) return {};
+  const sCanon = normalizarEtapaCanon(serie);
+  const dCanon = normalizarDisciplinaCanon(disc);
+  if (GABARITOS[sCanon] && GABARITOS[sCanon][dCanon]) return GABARITOS[sCanon][dCanon];
+  for (const kSerie of Object.keys(GABARITOS)) {
+    if (kSerie === sCanon || kSerie.includes(sCanon) || sCanon.includes(kSerie)) {
+      const mapaDisc = GABARITOS[kSerie];
+      for (const kDisc of Object.keys(mapaDisc)) {
+        if (kDisc === dCanon || kDisc.includes(dCanon) || dCanon.includes(kDisc)) return mapaDisc[kDisc];
+      }
+    }
+  }
+  return {};
+}
+
+function avaliarRespostaItem(valor, questaoKey, serieParam, disciplinaParam) {
+  const numDigitado = codificarParaNumero(valor);
+  if (!numDigitado) return null;
+  const letraDigitada = NUM_PARA_LETRA[numDigitado];
+  const gabMap = getGabaritoAtivo(serieParam, disciplinaParam);
+  const itemGab = gabMap[questaoKey];
+  if (!itemGab || !itemGab.num) {
+    return { valido: true, numDigitado, letraDigitada, numGabarito: null, letraGabarito: null, acertou: null };
+  }
+  return { valido: true, numDigitado, letraDigitada, numGabarito: itemGab.num, letraGabarito: itemGab.letra, acertou: String(numDigitado) === String(itemGab.num) };
+}
+
+/* ✨ CORREÇÃO 1: aceitar COMPONETE (typo), COMPOENTE e demais variações */
+function processarWorkbookGabarito(workbook) {
+  const novoGabarito = {};
+  let totalItens = 0;
+
+  workbook.SheetNames.forEach(sheetName => {
+    const ws = workbook.Sheets[sheetName];
+    const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+    const etapaSheet = normalizarEtapaCanon(sheetName);
+
+    rows.forEach(row => {
+      let etapaVal = '', compVal = '', questaoVal = '', gabVal = '';
+      Object.keys(row).forEach(col => {
+        const c = normalizarChave(col);
+        if (c.includes('ETAPA') || c.includes('SERIE') || c.includes('ANO')) etapaVal = row[col];
+        else if (c.includes('COMPONENTE') || c.includes('COMPONETE') || c.includes('COMPOENTE') || c.includes('DISCIPLINA') || c.includes('MATERIA')) compVal = row[col];
+        else if (c.includes('QUESTAO') || c === 'Q' || c.includes('ITEM')) questaoVal = row[col];
+        else if (c.includes('GABAR') || c.includes('GABART') || c.includes('RESPOSTA') || c.includes('CORRETA')) gabVal = row[col];
+      });
+
+      const etapaCanon = etapaVal ? normalizarEtapaCanon(etapaVal) : etapaSheet;
+      let compCanon = compVal ? normalizarDisciplinaCanon(compVal) : '';
+
+      if (!compCanon) {
+        Object.keys(row).forEach(col => {
+          const cName = normalizarChave(col);
+          const valCell = row[col];
+          if (valCell && (cName.includes('PORT') || cName.includes('LP') || cName.includes('MAT'))) {
+            compCanon = normalizarDisciplinaCanon(cName);
+          }
+        });
+      }
+      if (!compCanon) {
+        Object.values(row).forEach(v => {
+          const s = normalizarChave(v);
+          if (!compCanon && (s.includes('PORTUGUES') || s === 'LP')) compCanon = 'PORTUGUES';
+          if (!compCanon && s.includes('MATEMATIC')) compCanon = 'MATEMATICA';
+        });
+      }
+
+      let qNorm = normalizarChave(questaoVal).replace(/\s+/g, '');
+      if (qNorm && !qNorm.startsWith('Q')) qNorm = 'Q' + qNorm;
+      const numGab = codificarParaNumero(gabVal);
+
+      if (etapaCanon && compCanon && qNorm && numGab) {
+        if (!novoGabarito[etapaCanon]) novoGabarito[etapaCanon] = {};
+        if (!novoGabarito[etapaCanon][compCanon]) novoGabarito[etapaCanon][compCanon] = {};
+        novoGabarito[etapaCanon][compCanon][qNorm] = { num: numGab, letra: NUM_PARA_LETRA[numGab] };
+        totalItens++;
+      }
+
+      // Suporte a formato alternativo (colunas Q1, Q2, ... em uma única linha)
+      Object.keys(row).forEach(col => {
+        const cName = normalizarChave(col);
+        const valCell = row[col];
+        if ((cName.includes('Q') || cName.startsWith('QUESTAO')) && valCell) {
+          let qN = cName.replace(/\s+/g, '');
+          if (!qN.startsWith('Q')) qN = 'Q' + qN;
+          const num = codificarParaNumero(valCell);
+          if (num && etapaCanon) {
+            const discDetectada = cName.includes('MAT') ? 'MATEMATICA' : 'PORTUGUES';
+            if (!novoGabarito[etapaCanon]) novoGabarito[etapaCanon] = {};
+            if (!novoGabarito[etapaCanon][discDetectada]) novoGabarito[etapaCanon][discDetectada] = {};
+            novoGabarito[etapaCanon][discDetectada][qN] = { num, letra: NUM_PARA_LETRA[num] };
+            totalItens++;
+          }
+        }
+      });
+    });
+  });
+
+  if (totalItens > 0) {
+    GABARITOS = novoGabarito;
+    document.getElementById('statusGabarito').innerHTML = `<i class="bi bi-check-circle-fill text-success"></i> Gabarito ativo (${totalItens} itens)`;
+    atualizarBadgeGabaritoFiltro();
+    recalcularTodasLinhas();
+    console.log('[GABARITO] Estrutura:', JSON.stringify(novoGabarito, null, 2));
+  } else {
+    document.getElementById('statusGabarito').innerHTML = `<i class="bi bi-exclamation-triangle-fill text-warning"></i> Gabarito lido, mas 0 itens válidos. Verifique colunas.`;
+    console.warn('[GABARITO] Nenhum item válido. Esperado: ETAPA, COMPONENTE/COMPONETE, QUESTÃO, GABARITO.');
+  }
+  return totalItens;
+}
+
+async function carregarGabaritoAutomatico() {
   try {
-    const data = JSON.parse(e.postData.contents);
-    const action = data.action;
-    if (action === 'save')   return json(saveData(data));
-    if (action === 'update') return json(updateData(data));
-    if (action === 'delete') return json(deleteData(data));
-    if (action === 'list')   return json(listFiltered(data));
-    if (action === 'all')    return json(listAll());
-    return json({ success: false, message: 'Ação inválida: ' + action });
+    const response = await fetch('./gabarito.xlsx?t=' + Date.now());
+    if (!response.ok) throw new Error('Arquivo gabarito.xlsx não encontrado.');
+    const arrayBuffer = await response.arrayBuffer();
+    const workbook = XLSX.read(new Uint8Array(arrayBuffer), { type: 'array' });
+    const qtd = processarWorkbookGabarito(workbook);
+    if (qtd === 0) throw new Error('Nenhuma questão válida lida no gabarito.xlsx');
   } catch (err) {
-    return json({ success: false, message: err.toString() });
+    document.getElementById('statusGabarito').innerHTML = `<i class="bi bi-exclamation-triangle-fill text-danger"></i> Erro: gabarito.xlsx não encontrado`;
+    atualizarBadgeGabaritoFiltro();
   }
 }
 
-function doGet() { return json({ success: true, message: 'API ativa. Use POST.' }); }
-function getSheet() { return SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME); }
-function json(obj) { return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON); }
-
-function extrairBinarias(d) {
-  const hasQFields = d.Q1 !== undefined || d.Q2 !== undefined;
-  if (hasQFields) {
-    const arr = [];
-    for (let q = 1; q <= 24; q++) {
-      if (d['Q' + q] === undefined) break;
-      arr.push(Number(d['Q' + q]) ? 1 : 0);
-    }
-    if (arr.length > 0) return arr;
-  }
-  if (Array.isArray(d.respostasQuestoes) && d.respostasQuestoes.length > 0) {
-    return d.respostasQuestoes.map(v => Number(v) ? 1 : 0);
-  }
-  if (Array.isArray(d.respostas) && d.respostas.length >= 24) {
-    return d.respostas.slice(0, 24).map(v => Number(v) ? 1 : 0);
-  }
-  return [];
+function atualizarBadgeGabaritoFiltro() {
+  const badge = document.getElementById('badgeGabaritoFiltro');
+  if (!badge) return;
+  const serie = document.getElementById('selSerie').value;
+  const disc = document.getElementById('selDisciplina').value;
+  if (!serie || !disc) { badge.innerHTML = ''; return; }
+  const gabMap = getGabaritoAtivo(serie, disc);
+  const qtd = Object.keys(gabMap).length;
+  if (qtd > 0) badge.innerHTML = `<span class="badge bg-success"><i class="bi bi-check-circle-fill"></i> Gabarito vinculado (${qtd} questões)</span>`;
+  else badge.innerHTML = `<span class="badge bg-danger"><i class="bi bi-exclamation-octagon-fill"></i> Sem gabarito para ${serie} - ${disc}</span>`;
 }
 
-function ensureColumns(sheet, cols) {
-  let headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
-  cols.forEach(name => {
-    if (!headers.includes(name)) {
-      const newCol = sheet.getLastColumn() + 1;
-      sheet.getRange(1, newCol).setValue(name);
-      headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
-    }
+function getTotalQuestoes(serieParam) {
+  const serie = serieParam !== undefined ? serieParam : document.getElementById('selSerie').value;
+  if (normalizarEtapaCanon(serie) === '4 ANO') return 22;
+  return 24;
+}
+
+const Toast = Swal.mixin({ toast: true, position: 'top-end', showConfirmButton: false, timer: 1800, timerProgressBar: true });
+const toastOk   = m => Toast.fire({ icon: 'success', title: m });
+const toastErr  = m => Toast.fire({ icon: 'error',   title: m });
+const toastWarn = m => Toast.fire({ icon: 'warning', title: m });
+
+function setLoading(on, texto = 'Sincronizando dados...') {
+  document.getElementById('loadingText').textContent = texto;
+  document.getElementById('loadingOverlay').classList.toggle('active', on);
+}
+
+async function api(action, payload = {}) {
+  const res = await fetch(CONFIG.API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action, ...payload })
+  });
+  if (!res.ok) throw new Error('Falha HTTP: ' + res.status);
+  return await res.json();
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+  document.getElementById('anoAtual').textContent = new Date().getFullYear();
+  popularSelect('selEscola', CONFIG.ESCOLAS);
+  popularSelect('selTurma', CONFIG.TURMAS);
+  popularSelect('selDisciplina', CONFIG.DISCIPLINAS);
+  popularSelect('selSerie', CONFIG.SERIES);
+  popularSelect('filtroTurmaEscola', CONFIG.ESCOLAS);
+  popularSelect('relQEscola', CONFIG.ESCOLAS);
+  popularSelect('relQTurma', CONFIG.TURMAS);
+  popularSelect('relQSerie', CONFIG.SERIES);
+  popularSelect('relQDisciplina', CONFIG.DISCIPLINAS);
+
+  ['selEscola', 'selTurma', 'selDisciplina', 'selSerie'].forEach(id => {
+    document.getElementById(id).addEventListener('change', () => {
+      montarCabecalhoTabela();
+      atualizarBadgeGabaritoFiltro();
+      carregarDadosFiltro(false);
+    });
+  });
+
+  montarCabecalhoTabela();
+  renderizarTabela([]);
+  await carregarGabaritoAutomatico();
+});
+
+function popularSelect(id, lista) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  lista.forEach(item => {
+    const opt = document.createElement('option');
+    opt.value = item; opt.textContent = item;
+    el.appendChild(opt);
   });
 }
 
-function montarLinha(headers, d, id) {
-  const binary = extrairBinarias(d);
-  const acertos = (typeof d.Acertos === 'number') ? d.Acertos
-                 : (typeof d.totalAcertos === 'number') ? d.totalAcertos
-                 : binary.reduce((a, b) => a + b, 0);
-  const percentual = d.Percentual || d.percentual || ((acertos / (binary.length || 24) * 100).toFixed(1) + '%');
+function getFiltros() {
+  return {
+    escola: document.getElementById('selEscola').value,
+    turma: document.getElementById('selTurma').value,
+    disciplina: document.getElementById('selDisciplina').value,
+    serie: document.getElementById('selSerie').value
+  };
+}
 
-  return headers.map(h => {
-    const key = String(h).trim();
-    if (key === 'ID') return id;
-    if (key === 'Escola') return d.escola || '';
-    if (key === 'Turma') return d.turma || '';
-    if (key === 'Disciplina') return d.disciplina || '';
-    if (key === 'Serie' || key === 'Série') return d.serie || '';
-    if (key === 'Aluno') return d.aluno || '';
-    if (key === 'Estudante') return (d.Estudante != null) ? d.Estudante : '';
-    if (key === 'Acertos' || key === 'Total_Acertos') return acertos;
-    if (key === 'Percentual' || key === 'Percent') return percentual;
-    if (key === 'Timestamp' || key === 'Data') return new Date();
-    const m = key.match(/^Q(\d+)$/);
-    if (m) { const idx = parseInt(m[1], 10) - 1; return binary[idx] !== undefined ? binary[idx] : 0; }
-    return '';
+function getChaveFiltro(f) { return `${f.escola}|${f.turma}|${f.disciplina}|${f.serie}`; }
+function filtrosCompletos() { const f = getFiltros(); return f.escola && f.turma && f.disciplina && f.serie; }
+
+/* ✨ AJUSTE 2: helper para calcular total de linhas com base no maior Estudante */
+function calcularTotalLinhas(registros) {
+  const maxNum = registros.reduce((mx, r) => {
+    const n = parseInt(r.Estudante, 10) || 0;
+    return Math.max(mx, n);
+  }, 0);
+  return Math.max(CONFIG.LINHAS_PADRAO, registros.length + 5, maxNum + 5);
+}
+
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  if (window.innerWidth <= 768) sb.classList.toggle('mobile-open');
+  else sb.classList.toggle('collapsed');
+}
+
+function showView(name) {
+  document.getElementById('view-home').style.display = name === 'home' ? 'flex' : 'none';
+  document.getElementById('view-login').classList.toggle('active', name === 'login');
+  document.getElementById('view-app').classList.toggle('active', name === 'app');
+}
+
+function abrirSecao(secao) {
+  if (secao === 'acompanhar' && !autenticado) { solicitarLogin(); return; }
+  showView('app');
+  document.getElementById('tabAdmItem').classList.toggle('d-none', !autenticado);
+  document.getElementById('btnSair').classList.toggle('d-none', !autenticado);
+  document.getElementById('btnExportar').classList.toggle('d-none', !autenticado);
+  setTimeout(() => {
+    const target = secao === 'acompanhar' ? '#tab-gerenciamento' : '#tab-insercao';
+    const btn = document.querySelector(`[data-bs-target="${target}"]`);
+    if (btn) btn.click();
+  }, 30);
+}
+
+function voltarHome() { showView('home'); document.getElementById('sidebar').classList.remove('mobile-open'); }
+function solicitarLogin() { if (autenticado) { abrirSecao('acompanhar'); return; } showView('login'); setTimeout(() => document.getElementById('loginUser').focus(), 100); }
+
+function fazerLogin(e) {
+  e.preventDefault();
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  if (u === CONFIG.ADMIN_USER && p === CONFIG.ADMIN_PASS) {
+    autenticado = true;
+    document.getElementById('loginForm').reset();
+    toastOk('Bem-vindo, administrador!');
+    abrirSecao('acompanhar');
+  } else {
+    Swal.fire({ icon: 'error', title: 'Acesso negado', text: 'Usuário ou senha incorretos.' });
+  }
+}
+
+function logout() {
+  autenticado = false;
+  document.getElementById('tabAdmItem').classList.add('d-none');
+  document.getElementById('btnSair').classList.add('d-none');
+  document.getElementById('btnExportar').classList.add('d-none');
+  voltarHome();
+}
+
+function alternarTema(tema) {
+  document.body.classList.remove('theme-dark', 'theme-highcontrast');
+  if (tema === 'dark') document.body.classList.add('theme-dark');
+  if (tema === 'highcontrast') document.body.classList.add('theme-highcontrast');
+}
+
+function alternarFonte() { document.body.classList.toggle('font-dyslexia'); }
+
+async function carregarDadosFiltro(forcarServidor = false) {
+  const f = getFiltros();
+  if (!filtrosCompletos()) {
+    document.getElementById('textoFiltro').innerHTML = 'Selecione todos os 4 filtros na barra lateral para carregar os registros existentes.';
+    totalLinhasAtual = CONFIG.LINHAS_PADRAO;
+    registrosAtuais = [];
+    renderizarTabela([]);
+    atualizarProgresso(0);
+    return;
+  }
+
+  document.getElementById('textoFiltro').innerHTML = `<strong>${f.escola}</strong> · Turma <strong>${f.turma}</strong> · <strong>${f.disciplina}</strong> · <strong>${f.serie}</strong>`;
+  const chave = getChaveFiltro(f);
+
+  if (!forcarServidor && cacheFiltros[chave]) {
+    registrosAtuais = cacheFiltros[chave];
+    totalLinhasAtual = calcularTotalLinhas(registrosAtuais);
+    renderizarTabela(registrosAtuais);
+    atualizarProgresso(registrosAtuais.length);
+    return;
+  }
+
+  setLoading(true, 'Buscando registros da turma...');
+  try {
+    const resp = await api('list', f);
+    if (!resp.success) throw new Error(resp.message || 'Erro na API');
+    registrosAtuais = resp.data || [];
+    cacheFiltros[chave] = registrosAtuais;
+    totalLinhasAtual = calcularTotalLinhas(registrosAtuais);
+    renderizarTabela(registrosAtuais);
+    atualizarProgresso(registrosAtuais.length);
+    document.getElementById('statusApi').innerHTML = `<i class="bi bi-circle-fill text-success"></i> Sincronizado`;
+  } catch (err) {
+    console.error(err);
+    document.getElementById('statusApi').innerHTML = `<i class="bi bi-circle-fill text-danger"></i> Erro`;
+    totalLinhasAtual = CONFIG.LINHAS_PADRAO;
+    renderizarTabela([]);
+    toastErr('Falha ao buscar dados do servidor.');
+  } finally { setLoading(false); }
+}
+
+async function carregarDadosGlobaisAdmin(forcarServidor = false) {
+  if (!forcarServidor && adminCarregado && dadosGlobais.length > 0) { atualizarGerenciamentoCompleto(); return; }
+  setLoading(true, 'Consolidando relatórios...');
+  try {
+    const resp = await api('all');
+    if (resp.success) {
+      dadosGlobais = resp.data || [];
+      adminCarregado = true;
+      atualizarGerenciamentoCompleto();
+    }
+  } catch (e) { console.error(e); toastErr('Erro ao carregar dados administrativos.'); }
+  finally { setLoading(false); }
+}
+
+function atualizarProgresso(enviados) {
+  const meta = CONFIG.LINHAS_PADRAO;
+  const pct = Math.min(100, Math.round((enviados / meta) * 100));
+  document.getElementById('progressLabel').textContent = `${enviados} / ${meta} (${pct}%)`;
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+
+function montarCabecalhoTabela() {
+  const totalQ = getTotalQuestoes();
+  const tr = document.getElementById('theadRow');
+  tr.innerHTML = '<th>#</th>';
+  for (let q = 1; q <= totalQ; q++) {
+    const th = document.createElement('th');
+    th.textContent = `Q${q}`;
+    tr.appendChild(th);
+  }
+  tr.innerHTML += '<th>Acertos (%)</th><th>Ações</th>';
+}
+
+function formatarBadgeNota(el, acertos, totalQ, preenchidas = 0) {
+  const pct = totalQ > 0 ? Math.round((acertos / totalQ) * 100) : 0;
+  el.textContent = `${acertos}/${totalQ} (${pct}%)`;
+  el.classList.remove('nota-alta', 'nota-media', 'nota-baixa');
+  if (preenchidas > 0 || acertos > 0) {
+    if (pct >= 70) el.classList.add('nota-alta');
+    else if (pct >= 50) el.classList.add('nota-media');
+    else el.classList.add('nota-baixa');
+  }
+}
+
+/* ✨ AJUSTE 2: renderizar respeitando Estudante persistido */
+function renderizarTabela(registrosSalvos) {
+  const tbody = document.getElementById('tbodyRespostas');
+  tbody.innerHTML = '';
+  const frag = document.createDocumentFragment();
+  const porNumero = {};
+  const ordenados = [...registrosSalvos].sort((a, b) => {
+    const ta = a.Timestamp ? new Date(a.Timestamp).getTime() : 0;
+    const tb = b.Timestamp ? new Date(b.Timestamp).getTime() : 0;
+    return ta - tb;
+  });
+
+  const usados = new Set();
+  ordenados.forEach(r => {
+    const n = parseInt(r.Estudante, 10);
+    if (n >= 1 && !usados.has(n)) {
+      porNumero[n - 1] = r;
+      usados.add(n);
+    }
+  });
+
+  let proxVaga = 1;
+  ordenados.forEach(r => {
+    const n = parseInt(r.Estudante, 10);
+    if (n >= 1) return;
+    while (usados.has(proxVaga)) proxVaga++;
+    r.Estudante = proxVaga;
+    porNumero[proxVaga - 1] = r;
+    usados.add(proxVaga);
+  });
+
+  for (let i = 0; i < totalLinhasAtual; i++) {
+    frag.appendChild(criarLinha(i, porNumero[i] || null));
+  }
+  tbody.appendChild(frag);
+}
+
+/* ✨ AJUSTE 2: rótulo "Estudante N" */
+function criarLinha(idx, reg) {
+  const totalQ = getTotalQuestoes();
+  const tr = document.createElement('tr');
+  tr.dataset.rowIdx = idx;
+  if (reg && reg.ID) {
+    tr.dataset.id = reg.ID;
+    tr.classList.add('row-saved');
+  }
+
+  const tdNum = document.createElement('td');
+  tdNum.textContent = 'Estudante ' + (idx + 1);
+  tdNum.title = `Estudante ${idx + 1}`;
+  tr.appendChild(tdNum);
+
+  let acertos = 0;
+  let preenchidas = 0;
+  let ehRegistroBinario = false;
+  if (reg) {
+    const vals = [];
+    for (let q = 1; q <= totalQ; q++) {
+      if (reg['Q' + q] !== undefined && reg['Q' + q] !== '') vals.push(String(reg['Q' + q]).trim());
+    }
+    ehRegistroBinario = vals.length > 0 && vals.every(v => v === '0' || v === '1');
+  }
+
+  for (let q = 1; q <= totalQ; q++) {
+    const td = document.createElement('td');
+    const inp = document.createElement('input');
+    inp.type = 'text'; inp.inputMode = 'numeric'; inp.maxLength = 1;
+    inp.className = 'cell-q'; inp.dataset.q = (q - 1);
+
+    if (reg) {
+      const rawVal = reg['Q' + q];
+      if (rawVal !== undefined && rawVal !== null && rawVal !== '') {
+        preenchidas++;
+        const strVal = String(rawVal).trim();
+        if (ehRegistroBinario) {
+          inp.value = strVal;
+          inp.dataset.binarioSalvo = strVal;
+          if (strVal === '1') { inp.classList.add('val-1'); acertos++; inp.title = 'Acerto (1)'; }
+          else { inp.classList.add('val-0'); inp.title = 'Erro (0)'; }
+        } else {
+          const valNum = codificarParaNumero(rawVal);
+          if (valNum) {
+            inp.value = valNum;
+            const aval = avaliarRespostaItem(valNum, 'Q' + q);
+            if (aval) {
+              if (aval.acertou === true) { inp.classList.add('val-1'); acertos++; inp.title = `Acerto: ${aval.numDigitado} (${aval.letraDigitada})`; }
+              else if (aval.acertou === false) { inp.classList.add('val-0'); inp.title = `Erro: ${aval.numDigitado} (${aval.letraDigitada}) | Gab: ${aval.numGabarito} (${aval.letraGabarito})`; }
+              else { inp.classList.add('val-neutro'); inp.title = `Marcado: ${aval.numDigitado} (${aval.letraDigitada})`; }
+            }
+          }
+        }
+      }
+      inp.readOnly = true;
+    }
+
+    inp.addEventListener('keydown', e => onCellKeyDown(e, idx, q - 1));
+    inp.addEventListener('input', e => onCellInput(e, idx, q - 1));
+    td.appendChild(inp);
+    tr.appendChild(td);
+  }
+
+  const tdNota = document.createElement('td');
+  const spanNota = document.createElement('span');
+  spanNota.className = 'badge-nota';
+  spanNota.id = `nota-${idx}`;
+  formatarBadgeNota(spanNota, acertos, totalQ, preenchidas);
+  tdNota.appendChild(spanNota);
+  tr.appendChild(tdNota);
+
+  const tdAcoes = document.createElement('td');
+  tdAcoes.innerHTML = reg
+    ? `<button class="btn btn-warning btn-xs py-1 px-1 me-1" onclick="habilitarEdicao(${idx})" title="Editar"><i class="bi bi-pencil"></i></button>
+       <button class="btn btn-danger btn-xs py-1 px-1" onclick="excluirLinha(${idx})" title="Excluir"><i class="bi bi-trash"></i></button>`
+    : `<button class="btn btn-primary btn-xs py-1 px-2" onclick="salvarLinha(${idx})"><i class="bi bi-check-lg"></i> Salvar</button>`;
+  tr.appendChild(tdAcoes);
+  return tr;
+}
+
+function onCellKeyDown(e, rowIdx, qIdx) {
+  const inp = e.target;
+  if (inp.readOnly) return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); focarCelula(rowIdx, qIdx + 1); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); focarCelula(rowIdx, qIdx - 1); }
+  else if (e.key === 'ArrowDown' || e.key === 'Enter') { e.preventDefault(); focarCelula(rowIdx + 1, qIdx); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); focarCelula(rowIdx - 1, qIdx); }
+  else if (e.key === 'Backspace' && inp.value === '') { e.preventDefault(); focarCelula(rowIdx, qIdx - 1, true); }
+}
+
+function onCellInput(e, rowIdx, qIdx) {
+  const totalQ = getTotalQuestoes();
+  const inp = e.target;
+  delete inp.dataset.binarioSalvo;
+  const valNum = codificarParaNumero(inp.value);
+  inp.classList.remove('val-0', 'val-1', 'val-neutro');
+  inp.removeAttribute('title');
+
+  if (valNum) {
+    inp.value = valNum;
+    const aval = avaliarRespostaItem(valNum, 'Q' + (qIdx + 1));
+    if (aval) {
+      if (aval.acertou === true) { inp.classList.add('val-1'); inp.title = `Acerto: ${aval.numDigitado} (${aval.letraDigitada})`; }
+      else if (aval.acertou === false) { inp.classList.add('val-0'); inp.title = `Erro: ${aval.numDigitado} (${aval.letraDigitada}) | Gab: ${aval.numGabarito} (${aval.letraGabarito})`; }
+      else { inp.classList.add('val-neutro'); inp.title = `Marcado: ${aval.numDigitado} (${aval.letraDigitada})`; }
+    }
+    recalcularNotaLinha(rowIdx);
+    if (qIdx < totalQ - 1) focarCelula(rowIdx, qIdx + 1);
+    else focarCelula(rowIdx + 1, 0);
+  } else {
+    inp.value = '';
+    recalcularNotaLinha(rowIdx);
+  }
+}
+
+function focarCelula(rowIdx, qIdx, voltarLinhaAnterior = false) {
+  const totalQ = getTotalQuestoes();
+  if (qIdx < 0 && voltarLinhaAnterior && rowIdx > 0) { rowIdx--; qIdx = totalQ - 1; }
+  const tr = document.querySelector(`#tbodyRespostas tr[data-row-idx="${rowIdx}"]`);
+  if (!tr) return;
+  const target = tr.querySelector(`.cell-q[data-q="${qIdx}"]`);
+  if (target) { target.focus(); target.select(); }
+}
+
+function recalcularNotaLinha(rowIdx) {
+  const totalQ = getTotalQuestoes();
+  const tr = document.querySelector(`#tbodyRespostas tr[data-row-idx="${rowIdx}"]`);
+  if (!tr) return;
+  let soma = 0, preenchidas = 0;
+  tr.querySelectorAll('.cell-q').forEach((c, idx) => {
+    const valStr = String(c.value).trim();
+    if (!valStr) return;
+    preenchidas++;
+    if (c.dataset.binarioSalvo !== undefined) { if (valStr === '1') soma++; return; }
+    const valNum = codificarParaNumero(valStr);
+    if (valNum) {
+      const aval = avaliarRespostaItem(valNum, 'Q' + (idx + 1));
+      if (aval && aval.acertou === true) soma++;
+    }
+  });
+  const spanNota = document.getElementById(`nota-${rowIdx}`);
+  if (spanNota) formatarBadgeNota(spanNota, soma, totalQ, preenchidas);
+}
+
+function recalcularTodasLinhas() {
+  document.querySelectorAll('#tbodyRespostas tr').forEach(tr => {
+    const rowIdx = Number(tr.dataset.rowIdx);
+    tr.querySelectorAll('.cell-q').forEach((inp, idx) => {
+      if (inp.dataset.binarioSalvo !== undefined) return;
+      inp.classList.remove('val-0', 'val-1', 'val-neutro');
+      inp.removeAttribute('title');
+      const valNum = codificarParaNumero(inp.value);
+      if (valNum) {
+        inp.value = valNum;
+        const aval = avaliarRespostaItem(valNum, 'Q' + (idx + 1));
+        if (aval) {
+          if (aval.acertou === true) { inp.classList.add('val-1'); inp.title = `Acerto: ${aval.numDigitado} (${aval.letraDigitada})`; }
+          else if (aval.acertou === false) { inp.classList.add('val-0'); inp.title = `Erro: ${aval.numDigitado} (${aval.letraDigitada}) | Gab: ${aval.numGabarito} (${aval.letraGabarito})`; }
+          else { inp.classList.add('val-neutro'); inp.title = `Marcado: ${aval.numDigitado} (${aval.letraDigitada})`; }
+        }
+      }
+    });
+    recalcularNotaLinha(rowIdx);
   });
 }
 
-function saveData(d) {
-  const sheet = getSheet();
-  ensureColumns(sheet, ['Estudante', 'Acertos', 'Percentual']);
-  const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
-  const id = Utilities.getUuid();
-  sheet.appendRow(montarLinha(headers, d, id));
-  return { success: true, id: id };
+function verificarGabaritoAntesDeSalvar() {
+  const gabMap = getGabaritoAtivo();
+  if (Object.keys(gabMap).length === 0) {
+    Swal.fire({ icon: 'warning', title: 'Gabarito não encontrado', text: 'Certifique-se de que o arquivo gabarito.xlsx está na raiz do repositório e o cabeçalho está correto (ETAPA, COMPONENTE/COMPONETE, QUESTÃO, GABARITO).' });
+    return false;
+  }
+  return true;
 }
 
-function updateData(d) {
-  const sheet = getSheet();
-  ensureColumns(sheet, ['Estudante', 'Acertos', 'Percentual']);
-  const values = sheet.getDataRange().getValues();
-  const headers = values[0];
-  const idCol = headers.indexOf('ID');
-  for (let i = 1; i < values.length; i++) {
-    if (values[i][idCol] === d.id) {
-      const linha = montarLinha(headers, d, d.id);
-      sheet.getRange(i + 1, 1, 1, linha.length).setValues([linha]);
-      return { success: true };
+function processarRespostasParaSalvar(tr) {
+  const totalQ = getTotalQuestoes();
+  const inputs = [...tr.querySelectorAll('.cell-q')];
+  const respostasBinarias = [];
+  let totalAcertos = 0;
+  inputs.forEach((inp, idx) => {
+    const qKey = 'Q' + (idx + 1);
+    const valStr = String(inp.value).trim();
+    if (inp.dataset.binarioSalvo !== undefined) {
+      const bin = valStr === '1' ? 1 : 0;
+      respostasBinarias.push(bin);
+      if (bin === 1) totalAcertos++;
+      return;
+    }
+    const valNum = codificarParaNumero(valStr);
+    if (valNum) {
+      const aval = avaliarRespostaItem(valNum, qKey);
+      if (aval && aval.acertou === true) { respostasBinarias.push(1); totalAcertos++; }
+      else respostasBinarias.push(0);
+    } else respostasBinarias.push(0);
+  });
+  const percentual = totalQ > 0 ? Math.round((totalAcertos / totalQ) * 100) : 0;
+  return { respostas: respostasBinarias, totalAcertos, percentual };
+}
+
+/* ✨ AJUSTE 2: payload com Estudante */
+function montarPayloadEnvio(filtros, dadosProcessados, idExistente = null, numeroEstudante = null) {
+  const { respostas, totalAcertos, percentual } = dadosProcessados;
+  const pctFormatado = percentual + '%';
+  const camposQuestoes = {};
+  respostas.forEach((bin, idx) => { camposQuestoes['Q' + (idx + 1)] = bin; });
+  return {
+    ...filtros,
+    ...camposQuestoes,
+    Estudante: numeroEstudante,
+    respostas: [...respostas, totalAcertos, pctFormatado],
+    respostasQuestoes: respostas,
+    Acertos: totalAcertos, Total_Acertos: totalAcertos, totalAcertos: totalAcertos,
+    Percentual: pctFormatado, percentual: pctFormatado,
+    ...(idExistente ? { id: idExistente } : {})
+  };
+}
+
+/* ✨ AJUSTE 2: cache com Estudante */
+function sincronizarCacheLocal() {
+  const f = getFiltros();
+  if (!filtrosCompletos()) return;
+  const chave = getChaveFiltro(f);
+  const salvos = [];
+  document.querySelectorAll('#tbodyRespostas tr.row-saved').forEach(tr => {
+    const { respostas, totalAcertos, percentual } = processarRespostasParaSalvar(tr);
+    const rowIdx = Number(tr.dataset.rowIdx);
+    const obj = {
+      ID: tr.dataset.id || 'temp',
+      Escola: f.escola, Turma: f.turma, Disciplina: f.disciplina, Serie: f.serie,
+      Estudante: rowIdx + 1,
+      Acertos: totalAcertos, Total_Acertos: totalAcertos, Percentual: percentual + '%'
+    };
+    respostas.forEach((bin, idx) => { obj['Q' + (idx + 1)] = bin; });
+    salvos.push(obj);
+  });
+  cacheFiltros[chave] = salvos;
+  registrosAtuais = salvos;
+  atualizarProgresso(salvos.length);
+  adminCarregado = false;
+}
+
+/* ✨ AJUSTE 2: auto-expansão de linhas após salvar */
+function maybeExpandRows() {
+  const maxNum = [...document.querySelectorAll('#tbodyRespostas tr.row-saved')].reduce((mx, tr) => {
+    return Math.max(mx, Number(tr.dataset.rowIdx) + 1);
+  }, 0);
+  const needed = maxNum + 5;
+  if (needed > totalLinhasAtual) {
+    const diff = needed - totalLinhasAtual;
+    const tbody = document.getElementById('tbodyRespostas');
+    for (let k = 0; k < diff; k++) {
+      const newIdx = totalLinhasAtual + k;
+      tbody.appendChild(criarLinha(newIdx, null));
+    }
+    totalLinhasAtual = needed;
+  }
+}
+
+async function salvarLinha(rowIdx) {
+  const totalQ = getTotalQuestoes();
+  if (!filtrosCompletos()) { toastWarn('Selecione todos os filtros antes de salvar.'); return; }
+  if (!verificarGabaritoAntesDeSalvar()) return;
+
+  const tr = document.querySelector(`#tbodyRespostas tr[data-row-idx="${rowIdx}"]`);
+  const preenchidas = [...tr.querySelectorAll('.cell-q')].filter(i => String(i.value).trim() !== '').length;
+  if (preenchidas < totalQ) { toastWarn(`Preencha todas as ${totalQ} questões.`); return; }
+
+  const processado = processarRespostasParaSalvar(tr);
+  const idExistente = tr.dataset.id || null;
+  const action = idExistente ? 'update' : 'save';
+  const payload = montarPayloadEnvio(getFiltros(), processado, idExistente, rowIdx + 1);
+
+  tr.classList.add('row-saved');
+  tr.classList.remove('row-editing');
+  tr.querySelectorAll('.cell-q').forEach((c, idx) => {
+    const bin = processado.respostas[idx];
+    c.value = String(bin);
+    c.dataset.binarioSalvo = String(bin);
+    c.classList.remove('val-0', 'val-1', 'val-neutro');
+    c.classList.add(bin === 1 ? 'val-1' : 'val-0');
+    c.title = bin === 1 ? 'Acerto (1)' : 'Erro (0)';
+    c.readOnly = true;
+  });
+  recalcularNotaLinha(rowIdx);
+  tr.lastElementChild.innerHTML = `
+    <button class="btn btn-warning btn-xs py-1 px-1 me-1" onclick="habilitarEdicao(${rowIdx})" title="Editar"><i class="bi bi-pencil"></i></button>
+    <button class="btn btn-danger btn-xs py-1 px-1" onclick="excluirLinha(${rowIdx})" title="Excluir"><i class="bi bi-trash"></i></button>`;
+
+  document.getElementById('statusApi').innerHTML = `<i class="bi bi-arrow-repeat text-warning"></i> Salvando...`;
+  try {
+    const resp = await api(action, payload);
+    if (!resp.success) throw new Error(resp.message);
+    if (resp.id) tr.dataset.id = resp.id;
+    sincronizarCacheLocal();
+    maybeExpandRows();
+    document.getElementById('statusApi').innerHTML = `<i class="bi bi-circle-fill text-success"></i> Salvo`;
+    toastOk(idExistente ? 'Atualizado!' : 'Salvo!');
+  } catch (err) {
+    toastErr('Erro ao salvar: ' + err.message);
+    habilitarEdicao(rowIdx);
+    document.getElementById('statusApi').innerHTML = `<i class="bi bi-circle-fill text-danger"></i> Erro`;
+  }
+}
+
+async function salvarTodos() {
+  const totalQ = getTotalQuestoes();
+  if (!filtrosCompletos()) { toastWarn('Selecione todos os filtros.'); return; }
+  if (!verificarGabaritoAntesDeSalvar()) return;
+
+  const linhas = [...document.querySelectorAll('#tbodyRespostas tr')];
+  const pendentes = [];
+
+  for (const tr of linhas) {
+    if (tr.classList.contains('row-saved') && !tr.classList.contains('row-editing')) continue;
+    const preenchidas = [...tr.querySelectorAll('.cell-q')].filter(i => String(i.value).trim() !== '').length;
+    if (preenchidas === 0) continue;
+    if (preenchidas < totalQ) { toastWarn(`Linha #${Number(tr.dataset.rowIdx) + 1} incompleta.`); return; }
+    const processado = processarRespostasParaSalvar(tr);
+    pendentes.push({ tr, processado, id: tr.dataset.id || null, rowIdx: Number(tr.dataset.rowIdx) });
+  }
+
+  if (pendentes.length === 0) { toastWarn('Nenhum registro pendente.'); return; }
+
+  setLoading(true, `Salvando ${pendentes.length} registro(s)...`);
+  try {
+    await Promise.all(pendentes.map(async item => {
+      const action = item.id ? 'update' : 'save';
+      const payload = montarPayloadEnvio(getFiltros(), item.processado, item.id, item.rowIdx + 1);
+      const resp = await api(action, payload);
+      if (!resp.success) throw new Error(resp.message);
+      if (resp.id) item.tr.dataset.id = resp.id;
+      item.tr.classList.add('row-saved');
+      item.tr.classList.remove('row-editing');
+      item.tr.querySelectorAll('.cell-q').forEach((c, idx) => {
+        const bin = item.processado.respostas[idx];
+        c.value = String(bin);
+        c.dataset.binarioSalvo = String(bin);
+        c.classList.remove('val-0', 'val-1', 'val-neutro');
+        c.classList.add(bin === 1 ? 'val-1' : 'val-0');
+        c.title = bin === 1 ? 'Acerto (1)' : 'Erro (0)';
+        c.readOnly = true;
+      });
+      recalcularNotaLinha(item.rowIdx);
+      item.tr.lastElementChild.innerHTML = `
+        <button class="btn btn-warning btn-xs py-1 px-1 me-1" onclick="habilitarEdicao(${item.rowIdx})" title="Editar"><i class="bi bi-pencil"></i></button>
+        <button class="btn btn-danger btn-xs py-1 px-1" onclick="excluirLinha(${item.rowIdx})" title="Excluir"><i class="bi bi-trash"></i></button>`;
+    }));
+    sincronizarCacheLocal();
+    maybeExpandRows();
+    toastOk(`${pendentes.length} registro(s) salvos!`);
+  } catch (err) { toastErr('Erro no envio em lote: ' + err.message); }
+  finally { setLoading(false); }
+}
+
+/* ✨ AJUSTE 1: edição NÃO apaga a digitação; apenas destrava */
+function habilitarEdicao(rowIdx) {
+  const tr = document.querySelector(`#tbodyRespostas tr[data-row-idx="${rowIdx}"]`);
+  tr.classList.remove('row-saved');
+  tr.classList.add('row-editing');
+  // Apenas destrava — valores e binarioSalvo permanecem intactos
+  tr.querySelectorAll('.cell-q').forEach(c => { c.readOnly = false; });
+  recalcularNotaLinha(rowIdx);
+  tr.lastElementChild.innerHTML = `<button class="btn btn-success btn-xs py-1 px-2" onclick="salvarLinha(${rowIdx})"><i class="bi bi-check-lg"></i> Atualizar</button>`;
+  const firstCell = tr.querySelector('.cell-q');
+  if (firstCell) { firstCell.focus(); firstCell.select(); }
+}
+
+async function excluirLinha(rowIdx) {
+  const tr = document.querySelector(`#tbodyRespostas tr[data-row-idx="${rowIdx}"]`);
+  const id = tr.dataset.id;
+  if (!id) {
+    tr.querySelectorAll('.cell-q').forEach(c => {
+      delete c.dataset.binarioSalvo;
+      c.value = '';
+      c.classList.remove('val-0', 'val-1', 'val-neutro');
+    });
+    recalcularNotaLinha(rowIdx);
+    toastOk('Linha limpa.');
+    return;
+  }
+  const conf = await Swal.fire({
+    icon: 'warning', title: 'Excluir registro?',
+    text: 'Esta ação removerá permanentemente da planilha. A posição "Estudante ' + (rowIdx + 1) + '" ficará vazia para reutilização.',
+    showCancelButton: true, confirmButtonText: 'Sim, excluir', cancelButtonText: 'Cancelar', confirmButtonColor: '#ef4444'
+  });
+  if (!conf.isConfirmed) return;
+  setLoading(true, 'Excluindo registro...');
+  try {
+    const resp = await api('delete', { id });
+    if (!resp.success) throw new Error(resp.message);
+    delete tr.dataset.id;
+    tr.classList.remove('row-saved', 'row-editing');
+    tr.querySelectorAll('.cell-q').forEach(c => {
+      delete c.dataset.binarioSalvo;
+      c.value = '';
+      c.readOnly = false;
+      c.classList.remove('val-0', 'val-1', 'val-neutro');
+      c.removeAttribute('title');
+    });
+    recalcularNotaLinha(rowIdx);
+    tr.lastElementChild.innerHTML = `<button class="btn btn-primary btn-xs py-1 px-2" onclick="salvarLinha(${rowIdx})"><i class="bi bi-check-lg"></i> Salvar</button>`;
+    sincronizarCacheLocal();
+    toastOk('Excluído. Posição do Estudante ' + (rowIdx + 1) + ' preservada.');
+  } catch (err) { toastErr('Erro: ' + err.message); }
+  finally { setLoading(false); }
+}
+
+function limparNaoSalvos() {
+  document.querySelectorAll('#tbodyRespostas tr:not(.row-saved)').forEach(tr => {
+    tr.querySelectorAll('.cell-q').forEach(c => {
+      delete c.dataset.binarioSalvo;
+      c.value = '';
+      c.classList.remove('val-0', 'val-1', 'val-neutro');
+    });
+    recalcularNotaLinha(tr.dataset.rowIdx);
+  });
+  toastOk('Não salvos limpos.');
+}
+
+function contarAcertosRegistro(r) {
+  const maxQ = getTotalQuestoes(r.Serie);
+  let acertosRegistro = 0;
+  const vals = [];
+  for (let q = 1; q <= maxQ; q++) if (r['Q' + q] !== undefined && r['Q' + q] !== '') vals.push(String(r['Q' + q]).trim());
+  const ehBinario = vals.length > 0 && vals.every(v => v === '0' || v === '1');
+  for (let q = 1; q <= maxQ; q++) {
+    const rawVal = r['Q' + q];
+    if (ehBinario) { if (String(rawVal).trim() === '1') acertosRegistro++; }
+    else {
+      const valNum = codificarParaNumero(rawVal);
+      if (valNum) {
+        const aval = avaliarRespostaItem(valNum, 'Q' + q, r.Serie, r.Disciplina);
+        if (aval && aval.acertou === true) acertosRegistro++;
+      }
     }
   }
-  return { success: false, message: 'Registro não encontrado' };
+  return { acertosRegistro, maxQ };
 }
 
-function deleteData(d) {
-  const sheet = getSheet();
-  const values = sheet.getDataRange().getValues();
-  const headers = values[0];
-  const idCol = headers.indexOf('ID');
-  for (let i = 1; i < values.length; i++) {
-    if (values[i][idCol] === d.id) { sheet.deleteRow(i + 1); return { success: true }; }
-  }
-  return { success: false, message: 'Registro não encontrado' };
+function atualizarGerenciamentoCompleto() {
+  const escolasSet = new Set(dadosGlobais.map(r => r.Escola));
+  const turmasSet = new Set(dadosGlobais.map(r => `${r.Escola}|${r.Turma}|${r.Serie}`));
+  document.getElementById('gerEscolas').textContent = escolasSet.size;
+  document.getElementById('gerTurmas').textContent = turmasSet.size;
+  document.getElementById('gerEnviados').textContent = dadosGlobais.length;
+
+  const gruposEscola = {}, gruposTurma = {};
+  dadosGlobais.forEach(r => {
+    const { acertosRegistro, maxQ } = contarAcertosRegistro(r);
+    if (!gruposEscola[r.Escola]) gruposEscola[r.Escola] = { turmas: new Set(), qtd: 0, acertos: 0, totalPossivel: 0 };
+    gruposEscola[r.Escola].turmas.add(`${r.Turma}|${r.Serie}`);
+    gruposEscola[r.Escola].qtd++;
+    gruposEscola[r.Escola].acertos += acertosRegistro;
+    gruposEscola[r.Escola].totalPossivel += maxQ;
+    const chaveTurma = `${r.Escola}|${r.Turma}|${r.Serie}|${r.Disciplina}`;
+    if (!gruposTurma[chaveTurma]) gruposTurma[chaveTurma] = { escola: r.Escola, turma: r.Turma, serie: r.Serie, disciplina: r.Disciplina, qtd: 0, acertos: 0, totalPossivel: 0 };
+    gruposTurma[chaveTurma].qtd++;
+    gruposTurma[chaveTurma].acertos += acertosRegistro;
+    gruposTurma[chaveTurma].totalPossivel += maxQ;
+  });
+
+  const tbodyEscola = document.querySelector('#tabelaRelatorioEscola tbody');
+  tbodyEscola.innerHTML = '';
+  let totalAcertosGeral = 0, totalQuestoesGeral = 0;
+  const labelsEscolas = [], dadosPctEscolas = [];
+
+  Object.entries(gruposEscola).sort((a, b) => a[0].localeCompare(b[0])).forEach(([escola, g]) => {
+    const media = (g.acertos / g.qtd).toFixed(1);
+    const pct = g.totalPossivel ? Math.round((g.acertos / g.totalPossivel) * 100) : 0;
+    totalAcertosGeral += g.acertos;
+    totalQuestoesGeral += g.totalPossivel;
+    labelsEscolas.push(escola.length > 20 ? escola.substring(0, 20) + '...' : escola);
+    dadosPctEscolas.push(pct);
+    tbodyEscola.innerHTML += `<tr>
+      <td class="fw-semibold">${escola}</td>
+      <td class="text-center"><span class="badge bg-secondary">${g.turmas.size}</span></td>
+      <td class="text-center">${g.qtd}</td>
+      <td class="text-center">${g.acertos}/${g.totalPossivel}</td>
+      <td class="text-center">${media}</td>
+      <td class="text-center"><span class="badge ${pct >= 70 ? 'bg-success' : (pct >= 50 ? 'bg-warning text-dark' : 'bg-danger')}">${pct}%</span></td>
+    </tr>`;
+  });
+
+  window._gruposTurmaCache = Object.values(gruposTurma).sort((a, b) => a.escola.localeCompare(b.escola) || a.turma.localeCompare(b.turma));
+  filtrarTabelaTurma();
+
+  const pctGlobal = totalQuestoesGeral ? Math.round((totalAcertosGeral / totalQuestoesGeral) * 100) : 0;
+  document.getElementById('gerMediaGlobal').textContent = `${pctGlobal}%`;
+  renderChart('chartEscolas', 'bar', labelsEscolas, [{ label: '% Médio de Acerto', data: dadosPctEscolas, backgroundColor: '#4f46e5', borderRadius: 6 }]);
+  const errosGlobais = totalQuestoesGeral - totalAcertosGeral;
+  renderChart('chartPizza', 'doughnut', [`Acertos (${pctGlobal}%)`, `Erros (${100 - pctGlobal}%)`], [{ data: [totalAcertosGeral, errosGlobais], backgroundColor: ['#10b981', '#ef4444'] }]);
+  atualizarRelatorioQuestoes();
 }
 
-function listFiltered(f) {
-  return { success: true, data: _rows().filter(r =>
-    (!f.escola    || r.Escola     === f.escola) &&
-    (!f.turma     || r.Turma      === f.turma) &&
-    (!f.disciplina|| r.Disciplina === f.disciplina) &&
-    (!f.serie     || r.Serie      === f.serie)
-  )};
-}
-
-function listAll() { return { success: true, data: _rows() }; }
-
-function _rows() {
-  const sheet = getSheet();
-  const values = sheet.getDataRange().getValues();
-  if (values.length < 2) return [];
-  const headers = values[0];
-  return values.slice(1).map(r => {
-    const obj = {};
-    headers.forEach((h, i) => obj[h] = r[i]);
-    if (obj.Timestamp instanceof Date) obj.Timestamp = obj.Timestamp.toISOString();
-    return obj;
+function filtrarTabelaTurma() {
+  const filtroEsc = document.getElementById('filtroTurmaEscola').value;
+  const tbodyTurma = document.querySelector('#tabelaRelatorioTurma tbody');
+  tbodyTurma.innerHTML = '';
+  const lista = (window._gruposTurmaCache || []).filter(g => !filtroEsc || g.escola === filtroEsc);
+  lista.forEach(g => {
+    const media = (g.acertos / g.qtd).toFixed(1);
+    const pct = g.totalPossivel ? Math.round((g.acertos / g.totalPossivel) * 100) : 0;
+    tbodyTurma.innerHTML += `<tr>
+      <td class="fw-semibold">${g.escola}</td>
+      <td class="text-center"><strong>${g.turma}</strong></td>
+      <td class="text-center">${g.serie}</td>
+      <td class="text-center">${g.disciplina}</td>
+      <td class="text-center">${g.qtd}</td>
+      <td class="text-center">${g.acertos}/${g.totalPossivel}</td>
+      <td class="text-center">${media}</td>
+      <td class="text-center"><span class="badge ${pct >= 70 ? 'bg-success' : (pct >= 50 ? 'bg-warning text-dark' : 'bg-danger')}">${pct}%</span></td>
+    </tr>`;
   });
 }
+
+function getDadosFiltradosQuestoes() {
+  const esc = document.getElementById('relQEscola').value;
+  const tur = document.getElementById('relQTurma').value;
+  const ser = document.getElementById('relQSerie').value;
+  const dis = document.getElementById('relQDisciplina').value;
+  return dadosGlobais.filter(r => (!esc || r.Escola === esc) && (!tur || r.Turma === tur) && (!ser || r.Serie === ser) && (!dis || r.Disciplina === dis));
+}
+
+function atualizarRelatorioQuestoes() {
+  const filtrados = getDadosFiltradosQuestoes();
+  const serieSel = document.getElementById('relQSerie').value;
+  const discSel = document.getElementById('relQDisciplina').value;
+  const maxQuestoes = serieSel ? getTotalQuestoes(serieSel) : 24;
+  const gabMap = (serieSel && discSel) ? getGabaritoAtivo(serieSel, discSel) : {};
+
+  document.getElementById('resumoQuestoesInfo').innerHTML = `
+    <span class="badge bg-primary">Alunos Filtrados: ${filtrados.length}</span>
+    <span class="badge bg-secondary">Questões Analisadas: ${maxQuestoes}</span>
+    ${(!serieSel || !discSel) ? '<span class="text-warning fw-semibold"><i class="bi bi-info-circle"></i> Selecione Etapa e Disciplina para destacar o gabarito oficial.</span>' : ''}`;
+
+  const tbody = document.querySelector('#tabelaRelatorioQuestoes tbody');
+  tbody.innerHTML = '';
+  if (filtrados.length === 0) { tbody.innerHTML = '<tr><td colspan="8" class="text-muted py-4">Nenhum registro encontrado.</td></tr>'; return; }
+  window._relatorioQuestoesExport = [];
+
+  for (let q = 1; q <= maxQuestoes; q++) {
+    const qKey = 'Q' + q;
+    const contagem = { '1': 0, '2': 0, '3': 0, '4': 0 };
+    let totalRespondidas = 0, totalAcertos = 0;
+    filtrados.forEach(r => {
+      const maxQAluno = getTotalQuestoes(r.Serie);
+      if (q > maxQAluno) return;
+      const vals = [];
+      for (let i = 1; i <= maxQAluno; i++) if (r['Q' + i] !== undefined && r['Q' + i] !== '') vals.push(String(r['Q' + i]).trim());
+      const ehBinario = vals.length > 0 && vals.every(v => v === '0' || v === '1');
+      const rawVal = r[qKey];
+      if (ehBinario) {
+        if (String(rawVal).trim() === '1') { totalAcertos++; totalRespondidas++; }
+        else if (String(rawVal).trim() === '0') totalRespondidas++;
+      } else {
+        const num = codificarParaNumero(rawVal);
+        if (num && contagem[num] !== undefined) {
+          contagem[num]++; totalRespondidas++;
+          const aval = avaliarRespostaItem(num, qKey, r.Serie, r.Disciplina);
+          if (aval && aval.acertou === true) totalAcertos++;
+        }
+      }
+    });
+    const pctA = totalRespondidas ? Math.round((contagem['1'] / totalRespondidas) * 100) : 0;
+    const pctB = totalRespondidas ? Math.round((contagem['2'] / totalRespondidas) * 100) : 0;
+    const pctC = totalRespondidas ? Math.round((contagem['3'] / totalRespondidas) * 100) : 0;
+    const pctD = totalRespondidas ? Math.round((contagem['4'] / totalRespondidas) * 100) : 0;
+    const pctAcerto = totalRespondidas ? Math.round((totalAcertos / totalRespondidas) * 100) : 0;
+    const itemGab = gabMap[qKey];
+    const gabLetra = itemGab ? `${itemGab.letra} (${itemGab.num})` : '-';
+    window._relatorioQuestoesExport.push({ questao: qKey, gab: gabLetra, total: totalRespondidas, a: `${pctA}%`, b: `${pctB}%`, c: `${pctC}%`, d: `${pctD}%`, acerto: `${pctAcerto}%` });
+    tbody.innerHTML += `<tr>
+      <td class="fw-bold">${qKey}</td>
+      <td><span class="badge bg-dark">${gabLetra}</span></td>
+      <td>${totalRespondidas}</td>
+      <td><span class="item-opt-badge ${itemGab?.num === '1' ? 'is-gabarito' : ''}">${pctA}%</span></td>
+      <td><span class="item-opt-badge ${itemGab?.num === '2' ? 'is-gabarito' : ''}">${pctB}%</span></td>
+      <td><span class="item-opt-badge ${itemGab?.num === '3' ? 'is-gabarito' : ''}">${pctC}%</span></td>
+      <td><span class="item-opt-badge ${itemGab?.num === '4' ? 'is-gabarito' : ''}">${pctD}%</span></td>
+      <td><span class="badge ${pctAcerto >= 70 ? 'bg-success' : (pctAcerto >= 50 ? 'bg-warning text-dark' : 'bg-danger')}">${pctAcerto}%</span></td>
+    </tr>`;
+  }
+}
+
+function renderChart(id, type, labels, datasets) {
+  if (charts[id]) charts[id].destroy();
+  const ctx = document.getElementById(id);
+  if (!ctx) return;
+  charts[id] = new Chart(ctx, { type, data: { labels, datasets }, options: { responsive: true, maintainAspectRatio: false } });
+}
+
+function exportarXLSX() {
+  if (!dadosGlobais.length) { toastWarn('Sem dados para exportar.'); return; }
+  const dadosComAcertos = dadosGlobais.map(r => {
+    const { acertosRegistro, maxQ } = contarAcertosRegistro(r);
+    const pct = maxQ > 0 ? Math.round((acertosRegistro / maxQ) * 100) + '%' : '0%';
+    return { ...r, Acertos: acertosRegistro, Total_Questoes: maxQ, Percentual: pct };
+  });
+  const ws = XLSX.utils.json_to_sheet(dadosComAcertos);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Respostas_Binarias');
+  XLSX.writeFile(wb, 'avaliacao_respostas_binarias.xlsx');
+}
+
+function exportarPDFEscola() {
+  if (!dadosGlobais.length) { toastWarn('Sem dados para gerar PDF.'); return; }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF('landscape');
+  doc.setFontSize(16);
+  doc.text('Relatório Consolidado por Escola', 14, 20);
+  doc.setFontSize(10);
+  doc.text(`Gerado em: ${new Date().toLocaleDateString()} às ${new Date().toLocaleTimeString()}`, 14, 26);
+  const grupos = {};
+  dadosGlobais.forEach(r => {
+    const { acertosRegistro, maxQ } = contarAcertosRegistro(r);
+    if (!grupos[r.Escola]) grupos[r.Escola] = { turmas: new Set(), qtd: 0, acertos: 0, totalPossivel: 0 };
+    grupos[r.Escola].turmas.add(`${r.Turma}|${r.Serie}`);
+    grupos[r.Escola].qtd++;
+    grupos[r.Escola].acertos += acertosRegistro;
+    grupos[r.Escola].totalPossivel += maxQ;
+  });
+  const colunas = ['Escola', 'Total de Turmas', 'Qtd Alunos', 'Acertos / Itens', 'Média Acertos', '% Acerto Geral'];
+  const linhas = Object.entries(grupos).sort((a, b) => a[0].localeCompare(b[0])).map(([escola, g]) => {
+    const media = (g.acertos / g.qtd).toFixed(1);
+    const pct = g.totalPossivel ? Math.round((g.acertos / g.totalPossivel) * 100) + '%' : '0%';
+    return [escola, g.turmas.size, g.qtd, `${g.acertos}/${g.totalPossivel}`, media, pct];
+  });
+  doc.autoTable({ head: [colunas], body: linhas, startY: 32, theme: 'striped', headStyles: { fillColor: [79, 70, 229] } });
+  doc.save('relatorio_por_escola.pdf');
+  toastOk('PDF por Escola gerado!');
+}
+
+function exportarPDFTurma() {
+  if (!dadosGlobais.length) { toastWarn('Sem dados para gerar PDF.'); return; }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF('landscape');
+  doc.setFontSize(16);
+  doc.text('Relatório Segmentado por Turma', 14, 20);
+  doc.setFontSize(10);
+  doc.text(`Gerado em: ${new Date().toLocaleDateString()} às ${new Date().toLocaleTimeString()}`, 14, 26);
+  const filtroEsc = document.getElementById('filtroTurmaEscola').value;
+  const lista = (window._gruposTurmaCache || []).filter(g => !filtroEsc || g.escola === filtroEsc);
+  const colunas = ['Escola', 'Turma', 'Série', 'Disciplina', 'Qtd Alunos', 'Acertos / Itens', 'Média', '% Acerto'];
+  const linhas = lista.map(g => {
+    const media = (g.acertos / g.qtd).toFixed(1);
+    const pct = g.totalPossivel ? Math.round((g.acertos / g.totalPossivel) * 100) + '%' : '0%';
+    return [g.escola, g.turma, g.serie, g.disciplina, g.qtd, `${g.acertos}/${g.totalPossivel}`, media, pct];
+  });
+  doc.autoTable({ head: [colunas], body: linhas, startY: 32, theme: 'striped', headStyles: { fillColor: [79, 70, 229] } });
+  doc.save('relatorio_segmentado_turmas.pdf');
+  toastOk('PDF por Turma gerado!');
+}
+
+function exportarPDFQuestoes() {
+  const lista = window._relatorioQuestoesExport || [];
+  if (!lista.length) { toastWarn('Sem dados filtrados para gerar PDF.'); return; }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF('landscape');
+  const esc = document.getElementById('relQEscola').value || 'Todas';
+  const tur = document.getElementById('relQTurma').value || 'Todas';
+  const ser = document.getElementById('relQSerie').value || 'Todas';
+  const dis = document.getElementById('relQDisciplina').value || 'Todas';
+  doc.setFontSize(15);
+  doc.text('Relatório Analítico por Questões e Itens', 14, 18);
+  doc.setFontSize(9);
+  doc.text(`Filtros: Escola: ${esc} | Turma: ${tur} | Etapa: ${ser} | Disciplina: ${dis}`, 14, 24);
+  const colunas = ['Questão', 'Gabarito', 'Resp. Válidas', 'Item A', 'Item B', 'Item C', 'Item D', '% Acerto'];
+  const linhas = lista.map(item => [item.questao, item.gab, item.total, item.a, item.b, item.c, item.d, item.acerto]);
+  doc.autoTable({ head: [colunas], body: linhas, startY: 30, theme: 'striped', headStyles: { fillColor: [79, 70, 229] } });
+  doc.save('relatorio_questoes_itens.pdf');
+  toastOk('PDF por Questões gerado!');
+}
+</script>
+</body>
+</html>
