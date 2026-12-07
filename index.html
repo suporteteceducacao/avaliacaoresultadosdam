@@ -254,9 +254,9 @@
             <span>
               <i class="bi bi-send-check-fill text-primary me-1"></i>
               <strong>Sistema de envio de respostas.</strong>
-              Digite <strong>1, 2, 3, 4</strong>.
+              Digite <strong>1, 2, 3, 4</strong> (permanecem visíveis).
               <span class="badge bg-success">Verde = Acerto</span> | <span class="badge bg-danger">Vermelho = Erro</span>.
-              <span class="text-muted"></span>
+              <span class="text-muted">(planilha recebe binário 0/1 automaticamente)</span>
             </span>
             <div class="d-flex gap-2 align-items-center flex-wrap">
               <button type="button" class="autosave-badge on" id="autoSaveBtn" onclick="toggleAutoSave()" title="Alternar salvamento automático"><i class="bi bi-cloud-check-fill"></i> Auto-salvar ON</button>
@@ -276,7 +276,7 @@
           <div class="mt-3 d-flex gap-2 flex-wrap">
             <button class="btn btn-success fw-bold" onclick="salvarTodos()"><i class="bi bi-cloud-arrow-up-fill"></i> Salvar Todos Pendentes</button>
             <button class="btn btn-outline-secondary fw-bold" onclick="limparNaoSalvos()"><i class="bi bi-eraser"></i> Limpar Não Salvos</button>
-            <button class="btn btn-danger fw-bold ms-auto" onclick="excluirTudo()"><i class="bi bi-trash-fill"></i> Excluir Tudo</button>
+            <button class="btn btn-danger fw-bold ms-auto" onclick="excluirTudo()"><i class="bi bi-trash-fill"></i> Excluir Tudo (Reiniciar)</button>
           </div>
         </section>
 
@@ -288,6 +288,40 @@
             </div>
             <button class="btn btn-primary btn-sm fw-bold" onclick="carregarDadosGlobaisAdmin(true)"><i class="bi bi-arrow-repeat"></i> Sincronizar Servidor</button>
           </div>
+
+          <!-- ✨ Barra de filtros global do Painel Administrativo -->
+          <div class="card-modern p-3 mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+              <div>
+                <h6 class="m-0 fw-bold"><i class="bi bi-funnel-fill text-primary"></i> Filtros do Painel</h6>
+                <small class="text-muted">Aplicam-se a KPIs, gráficos, tabelas e PDFs abaixo</small>
+              </div>
+              <div class="d-flex gap-2">
+                <button class="btn btn-outline-secondary btn-sm fw-semibold" onclick="limparFiltrosAdmin()"><i class="bi bi-x-circle"></i> Limpar Filtros</button>
+                <button class="btn btn-primary btn-sm fw-semibold" onclick="aplicarFiltrosAdmin()"><i class="bi bi-check2-circle"></i> Aplicar</button>
+              </div>
+            </div>
+            <div class="row g-2">
+              <div class="col-md-3">
+                <label class="form-label small fw-bold mb-1">Escola</label>
+                <select class="form-select form-select-sm" id="admEscola" onchange="aplicarFiltrosAdmin()"><option value="">Todas as Escolas</option></select>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-bold mb-1">Turma</label>
+                <select class="form-select form-select-sm" id="admTurma" onchange="aplicarFiltrosAdmin()"><option value="">Todas as Turmas</option></select>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-bold mb-1">Etapa / Série</label>
+                <select class="form-select form-select-sm" id="admSerie" onchange="aplicarFiltrosAdmin()"><option value="">Todas as Etapas</option></select>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-bold mb-1">Componente Curricular</label>
+                <select class="form-select form-select-sm" id="admDisciplina" onchange="aplicarFiltrosAdmin()"><option value="">Todas as Disciplinas</option></select>
+              </div>
+            </div>
+            <div class="mt-2 small text-muted" id="admResumoFiltros"></div>
+          </div>
+
           <div class="row g-3 mb-4">
             <div class="col-6 col-md-3"><div class="stat-card"><small><i class="bi bi-building"></i> Escolas com Envios</small><h3 id="gerEscolas">0</h3></div></div>
             <div class="col-6 col-md-3"><div class="stat-card" style="border-left-color:#7c3aed"><small><i class="bi bi-diagram-3"></i> Turmas Ativas</small><h3 id="gerTurmas">0</h3></div></div>
@@ -382,7 +416,7 @@
 
 <script>
 const CONFIG = {
-  API_URL: 'https://script.google.com/macros/s/AKfycbxoZlWutkO4viaiiKq38G6VgvgrFe_6BY0tRGZh7Mu0HS3hbhUYfyD_an_KvmYsvkPHIA/exec',
+  API_URL: 'https://script.google.com/macros/s/AKfycbwlE8JzB5ihDWwFGCzhwo_BAk4JH352RaG4xxZkMEM5V1aCfH7pTo0B_RgSS28E8oKvbw/exec',
   LINHAS_PADRAO: 35,
   LINHAS_MAX: 35,
   LINHAS_MIN: 1,
@@ -418,10 +452,10 @@ const CONFIG = {
 };
 
 const STORAGE = {
-  FILTROS: 'aval_v62_filtros',
-  HISTORICO: 'aval_v62_hist',
-  LINHAS: 'aval_v62_linhas',
-  AUTOSAVE: 'aval_v62_autosave'
+  FILTROS: 'aval_v63_filtros',
+  HISTORICO: 'aval_v63_hist',
+  LINHAS: 'aval_v63_linhas',
+  AUTOSAVE: 'aval_v63_autosave'
 };
 
 const NUM_PARA_LETRA = { '1': 'A', '2': 'B', '3': 'C', '4': 'D' };
@@ -439,6 +473,7 @@ let statusConexao = 'testing';
 let autoSaveAtivo = true;
 let autoSaveTimers = {};
 let salvandoEmAndamento = {};
+let filtrosAdmin = { escola: '', turma: '', serie: '', disciplina: '' };
 
 function normalizarChave(txt) {
   return String(txt === undefined || txt === null ? '' : txt).trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -511,6 +546,66 @@ function getTotalQuestoes(serieParam) {
   return 24;
 }
 
+/* ============================================================
+   FILTROS ADMIN
+   ============================================================ */
+function getDadosFiltradosAdmin() {
+  return dadosGlobais.filter(function (r) {
+    if (!r) return false;
+    if (filtrosAdmin.escola && r.Escola !== filtrosAdmin.escola) return false;
+    if (filtrosAdmin.turma && r.Turma !== filtrosAdmin.turma) return false;
+    if (filtrosAdmin.serie && r.Serie !== filtrosAdmin.serie) return false;
+    if (filtrosAdmin.disciplina && r.Disciplina !== filtrosAdmin.disciplina) return false;
+    return true;
+  });
+}
+
+function aplicarFiltrosAdmin() {
+  const elEsc = document.getElementById('admEscola');
+  const elTur = document.getElementById('admTurma');
+  const elSer = document.getElementById('admSerie');
+  const elDis = document.getElementById('admDisciplina');
+  if (!elEsc) return;
+
+  filtrosAdmin.escola = elEsc.value;
+  filtrosAdmin.turma = elTur.value;
+  filtrosAdmin.serie = elSer.value;
+  filtrosAdmin.disciplina = elDis.value;
+
+  const resumo = document.getElementById('admResumoFiltros');
+  if (resumo) {
+    const partes = [];
+    if (filtrosAdmin.escola) partes.push('Escola: <strong>' + filtrosAdmin.escola + '</strong>');
+    if (filtrosAdmin.turma) partes.push('Turma: <strong>' + filtrosAdmin.turma + '</strong>');
+    if (filtrosAdmin.serie) partes.push('Série: <strong>' + filtrosAdmin.serie + '</strong>');
+    if (filtrosAdmin.disciplina) partes.push('Disciplina: <strong>' + filtrosAdmin.disciplina + '</strong>');
+    if (partes.length === 0) {
+      resumo.innerHTML = '<i class="bi bi-info-circle"></i> Nenhum filtro aplicado — exibindo todos os dados.';
+    } else {
+      const total = getDadosFiltradosAdmin().length;
+      resumo.innerHTML = '<i class="bi bi-filter-circle-fill text-primary"></i> ' + partes.join(' · ') +
+        ' <span class="badge bg-primary ms-1">' + total + ' registro(s)</span>';
+    }
+  }
+  atualizarGerenciamentoCompleto();
+}
+
+function limparFiltrosAdmin() {
+  const elEsc = document.getElementById('admEscola');
+  const elTur = document.getElementById('admTurma');
+  const elSer = document.getElementById('admSerie');
+  const elDis = document.getElementById('admDisciplina');
+  if (elEsc) elEsc.value = '';
+  if (elTur) elTur.value = '';
+  if (elSer) elSer.value = '';
+  if (elDis) elDis.value = '';
+  aplicarFiltrosAdmin();
+  toastInfo('Filtros limpos.');
+}
+
+/* ============================================================
+   AUTO-SAVE
+   ============================================================ */
 function toggleAutoSave() {
   autoSaveAtivo = !autoSaveAtivo;
   try { localStorage.setItem(STORAGE.AUTOSAVE, autoSaveAtivo ? '1' : '0'); } catch (e) {}
@@ -542,14 +637,8 @@ function agendarAutoSave(rowIdx) {
   }, CONFIG.AUTOSAVE_DELAY_MS);
 }
 
-function cancelarAutoSave(rowIdx) {
-  if (autoSaveTimers[rowIdx]) { clearTimeout(autoSaveTimers[rowIdx]); delete autoSaveTimers[rowIdx]; }
-}
-
-function cancelarTodosAutoSaves() {
-  Object.keys(autoSaveTimers).forEach(function (k) { clearTimeout(autoSaveTimers[k]); });
-  autoSaveTimers = {};
-}
+function cancelarAutoSave(rowIdx) { if (autoSaveTimers[rowIdx]) { clearTimeout(autoSaveTimers[rowIdx]); delete autoSaveTimers[rowIdx]; } }
+function cancelarTodosAutoSaves() { Object.keys(autoSaveTimers).forEach(function (k) { clearTimeout(autoSaveTimers[k]); }); autoSaveTimers = {}; }
 
 function registrarOperacao(tipo, msg, sucesso, detalhes) {
   try {
@@ -755,6 +844,11 @@ document.addEventListener('DOMContentLoaded', async function() {
   popularSelect('relQTurma', CONFIG.TURMAS);
   popularSelect('relQSerie', CONFIG.SERIES);
   popularSelect('relQDisciplina', CONFIG.DISCIPLINAS);
+  // ✨ Filtros do Painel Admin
+  popularSelect('admEscola', CONFIG.ESCOLAS);
+  popularSelect('admTurma', CONFIG.TURMAS);
+  popularSelect('admSerie', CONFIG.SERIES);
+  popularSelect('admDisciplina', CONFIG.DISCIPLINAS);
 
   totalLinhasAtual = restaurarLinhas();
   const savedAutoSave = localStorage.getItem(STORAGE.AUTOSAVE);
@@ -955,7 +1049,7 @@ async function carregarDadosGlobaisAdmin(forcarServidor) {
     if (!resp.success) throw new Error(resp.message || 'Erro ao buscar dados gerais.');
     dadosGlobais = Array.isArray(resp.data) ? resp.data : [];
     adminCarregado = true;
-    atualizarGerenciamentoCompleto();
+    aplicarFiltrosAdmin();
   } catch (e) { toastErr('Erro ao carregar dados administrativos: ' + e.message); }
   finally { setLoading(false); }
 }
@@ -1019,7 +1113,6 @@ function renderizarTabela(registrosSalvos) {
   tbody.appendChild(frag);
 }
 
-/* ✨ AJUSTE: Prioriza OriginalQn (1,2,3,4) — fallback para Qn binário */
 function criarLinha(idx, reg) {
   const totalQ = getTotalQuestoes();
   const tr = document.createElement('tr');
@@ -1058,9 +1151,7 @@ function criarLinha(idx, reg) {
     if (reg) {
       const orig = parseInt(reg['OriginalQ' + q], 10);
       const rawBin = reg['Q' + q];
-
       if (orig >= 1 && orig <= 4) {
-        // ✨ Temos o valor original → mostrar 1,2,3,4
         inp.value = String(orig);
         inp.dataset.originalSalvo = String(orig);
         const aval = avaliarRespostaItem(String(orig), 'Q' + q);
@@ -1068,7 +1159,6 @@ function criarLinha(idx, reg) {
         else if (aval && aval.acertou === false) inp.classList.add('val-0');
         else inp.classList.add('val-neutro');
       } else if (rawBin !== undefined && rawBin !== null && rawBin !== '') {
-        // Fallback: registro antigo (só binário)
         const strVal = String(rawBin).trim();
         inp.value = strVal;
         inp.dataset.binarioSalvo = strVal;
@@ -1201,7 +1291,6 @@ function verificarGabaritoAntesDeSalvar() {
   return true;
 }
 
-/* ✨ Retorna TANTO binário quanto original (1,2,3,4) */
 function processarRespostasParaSalvar(tr) {
   const totalQ = getTotalQuestoes();
   const inputs = [].slice.call(tr.querySelectorAll('.cell-q'));
@@ -1211,17 +1300,13 @@ function processarRespostasParaSalvar(tr) {
   inputs.forEach(function(inp, idx) {
     const qKey = 'Q' + (idx + 1);
     const valStr = String(inp.value).trim();
-
-    // Registro antigo salvo como binário (só 0/1)
     if (inp.dataset.binarioSalvo !== undefined) {
       const bin = valStr === '1' ? 1 : 0;
       respostasBinarias.push(bin);
-      respostasOriginais.push(0); // original desconhecido
+      respostasOriginais.push(0);
       if (bin === 1) totalAcertos++;
       return;
     }
-
-    // Valor original (1,2,3,4)
     const valNum = codificarParaNumero(valStr);
     if (valNum) {
       const aval = avaliarRespostaItem(valNum, qKey);
@@ -1289,7 +1374,6 @@ function sincronizarCacheLocal() {
   adminCarregado = false;
 }
 
-/* ✨ NÃO altera c.value após salvar */
 async function salvarLinha(rowIdx, opts) {
   opts = opts || {};
   const automatico = !!opts.automatico;
@@ -1317,31 +1401,24 @@ async function salvarLinha(rowIdx, opts) {
 
   try {
     let resp = await api(action, payload);
-
     if (!resp.success && action === 'update' && /n[aã]o encontrado/i.test(resp.message || '')) {
       const payloadSave = montarPayloadEnvio(f, processado, null, rowIdx + 1);
       resp = await api('save', payloadSave);
       if (resp.success) toastInfo('Registro recriado (o anterior havia sido removido).');
     }
-
     if (!resp.success) {
       const msg = resp.message || 'Erro ao salvar.';
-      if (/acao invalida/i.test(msg)) {
-        throw new Error('O servidor não reconhece a ação "' + action + '". Reimplante o Apps Script como "Nova versão".');
-      }
+      if (/acao invalida/i.test(msg)) throw new Error('O servidor não reconhece a ação "' + action + '". Reimplante o Apps Script como "Nova versão".');
       throw new Error(msg);
     }
-
     if (resp.id) tr.dataset.id = resp.id;
     tr.classList.add('row-saved');
     tr.classList.remove('row-editing');
-    // ✨ Apenas cores + readonly; NÃO altera c.value
     tr.querySelectorAll('.cell-q').forEach(function(c, idx) {
       const bin = processado.respostas[idx];
       c.classList.remove('val-0', 'val-1', 'val-neutro');
       c.classList.add(bin === 1 ? 'val-1' : 'val-0');
       c.readOnly = true;
-      // Mantém o valor digitado (1,2,3,4)
     });
     recalcularNotaLinha(rowIdx);
     if (tr.lastElementChild) {
@@ -1351,7 +1428,6 @@ async function salvarLinha(rowIdx, opts) {
     }
     sincronizarCacheLocal();
     document.getElementById('statusApi').innerHTML = '<i class="bi bi-circle-fill text-success"></i> ' + (automatico ? 'Auto-salvo' : 'Salvo');
-
     if (automatico) toastInfo('Estudante ' + (rowIdx + 1) + ' salvo automaticamente');
     else toastOk(idExistente ? 'Atualizado!' : 'Salvo!');
     registrarOperacao(automatico ? 'autosave' : (idExistente ? 'update' : 'save'), 'Estudante ' + (rowIdx + 1), true, f);
@@ -1362,8 +1438,7 @@ async function salvarLinha(rowIdx, opts) {
       toastErr('Erro ao salvar: ' + err.message);
       Swal.fire({
         icon: 'error', title: 'Não foi possível salvar',
-        html: '<p style="text-align:left;font-size:.9rem">' + (err.message || '').replace(/</g,'&lt;') + '</p>' +
-              '<p class="small text-muted mt-2 mb-0">Sua digitação foi mantida. Tente <strong>Salvar Todos Pendentes</strong> ou clique em <strong>Editar</strong> novamente.</p>',
+        html: '<p style="text-align:left;font-size:.9rem">' + (err.message || '').replace(/</g,'&lt;') + '</p><p class="small text-muted mt-2 mb-0">Sua digitação foi mantida. Tente <strong>Salvar Todos Pendentes</strong> ou clique em <strong>Editar</strong> novamente.</p>',
         confirmButtonText: 'Fechar', width: 620
       });
     }
@@ -1404,7 +1479,6 @@ async function salvarTodos() {
       const action = item.id ? 'update' : 'save';
       let payload = montarPayloadEnvio(f, item.processado, item.id, item.rowIdx + 1);
       let resp = await api(action, payload);
-
       if (!resp.success && action === 'update' && /n[aã]o encontrado/i.test(resp.message || '')) {
         payload = montarPayloadEnvio(f, item.processado, null, item.rowIdx + 1);
         resp = await api('save', payload);
@@ -1413,7 +1487,6 @@ async function salvarTodos() {
       if (resp.id) item.tr.dataset.id = resp.id;
       item.tr.classList.add('row-saved');
       item.tr.classList.remove('row-editing');
-      // ✨ Não altera valor visual; apenas cores
       item.tr.querySelectorAll('.cell-q').forEach(function(c, idx) {
         const bin = item.processado.respostas[idx];
         c.classList.remove('val-0', 'val-1', 'val-neutro');
@@ -1520,11 +1593,7 @@ async function excluirTudo() {
   const f = getFiltros();
   const confirm1 = await Swal.fire({
     icon: 'warning', title: 'Excluir TODOS os registros?',
-    html: '<div style="text-align:left"><p>Você vai apagar <strong style="color:#ef4444">permanentemente</strong> todos os registros de:</p>' +
-      '<div style="background:#f8f9fa;border-left:4px solid #ef4444;padding:.75rem 1rem;border-radius:.4rem;margin:.75rem 0;font-size:.9rem">' +
-      '<div><strong>Escola:</strong> ' + f.escola + '</div><div><strong>Turma:</strong> ' + f.turma + '</div>' +
-      '<div><strong>Disciplina:</strong> ' + f.disciplina + '</div><div><strong>Série:</strong> ' + f.serie + '</div></div>' +
-      '<p class="small text-muted">A tela ficará limpa. Ação irreversível.</p></div>',
+    html: '<div style="text-align:left"><p>Você vai apagar <strong style="color:#ef4444">permanentemente</strong> todos os registros de:</p><div style="background:#f8f9fa;border-left:4px solid #ef4444;padding:.75rem 1rem;border-radius:.4rem;margin:.75rem 0;font-size:.9rem"><div><strong>Escola:</strong> ' + f.escola + '</div><div><strong>Turma:</strong> ' + f.turma + '</div><div><strong>Disciplina:</strong> ' + f.disciplina + '</div><div><strong>Série:</strong> ' + f.serie + '</div></div><p class="small text-muted">A tela ficará limpa. Ação irreversível.</p></div>',
     showCancelButton: true, confirmButtonText: 'Sim, apagar tudo', cancelButtonText: 'Cancelar', confirmButtonColor: '#ef4444'
   });
   if (!confirm1.isConfirmed) return;
@@ -1586,8 +1655,10 @@ function contarAcertosRegistro(r) {
   return { acertosRegistro: acertosRegistro, maxQ: maxQ };
 }
 
+/* ✨ atualizarGerenciamentoCompleto usa getDadosFiltradosAdmin */
 function atualizarGerenciamentoCompleto() {
-  const listaValida = Array.isArray(dadosGlobais) ? dadosGlobais.filter(Boolean) : [];
+  const listaValida = getDadosFiltradosAdmin();
+
   const escolasSet = new Set(listaValida.map(function(r){ return r.Escola; }));
   const turmasSet = new Set(listaValida.map(function(r){ return r.Escola + '|' + r.Turma + '|' + r.Serie; }));
   document.getElementById('gerEscolas').textContent = escolasSet.size;
@@ -1623,6 +1694,9 @@ function atualizarGerenciamentoCompleto() {
     dadosPctEscolas.push(pct);
     tbodyEscola.innerHTML += '<tr><td class="fw-semibold">' + escola + '</td><td class="text-center"><span class="badge bg-secondary">' + g.turmas.size + '</span></td><td class="text-center">' + g.qtd + '</td><td class="text-center">' + g.acertos + '/' + g.totalPossivel + '</td><td class="text-center">' + media + '</td><td class="text-center"><span class="badge ' + (pct >= 70 ? 'bg-success' : (pct >= 50 ? 'bg-warning text-dark' : 'bg-danger')) + '">' + pct + '%</span></td></tr>';
   });
+  if (Object.keys(gruposEscola).length === 0) {
+    tbodyEscola.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-3">Nenhum registro com os filtros aplicados.</td></tr>';
+  }
 
   window._gruposTurmaCache = Object.values(gruposTurma).sort(function(a, b){ return a.escola.localeCompare(b.escola) || a.turma.localeCompare(b.turma); });
   filtrarTabelaTurma();
@@ -1635,16 +1709,26 @@ function atualizarGerenciamentoCompleto() {
   atualizarRelatorioQuestoes();
 }
 
+/* ✨ filtrarTabelaTurma combina filtros admin + local */
 function filtrarTabelaTurma() {
-  const filtroEsc = document.getElementById('filtroTurmaEscola').value;
+  const filtroEscLocal = document.getElementById('filtroTurmaEscola').value;
   const tbodyTurma = document.querySelector('#tabelaRelatorioTurma tbody');
   tbodyTurma.innerHTML = '';
-  const lista = (window._gruposTurmaCache || []).filter(function(g){ return !filtroEsc || g.escola === filtroEsc; });
+  let lista = (window._gruposTurmaCache || []);
+  if (filtroEscLocal) lista = lista.filter(function(g){ return g.escola === filtroEscLocal; });
+  if (filtrosAdmin.escola) lista = lista.filter(function(g){ return g.escola === filtrosAdmin.escola; });
+  if (filtrosAdmin.turma) lista = lista.filter(function(g){ return g.turma === filtrosAdmin.turma; });
+  if (filtrosAdmin.serie) lista = lista.filter(function(g){ return g.serie === filtrosAdmin.serie; });
+  if (filtrosAdmin.disciplina) lista = lista.filter(function(g){ return g.disciplina === filtrosAdmin.disciplina; });
+
   lista.forEach(function(g) {
     const media = (g.acertos / g.qtd).toFixed(1);
     const pct = g.totalPossivel ? Math.round((g.acertos / g.totalPossivel) * 100) : 0;
     tbodyTurma.innerHTML += '<tr><td class="fw-semibold">' + g.escola + '</td><td class="text-center"><strong>' + g.turma + '</strong></td><td class="text-center">' + g.serie + '</td><td class="text-center">' + g.disciplina + '</td><td class="text-center">' + g.qtd + '</td><td class="text-center">' + g.acertos + '/' + g.totalPossivel + '</td><td class="text-center">' + media + '</td><td class="text-center"><span class="badge ' + (pct >= 70 ? 'bg-success' : (pct >= 50 ? 'bg-warning text-dark' : 'bg-danger')) + '">' + pct + '%</span></td></tr>';
   });
+  if (lista.length === 0) {
+    tbodyTurma.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-3">Nenhum registro com os filtros aplicados.</td></tr>';
+  }
 }
 
 function getDadosFiltradosQuestoes() {
@@ -1729,9 +1813,11 @@ function renderChart(id, type, labels, datasets) {
   charts[id] = new Chart(ctx, { type: type, data: { labels: labels, datasets: datasets }, options: { responsive: true, maintainAspectRatio: false } });
 }
 
+/* ✨ exportarXLSX respeita filtros admin */
 function exportarXLSX() {
-  if (!dadosGlobais.length) { toastWarn('Sem dados.'); return; }
-  const dadosComAcertos = dadosGlobais.map(function(r) {
+  const dados = getDadosFiltradosAdmin();
+  if (!dados.length) { toastWarn('Sem dados para os filtros aplicados.'); return; }
+  const dadosComAcertos = dados.map(function(r) {
     const info = contarAcertosRegistro(r);
     const pct = info.maxQ > 0 ? Math.round((info.acertosRegistro / info.maxQ) * 100) + '%' : '0%';
     return Object.assign({}, r, { Acertos: info.acertosRegistro, Total_Questoes: info.maxQ, Percentual: pct });
@@ -1742,13 +1828,22 @@ function exportarXLSX() {
   XLSX.writeFile(wb, 'avaliacao.xlsx');
 }
 
+/* ✨ exportarPDFEscola respeita filtros admin */
 function exportarPDFEscola() {
-  if (!dadosGlobais.length) { toastWarn('Sem dados.'); return; }
+  const dadosFiltrados = getDadosFiltradosAdmin();
+  if (!dadosFiltrados.length) { toastWarn('Sem dados para os filtros aplicados.'); return; }
   const jsPDF = window.jspdf.jsPDF;
   const doc = new jsPDF('landscape');
   doc.setFontSize(16); doc.text('Relatório por Escola', 14, 20);
+  doc.setFontSize(9);
+  const resumo = [];
+  if (filtrosAdmin.escola) resumo.push('Escola: ' + filtrosAdmin.escola);
+  if (filtrosAdmin.turma) resumo.push('Turma: ' + filtrosAdmin.turma);
+  if (filtrosAdmin.serie) resumo.push('Série: ' + filtrosAdmin.serie);
+  if (filtrosAdmin.disciplina) resumo.push('Disciplina: ' + filtrosAdmin.disciplina);
+  doc.text('Filtros: ' + (resumo.length ? resumo.join(' | ') : 'Nenhum'), 14, 26);
   const grupos = {};
-  dadosGlobais.forEach(function(r) {
+  dadosFiltrados.forEach(function(r) {
     const info = contarAcertosRegistro(r);
     if (!grupos[r.Escola]) grupos[r.Escola] = { turmas: new Set(), qtd: 0, acertos: 0, totalPossivel: 0 };
     grupos[r.Escola].turmas.add(r.Turma + '|' + r.Serie);
@@ -1768,13 +1863,29 @@ function exportarPDFEscola() {
   toastOk('PDF gerado!');
 }
 
+/* ✨ exportarPDFTurma respeita filtros admin + local */
 function exportarPDFTurma() {
-  if (!dadosGlobais.length) { toastWarn('Sem dados.'); return; }
+  const dadosFiltrados = getDadosFiltradosAdmin();
+  if (!dadosFiltrados.length) { toastWarn('Sem dados para os filtros aplicados.'); return; }
   const jsPDF = window.jspdf.jsPDF;
   const doc = new jsPDF('landscape');
   doc.setFontSize(16); doc.text('Relatório por Turma', 14, 20);
-  const filtroEsc = document.getElementById('filtroTurmaEscola').value;
-  const lista = (window._gruposTurmaCache || []).filter(function(g){ return !filtroEsc || g.escola === filtroEsc; });
+  doc.setFontSize(9);
+  const resumo = [];
+  if (filtrosAdmin.escola) resumo.push('Escola: ' + filtrosAdmin.escola);
+  if (filtrosAdmin.turma) resumo.push('Turma: ' + filtrosAdmin.turma);
+  if (filtrosAdmin.serie) resumo.push('Série: ' + filtrosAdmin.serie);
+  if (filtrosAdmin.disciplina) resumo.push('Disciplina: ' + filtrosAdmin.disciplina);
+  doc.text('Filtros: ' + (resumo.length ? resumo.join(' | ') : 'Nenhum'), 14, 26);
+
+  const filtroEscLocal = document.getElementById('filtroTurmaEscola').value;
+  let lista = (window._gruposTurmaCache || []).slice();
+  if (filtroEscLocal) lista = lista.filter(function(g){ return g.escola === filtroEscLocal; });
+  if (filtrosAdmin.escola) lista = lista.filter(function(g){ return g.escola === filtrosAdmin.escola; });
+  if (filtrosAdmin.turma) lista = lista.filter(function(g){ return g.turma === filtrosAdmin.turma; });
+  if (filtrosAdmin.serie) lista = lista.filter(function(g){ return g.serie === filtrosAdmin.serie; });
+  if (filtrosAdmin.disciplina) lista = lista.filter(function(g){ return g.disciplina === filtrosAdmin.disciplina; });
+
   const colunas = ['Escola', 'Turma', 'Série', 'Disciplina', 'Alunos', 'Acertos/Itens', 'Média', '%'];
   const linhas = lista.map(function(g) {
     const media = (g.acertos / g.qtd).toFixed(1);
