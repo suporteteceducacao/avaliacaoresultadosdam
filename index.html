@@ -99,6 +99,7 @@
   .badge-nota.nota-alta { background: #bbf7d0; color: #064e3b; border: 1px solid #10b981; }
   .badge-nota.nota-media { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
   .badge-nota.nota-baixa { background: #fecaca; color: #7f1d1d; border: 1px solid #ef4444; }
+  .badge-nota.autosave-pending { background: #fef3c7 !important; color: #92400e !important; border: 1px solid #f59e0b !important; }
 
   .item-opt-badge { display: inline-block; min-width: 54px; padding: .2rem .4rem; border-radius: .35rem; font-weight: 700; font-size: .8rem; background: rgba(100,116,139,.12); color: var(--text); }
   .item-opt-badge.is-gabarito { background: #d1fae5; color: #065f46; border: 1.5px solid #10b981; }
@@ -115,7 +116,6 @@
   .accessibility-bar button { background: rgba(255,255,255,0.14); border: none; color: #fff; padding: .2rem .55rem; border-radius: .35rem; cursor: pointer; transition: background .2s; }
   .accessibility-bar button:hover { background: rgba(255,255,255,0.28); }
 
-  /* ✨ NOVO: indicador de conexão */
   .conn-indicator { display: inline-flex; align-items: center; gap: .35rem; font-size: .72rem; padding: .2rem .5rem; border-radius: .3rem; background: rgba(255,255,255,.08); }
   .conn-dot { width: 8px; height: 8px; border-radius: 50%; background: #64748b; }
   .conn-dot.online { background: #10b981; box-shadow: 0 0 8px #10b981; }
@@ -123,12 +123,15 @@
   .conn-dot.testing { background: #f59e0b; animation: pulse 1s infinite; }
   @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
 
-  /* ✨ NOVO: controles de linha */
   .row-controls { display: flex; gap: .4rem; align-items: center; background: var(--card-bg); padding: .5rem .75rem; border-radius: .5rem; border: 1px solid var(--border); }
   .row-controls button { width: 34px; height: 34px; border-radius: .4rem; border: 1px solid var(--border); background: var(--card-bg); color: var(--text); font-weight: 800; cursor: pointer; transition: all .15s; }
   .row-controls button:hover:not(:disabled) { background: var(--primary); color: #fff; border-color: var(--primary); }
   .row-controls button:disabled { opacity: .4; cursor: not-allowed; }
   .row-controls span { font-weight: 700; font-size: .88rem; min-width: 100px; text-align: center; }
+
+  .autosave-badge { cursor: pointer; user-select: none; font-size: .78rem; padding: .3rem .65rem; border-radius: .4rem; border: none; transition: all .15s; }
+  .autosave-badge.on { background: #10b981; color: #fff; }
+  .autosave-badge.off { background: #64748b; color: #fff; }
 
   @media (max-width: 768px) {
     .mobile-menu-btn { display: flex; }
@@ -171,7 +174,7 @@
         <i class="bi bi-grid-3x3-gap-fill"></i>
       </div>
       <h3 class="h4 fw-bold mb-2">Inserir Respostas</h3>
-      <p class="text-muted mb-0">Digitação contínua (1=A, 2=B, 3=C, 4=D) com cálculo automático de acertos</p>
+      <p class="text-muted mb-0">Digitação contínua (1=A, 2=B, 3=C, 4=D) com salvamento automático</p>
     </button>
     <button class="home-card" onclick="solicitarLogin()">
       <div class="icon-wrap" style="background: linear-gradient(135deg, #f59e0b, #d97706)">
@@ -288,10 +291,15 @@
               Apenas <strong>1, 2, 3, 4</strong> são aceitos.
               <span class="badge bg-success">Verde = Acerto</span> | <span class="badge bg-danger">Vermelho = Erro</span>.
             </span>
-            <div class="row-controls">
-              <button type="button" onclick="alterarLinhas(-1)" title="Remover 1 linha" aria-label="Remover uma linha"><i class="bi bi-dash-lg"></i></button>
-              <span id="totalLinhasLabel">35 linhas</span>
-              <button type="button" onclick="alterarLinhas(1)" title="Adicionar 1 linha" aria-label="Adicionar uma linha"><i class="bi bi-plus-lg"></i></button>
+            <div class="d-flex gap-2 align-items-center flex-wrap">
+              <button type="button" class="autosave-badge on" id="autoSaveBtn" onclick="toggleAutoSave()" title="Alternar salvamento automático">
+                <i class="bi bi-cloud-check-fill"></i> Auto-salvar ON
+              </button>
+              <div class="row-controls">
+                <button type="button" onclick="alterarLinhas(-1)" title="Remover 1 linha" aria-label="Remover uma linha"><i class="bi bi-dash-lg"></i></button>
+                <span id="totalLinhasLabel">35 linhas</span>
+                <button type="button" onclick="alterarLinhas(1)" title="Adicionar 1 linha" aria-label="Adicionar uma linha"><i class="bi bi-plus-lg"></i></button>
+              </div>
             </div>
           </div>
 
@@ -314,6 +322,9 @@
             </button>
             <button class="btn btn-outline-secondary fw-bold" onclick="limparNaoSalvos()">
               <i class="bi bi-eraser"></i> Limpar Não Salvos
+            </button>
+            <button class="btn btn-danger fw-bold ms-auto" onclick="excluirTudo()">
+              <i class="bi bi-trash-fill"></i> Excluir Tudo (Reiniciar)
             </button>
           </div>
         </section>
@@ -441,9 +452,6 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.0/dist/sweetalert2.all.min.js"></script>
 
 <script>
-/* ============================================================
-   CONFIGURAÇÃO
-   ============================================================ */
 const CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbwlE8JzB5ihDWwFGCzhwo_BAk4JH352RaG4xxZkMEM5V1aCfH7pTo0B_RgSS28E8oKvbw/exec',
   LINHAS_PADRAO: 35,
@@ -451,6 +459,7 @@ const CONFIG = {
   LINHAS_MIN: 1,
   MAX_TENTATIVAS_API: 3,
   TIMEOUT_API_MS: 45000,
+  AUTOSAVE_DELAY_MS: 1500,
   ESCOLAS: [
     'ADAUTO BEZERRA EMEF CEL', 'ADAUTO FERREIRA LIMA EMEIEF', 'ALMIR FREITAS DUTRA EMEIEF PREFEITO',
     'ANA BEATRIZ MACEDO TAVARES MARQUES EMEF ESTUDANTE', 'ANTONIO DE ALBUQUERQUE SOUSA FILHO EMEIEF',
@@ -480,9 +489,10 @@ const CONFIG = {
 };
 
 const STORAGE = {
-  FILTROS: 'aval_v5_filtros',
-  HISTORICO: 'aval_v5_hist',
-  LINHAS: 'aval_v5_linhas'
+  FILTROS: 'aval_v6_filtros',
+  HISTORICO: 'aval_v6_hist',
+  LINHAS: 'aval_v6_linhas',
+  AUTOSAVE: 'aval_v6_autosave'
 };
 
 const NUM_PARA_LETRA = { '1': 'A', '2': 'B', '3': 'C', '4': 'D' };
@@ -497,6 +507,9 @@ let charts = {};
 let autenticado = false;
 let totalLinhasAtual = CONFIG.LINHAS_PADRAO;
 let statusConexao = 'testing';
+let autoSaveAtivo = true;
+let autoSaveTimers = {};
+let salvandoEmAndamento = {};
 
 /* ============================================================
    UTILITÁRIOS
@@ -573,34 +586,87 @@ function getTotalQuestoes(serieParam) {
 }
 
 /* ============================================================
-   HISTÓRICO (localStorage)
+   AUTO-SAVE
+   ============================================================ */
+function toggleAutoSave() {
+  autoSaveAtivo = !autoSaveAtivo;
+  try { localStorage.setItem(STORAGE.AUTOSAVE, autoSaveAtivo ? '1' : '0'); } catch {}
+  atualizarBotaoAutoSave();
+  toastInfo(autoSaveAtivo ? 'Auto-salvamento ATIVADO' : 'Auto-salvamento DESATIVADO');
+}
+
+function atualizarBotaoAutoSave() {
+  const btn = document.getElementById('autoSaveBtn');
+  if (!btn) return;
+  if (autoSaveAtivo) {
+    btn.className = 'autosave-badge on';
+    btn.innerHTML = '<i class="bi bi-cloud-check-fill"></i> Auto-salvar ON';
+  } else {
+    btn.className = 'autosave-badge off';
+    btn.innerHTML = '<i class="bi bi-cloud-slash"></i> Auto-salvar OFF';
+  }
+}
+
+function agendarAutoSave(rowIdx) {
+  if (!autoSaveAtivo) return;
+  if (!filtrosCompletos()) return;
+  if (autoSaveTimers[rowIdx]) clearTimeout(autoSaveTimers[rowIdx]);
+  autoSaveTimers[rowIdx] = setTimeout(function () {
+    delete autoSaveTimers[rowIdx];
+    const tr = document.querySelector(`#tbodyRespostas tr[data-row-idx="${rowIdx}"]`);
+    if (!tr) return;
+    if (tr.classList.contains('row-saved') && !tr.classList.contains('row-editing')) return;
+    if (salvandoEmAndamento[rowIdx]) return;
+    const totalQ = getTotalQuestoes();
+    const preenchidas = [...tr.querySelectorAll('.cell-q')].filter(function (i) { return String(i.value).trim() !== ''; }).length;
+    if (preenchidas < totalQ) return;
+    salvarLinha(rowIdx, { automatico: true });
+  }, CONFIG.AUTOSAVE_DELAY_MS);
+}
+
+function cancelarAutoSave(rowIdx) {
+  if (autoSaveTimers[rowIdx]) {
+    clearTimeout(autoSaveTimers[rowIdx]);
+    delete autoSaveTimers[rowIdx];
+  }
+}
+
+function cancelarTodosAutoSaves() {
+  Object.keys(autoSaveTimers).forEach(function (k) { clearTimeout(autoSaveTimers[k]); });
+  autoSaveTimers = {};
+}
+
+function atualizarStatusAutoSave(rowIdx, msg, cor) {
+  const span = document.getElementById('nota-' + rowIdx);
+  if (!span) return;
+  if (cor === 'salvando') {
+    span.classList.add('autosave-pending');
+    span.setAttribute('data-autosave', 'pendente');
+  } else {
+    span.classList.remove('autosave-pending');
+    span.removeAttribute('data-autosave');
+  }
+}
+
+/* ============================================================
+   HISTÓRICO
    ============================================================ */
 function registrarOperacao(tipo, msg, sucesso, detalhes) {
   try {
     const h = JSON.parse(localStorage.getItem(STORAGE.HISTORICO) || '[]');
     h.unshift({
-      tipo: tipo,
-      msg: msg,
-      sucesso: !!sucesso,
-      ts: new Date().toISOString(),
-      detalhes: detalhes || {}
+      tipo: tipo, msg: msg, sucesso: !!sucesso, ts: new Date().toISOString(), detalhes: detalhes || {}
     });
     localStorage.setItem(STORAGE.HISTORICO, JSON.stringify(h.slice(0, 100)));
-  } catch (e) { /* localStorage pode estar cheio */ }
+  } catch (e) {}
 }
 
 function verHistorico() {
   let h = [];
   try { h = JSON.parse(localStorage.getItem(STORAGE.HISTORICO) || '[]'); } catch {}
-
   if (!h.length) {
-    return Swal.fire({
-      icon: 'info', title: 'Sem histórico',
-      text: 'Nenhuma operação registrada neste navegador ainda.',
-      confirmButtonText: 'Fechar'
-    });
+    return Swal.fire({ icon: 'info', title: 'Sem histórico', text: 'Nenhuma operação registrada ainda.', confirmButtonText: 'Fechar' });
   }
-
   const linhas = h.slice(0, 30).map(function (op) {
     const d = new Date(op.ts).toLocaleString('pt-BR');
     const icon = op.sucesso ? '✅' : '❌';
@@ -611,20 +677,15 @@ function verHistorico() {
       <td style="font-size:.72rem;color:#64748b">${op.msg || ''}</td>
     </tr>`;
   }).join('');
-
   Swal.fire({
-    icon: 'info',
-    title: 'Histórico de Envios',
-    html: `
-      <div style="max-height:400px;overflow:auto;text-align:left">
-        <table class="table table-sm" style="font-size:.8rem">
-          <thead><tr><th>Data/Hora</th><th>Operação</th><th>Detalhe</th></tr></thead>
-          <tbody>${linhas}</tbody>
-        </table>
-      </div>
-      <p class="small text-muted mt-2 mb-0">Mostrando as 30 operações mais recentes neste navegador.</p>`,
-    width: 700,
-    confirmButtonText: 'Fechar'
+    icon: 'info', title: 'Histórico de Envios',
+    html: `<div style="max-height:400px;overflow:auto;text-align:left">
+      <table class="table table-sm" style="font-size:.8rem">
+        <thead><tr><th>Data/Hora</th><th>Operação</th><th>Detalhe</th></tr></thead>
+        <tbody>${linhas}</tbody>
+      </table></div>
+      <p class="small text-muted mt-2 mb-0">30 operações mais recentes neste navegador.</p>`,
+    width: 700, confirmButtonText: 'Fechar'
   });
 }
 
@@ -635,8 +696,8 @@ function setConexao(estado, texto) {
   statusConexao = estado;
   const dot = document.getElementById('connDot');
   const txt = document.getElementById('connText');
-  if (dot) { dot.className = 'conn-dot ' + estado; }
-  if (txt) { txt.textContent = texto || (estado === 'online' ? 'Online' : estado === 'offline' ? 'Offline' : 'Verificando...'); }
+  if (dot) dot.className = 'conn-dot ' + estado;
+  if (txt) txt.textContent = texto || (estado === 'online' ? 'Online' : estado === 'offline' ? 'Offline' : 'Verificando...');
 }
 
 async function pingServidor() {
@@ -656,21 +717,16 @@ async function pingServidor() {
    API COM RETRY
    ============================================================ */
 async function apiOnce(action, payload) {
-  const body = JSON.stringify({ action, ...payload });
+  const body = JSON.stringify({ action: action, ...payload });
   const controller = new AbortController();
-  const to = setTimeout(() => controller.abort(), CONFIG.TIMEOUT_API_MS);
-
+  const to = setTimeout(function(){ controller.abort(); }, CONFIG.TIMEOUT_API_MS);
   try {
     const res = await fetch(CONFIG.API_URL, {
-      method: 'POST',
-      redirect: 'follow',
-      cache: 'no-store',
+      method: 'POST', redirect: 'follow', cache: 'no-store',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: body,
-      signal: controller.signal
+      body: body, signal: controller.signal
     });
     clearTimeout(to);
-
     if (!res.ok) throw new Error('HTTP ' + res.status + ' ' + (res.statusText || ''));
     const text = await res.text();
     if (/^\s*<(!doctype|html)/i.test(text)) {
@@ -685,7 +741,8 @@ async function apiOnce(action, payload) {
   }
 }
 
-async function api(action, payload = {}) {
+async function api(action, payload) {
+  payload = payload || {};
   let ultimoErro;
   for (let tentativa = 1; tentativa <= CONFIG.MAX_TENTATIVAS_API; tentativa++) {
     try {
@@ -697,9 +754,8 @@ async function api(action, payload = {}) {
       const deveRetentar = /Failed to fetch|Sistema ocupado|timeout|HTTP 5|Tente novamente/i.test(err.message || '');
       if (!deveRetentar || tentativa === CONFIG.MAX_TENTATIVAS_API) break;
       const delay = 1200 * Math.pow(2, tentativa - 1) + Math.random() * 400;
-      console.warn('[api] tentativa ' + tentativa + ' falhou (' + err.message + '), retry em ' + Math.round(delay) + 'ms');
       setConexao('testing', 'Tentando... ' + tentativa + '/' + CONFIG.MAX_TENTATIVAS_API);
-      await new Promise(r => setTimeout(r, delay));
+      await new Promise(function(r){ setTimeout(r, delay); });
     }
   }
   setConexao('offline', 'Offline');
@@ -707,7 +763,7 @@ async function api(action, payload = {}) {
 }
 
 /* ============================================================
-   PERSISTÊNCIA DE FILTROS (F5 restaura)
+   PERSISTÊNCIA
    ============================================================ */
 function salvarFiltros() {
   try { localStorage.setItem(STORAGE.FILTROS, JSON.stringify(getFiltros())); } catch {}
@@ -742,10 +798,10 @@ function restaurarLinhas() {
    TOASTS + LOADING
    ============================================================ */
 const Toast = Swal.mixin({ toast: true, position: 'top-end', showConfirmButton: false, timer: 2200, timerProgressBar: true });
-const toastOk   = m => Toast.fire({ icon: 'success', title: m });
-const toastErr  = m => Toast.fire({ icon: 'error',   title: m });
-const toastWarn = m => Toast.fire({ icon: 'warning', title: m });
-const toastInfo = m => Toast.fire({ icon: 'info',    title: m });
+const toastOk   = function(m){ Toast.fire({ icon: 'success', title: m }); };
+const toastErr  = function(m){ Toast.fire({ icon: 'error',   title: m }); };
+const toastWarn = function(m){ Toast.fire({ icon: 'warning', title: m }); };
+const toastInfo = function(m){ Toast.fire({ icon: 'info',    title: m }); };
 
 function setLoading(on, texto) {
   if (texto) document.getElementById('loadingText').textContent = texto;
@@ -758,13 +814,13 @@ function setLoading(on, texto) {
 function processarWorkbookGabarito(workbook) {
   const novoGabarito = {};
   let totalItens = 0;
-  workbook.SheetNames.forEach(sheetName => {
+  workbook.SheetNames.forEach(function(sheetName) {
     const ws = workbook.Sheets[sheetName];
     const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
     const etapaSheet = normalizarEtapaCanon(sheetName);
-    rows.forEach(row => {
+    rows.forEach(function(row) {
       let etapaVal = '', compVal = '', questaoVal = '', gabVal = '';
-      Object.keys(row).forEach(col => {
+      Object.keys(row).forEach(function(col) {
         const c = normalizarChave(col);
         if (c.includes('ETAPA') || c.includes('SERIE') || c.includes('ANO')) etapaVal = row[col];
         else if (c.includes('COMPONENTE') || c.includes('COMPONETE') || c.includes('COMPOENTE') || c.includes('DISCIPLINA') || c.includes('MATERIA')) compVal = row[col];
@@ -774,7 +830,7 @@ function processarWorkbookGabarito(workbook) {
       const etapaCanon = etapaVal ? normalizarEtapaCanon(etapaVal) : etapaSheet;
       let compCanon = compVal ? normalizarDisciplinaCanon(compVal) : '';
       if (!compCanon) {
-        Object.values(row).forEach(v => {
+        Object.values(row).forEach(function(v) {
           const s = normalizarChave(v);
           if (!compCanon && (s.includes('PORTUGUES') || s === 'LP')) compCanon = 'PORTUGUES';
           if (!compCanon && s.includes('MATEMATIC')) compCanon = 'MATEMATICA';
@@ -793,11 +849,11 @@ function processarWorkbookGabarito(workbook) {
   });
   if (totalItens > 0) {
     GABARITOS = novoGabarito;
-    document.getElementById('statusGabarito').innerHTML = `<i class="bi bi-check-circle-fill text-success"></i> Gabarito ativo (${totalItens} itens)`;
+    document.getElementById('statusGabarito').innerHTML = '<i class="bi bi-check-circle-fill text-success"></i> Gabarito ativo (' + totalItens + ' itens)';
     atualizarBadgeGabaritoFiltro();
     recalcularTodasLinhas();
   } else {
-    document.getElementById('statusGabarito').innerHTML = `<i class="bi bi-exclamation-triangle-fill text-warning"></i> Gabarito lido, 0 itens válidos.`;
+    document.getElementById('statusGabarito').innerHTML = '<i class="bi bi-exclamation-triangle-fill text-warning"></i> Gabarito lido, 0 itens válidos.';
   }
   return totalItens;
 }
@@ -811,8 +867,7 @@ async function carregarGabaritoAutomatico() {
     const qtd = processarWorkbookGabarito(workbook);
     if (qtd === 0) throw new Error('Nenhuma questão válida');
   } catch (err) {
-    console.warn('Gabarito:', err.message);
-    document.getElementById('statusGabarito').innerHTML = `<i class="bi bi-exclamation-triangle-fill text-warning"></i> Gabarito não carregado`;
+    document.getElementById('statusGabarito').innerHTML = '<i class="bi bi-exclamation-triangle-fill text-warning"></i> Gabarito não carregado';
     atualizarBadgeGabaritoFiltro();
   }
 }
@@ -825,14 +880,14 @@ function atualizarBadgeGabaritoFiltro() {
   if (!serie || !disc) { badge.innerHTML = ''; return; }
   const gabMap = getGabaritoAtivo(serie, disc);
   const qtd = Object.keys(gabMap).length;
-  if (qtd > 0) badge.innerHTML = `<span class="badge bg-success"><i class="bi bi-check-circle-fill"></i> Gabarito (${qtd} questões)</span>`;
-  else badge.innerHTML = `<span class="badge bg-danger"><i class="bi bi-exclamation-octagon-fill"></i> Sem gabarito</span>`;
+  if (qtd > 0) badge.innerHTML = '<span class="badge bg-success"><i class="bi bi-check-circle-fill"></i> Gabarito (' + qtd + ' questões)</span>';
+  else badge.innerHTML = '<span class="badge bg-danger"><i class="bi bi-exclamation-octagon-fill"></i> Sem gabarito</span>';
 }
 
 /* ============================================================
    INIT
    ============================================================ */
-document.addEventListener('DOMContentLoaded', async () => {
+document.addEventListener('DOMContentLoaded', async function() {
   document.getElementById('anoAtual').textContent = new Date().getFullYear();
   popularSelect('selEscola', CONFIG.ESCOLAS);
   popularSelect('selTurma', CONFIG.TURMAS);
@@ -844,12 +899,16 @@ document.addEventListener('DOMContentLoaded', async () => {
   popularSelect('relQSerie', CONFIG.SERIES);
   popularSelect('relQDisciplina', CONFIG.DISCIPLINAS);
 
-  // ✨ Restaura total de linhas
+  // Restaura preferências
   totalLinhasAtual = restaurarLinhas();
+  const savedAutoSave = localStorage.getItem(STORAGE.AUTOSAVE);
+  autoSaveAtivo = savedAutoSave === null ? true : savedAutoSave === '1';
+  atualizarBotaoAutoSave();
   atualizarLabelLinhas();
 
-  ['selEscola', 'selTurma', 'selDisciplina', 'selSerie'].forEach(id => {
-    document.getElementById(id).addEventListener('change', () => {
+  ['selEscola', 'selTurma', 'selDisciplina', 'selSerie'].forEach(function(id) {
+    document.getElementById(id).addEventListener('change', function() {
+      cancelarTodosAutoSaves();
       montarCabecalhoTabela();
       atualizarBadgeGabaritoFiltro();
       salvarFiltros();
@@ -860,15 +919,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   montarCabecalhoTabela();
   renderizarTabela([]);
 
-  // ✨ Restaura filtros salvos (F5 não reinicia)
   const tinhaFiltros = restaurarFiltros();
   await carregarGabaritoAutomatico();
-
-  // ✨ Ping inicial para indicar status de conexão
   await pingServidor();
 
   if (tinhaFiltros) {
-    // Volta direto para a tela de inserção com dados carregados
     abrirSecao('insercao');
     await carregarDadosFiltro(false);
     toastInfo('Sessão restaurada — dados carregados.');
@@ -878,7 +933,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 function popularSelect(id, lista) {
   const el = document.getElementById(id);
   if (!el) return;
-  lista.forEach(item => {
+  lista.forEach(function(item) {
     const opt = document.createElement('option');
     opt.value = item; opt.textContent = item;
     el.appendChild(opt);
@@ -894,18 +949,8 @@ function getFiltros() {
   };
 }
 
-function getChaveFiltro(f) { return `${f.escola}|${f.turma}|${f.disciplina}|${f.serie}`; }
+function getChaveFiltro(f) { return f.escola + '|' + f.turma + '|' + f.disciplina + '|' + f.serie; }
 function filtrosCompletos() { const f = getFiltros(); return Boolean(f.escola && f.turma && f.disciplina && f.serie); }
-
-function calcularTotalLinhas(registros) {
-  if (!Array.isArray(registros)) return totalLinhasAtual;
-  const maxNum = registros.reduce((mx, r) => {
-    const n = r && r.Estudante ? parseInt(r.Estudante, 10) || 0 : 0;
-    return Math.max(mx, n);
-  }, 0);
-  // ✨ Não ultrapassa LINHAS_MAX automaticamente
-  return Math.min(CONFIG.LINHAS_MAX, Math.max(totalLinhasAtual, maxNum + 2, registros.length + 2));
-}
 
 function toggleSidebar() {
   const sb = document.getElementById('sidebar');
@@ -925,15 +970,15 @@ function abrirSecao(secao) {
   document.getElementById('tabAdmItem').classList.toggle('d-none', !autenticado);
   document.getElementById('btnSair').classList.toggle('d-none', !autenticado);
   document.getElementById('btnExportar').classList.toggle('d-none', !autenticado);
-  setTimeout(() => {
+  setTimeout(function() {
     const target = secao === 'acompanhar' ? '#tab-gerenciamento' : '#tab-insercao';
-    const btn = document.querySelector(`[data-bs-target="${target}"]`);
+    const btn = document.querySelector('[data-bs-target="' + target + '"]');
     if (btn) btn.click();
   }, 30);
 }
 
 function voltarHome() { showView('home'); document.getElementById('sidebar').classList.remove('mobile-open'); }
-function solicitarLogin() { if (autenticado) { abrirSecao('acompanhar'); return; } showView('login'); setTimeout(() => document.getElementById('loginUser').focus(), 100); }
+function solicitarLogin() { if (autenticado) { abrirSecao('acompanhar'); return; } showView('login'); setTimeout(function(){ document.getElementById('loginUser').focus(); }, 100); }
 
 function fazerLogin(e) {
   e.preventDefault();
@@ -971,57 +1016,47 @@ function alternarFonte() { document.body.classList.toggle('font-dyslexia'); }
 function atualizarLabelLinhas() {
   const lbl = document.getElementById('totalLinhasLabel');
   if (lbl) lbl.textContent = totalLinhasAtual + ' linha' + (totalLinhasAtual !== 1 ? 's' : '');
+  document.querySelectorAll('.row-controls button').forEach(function (btn, i) {
+    btn.disabled = (i === 0) ? totalLinhasAtual <= CONFIG.LINHAS_MIN : totalLinhasAtual >= CONFIG.LINHAS_MAX;
+  });
 }
 
 function alterarLinhas(delta) {
   const novo = totalLinhasAtual + delta;
-  if (novo < CONFIG.LINHAS_MIN) return toastWarn('Mínimo de ' + CONFIG.LINHAS_MIN + ' linha');
-  if (novo > CONFIG.LINHAS_MAX) return toastWarn('Máximo de ' + CONFIG.LINHAS_MAX + ' linhas');
-
+  if (novo < CONFIG.LINHAS_MIN || novo > CONFIG.LINHAS_MAX) return;
   const tbody = document.getElementById('tbodyRespostas');
   if (delta > 0) {
-    for (let k = 0; k < delta; k++) {
-      tbody.appendChild(criarLinha(totalLinhasAtual + k, null));
-    }
+    for (let k = 0; k < delta; k++) tbody.appendChild(criarLinha(totalLinhasAtual + k, null));
   } else {
-    // Remove apenas linhas vazias do fim
     let removidas = 0;
     while (removidas < Math.abs(delta)) {
       const last = tbody.lastElementChild;
       if (!last) break;
-      if (last.classList.contains('row-saved')) break; // não remove linha salva
+      if (last.classList.contains('row-saved')) break;
       last.remove();
       removidas++;
     }
-    if (removidas < Math.abs(delta)) {
-      toastWarn('Não é possível remover linhas já salvas. Use "Excluir" na linha.');
-      return;
-    }
+    if (removidas < Math.abs(delta)) return;
   }
   totalLinhasAtual = tbody.children.length;
   atualizarLabelLinhas();
   salvarLinhas(totalLinhasAtual);
-  toastOk('Total: ' + totalLinhasAtual + ' linha' + (totalLinhasAtual !== 1 ? 's' : ''));
+  atualizarProgresso(registrosAtuais.length);
 }
 
 /* ============================================================
    CARREGAR DADOS
    ============================================================ */
-async function carregarDadosFiltro(forcarServidor = false) {
+async function carregarDadosFiltro(forcarServidor) {
   const f = getFiltros();
-
   if (!filtrosCompletos()) {
     document.getElementById('textoFiltro').innerHTML = 'Selecione todos os 4 filtros na barra lateral para carregar os registros existentes.';
-    totalLinhasAtual = restaurarLinhas();
-    atualizarLabelLinhas();
     registrosAtuais = [];
     renderizarTabela([]);
     atualizarProgresso(0);
     return;
   }
-
-  document.getElementById('textoFiltro').innerHTML =
-    `<strong>${f.escola}</strong> · Turma <strong>${f.turma}</strong> · <strong>${f.disciplina}</strong> · <strong>${f.serie}</strong>`;
+  document.getElementById('textoFiltro').innerHTML = '<strong>' + f.escola + '</strong> · Turma <strong>' + f.turma + '</strong> · <strong>' + f.disciplina + '</strong> · <strong>' + f.serie + '</strong>';
   const chave = getChaveFiltro(f);
 
   if (!forcarServidor && Array.isArray(cacheFiltros[chave])) {
@@ -1039,10 +1074,9 @@ async function carregarDadosFiltro(forcarServidor = false) {
     registrosAtuais = Array.isArray(resp.data) ? resp.data : [];
     cacheFiltros[chave] = registrosAtuais;
 
-    // ✨ Calcula linhas necessárias (dentro do limite máximo)
     const necessarias = Math.min(CONFIG.LINHAS_MAX,
       Math.max(totalLinhasAtual, registrosAtuais.length + 2,
-        registrosAtuais.reduce((mx, r) => Math.max(mx, parseInt(r.Estudante, 10) || 0), 0) + 2));
+        registrosAtuais.reduce(function(mx, r){ return Math.max(mx, parseInt(r.Estudante, 10) || 0); }, 0) + 2));
     if (necessarias > totalLinhasAtual) {
       totalLinhasAtual = necessarias;
       salvarLinhas(totalLinhasAtual);
@@ -1051,37 +1085,31 @@ async function carregarDadosFiltro(forcarServidor = false) {
 
     renderizarTabela(registrosAtuais);
     atualizarProgresso(registrosAtuais.length);
-    document.getElementById('statusApi').innerHTML =
-      `<i class="bi bi-circle-fill text-success"></i> Sincronizado (${resp.source || f.serie})`;
+    document.getElementById('statusApi').innerHTML = '<i class="bi bi-circle-fill text-success"></i> Sincronizado (' + (resp.source || f.serie) + ')';
   } catch (err) {
-    console.error('[carregarDadosFiltro]', err);
-    document.getElementById('statusApi').innerHTML = `<i class="bi bi-circle-fill text-danger"></i> Erro`;
+    document.getElementById('statusApi').innerHTML = '<i class="bi bi-circle-fill text-danger"></i> Erro';
     registrosAtuais = [];
     renderizarTabela([]);
     Swal.fire({
-      icon: 'error',
-      title: 'Falha ao buscar dados',
-      html: `<p style="text-align:left;font-size:.9rem">${(err.message || 'Erro desconhecido').replace(/</g,'&lt;')}</p>
-             <p class="small text-muted mt-2 mb-0">O sistema tentou 3 vezes automaticamente. Se o problema persistir, verifique sua conexão e a implantação do Apps Script.</p>`,
-      confirmButtonText: 'Fechar',
-      width: 600
+      icon: 'error', title: 'Falha ao buscar dados',
+      html: '<p style="text-align:left;font-size:.9rem">' + (err.message || '').replace(/</g,'&lt;') + '</p>',
+      confirmButtonText: 'Fechar', width: 600
     });
   } finally {
     setLoading(false);
   }
 }
 
-async function carregarDadosGlobaisAdmin(forcarServidor = false) {
+async function carregarDadosGlobaisAdmin(forcarServidor) {
   if (!forcarServidor && adminCarregado && dadosGlobais.length > 0) { atualizarGerenciamentoCompleto(); return; }
   setLoading(true, 'Consolidando relatórios...');
   try {
-    const resp = await api('all');
+    const resp = await api('all', {});
     if (!resp.success) throw new Error(resp.message || 'Erro ao buscar dados gerais.');
     dadosGlobais = Array.isArray(resp.data) ? resp.data : [];
     adminCarregado = true;
     atualizarGerenciamentoCompleto();
   } catch (e) {
-    console.error(e);
     toastErr('Erro ao carregar dados administrativos: ' + e.message);
   } finally {
     setLoading(false);
@@ -1089,9 +1117,9 @@ async function carregarDadosGlobaisAdmin(forcarServidor = false) {
 }
 
 function atualizarProgresso(enviados) {
-  const meta = CONFIG.LINHAS_PADRAO;
+  const meta = Math.max(1, totalLinhasAtual);
   const pct = Math.min(100, Math.round((enviados / meta) * 100));
-  document.getElementById('progressLabel').textContent = `${enviados} / ${meta} (${pct}%)`;
+  document.getElementById('progressLabel').textContent = enviados + ' / ' + meta + ' (' + pct + '%)';
   document.getElementById('progressBar').style.width = pct + '%';
 }
 
@@ -1101,7 +1129,7 @@ function montarCabecalhoTabela() {
   tr.innerHTML = '<th>#</th>';
   for (let q = 1; q <= totalQ; q++) {
     const th = document.createElement('th');
-    th.textContent = `Q${q}`;
+    th.textContent = 'Q' + q;
     tr.appendChild(th);
   }
   tr.innerHTML += '<th>Acertos (%)</th><th>Ações</th>';
@@ -1109,7 +1137,7 @@ function montarCabecalhoTabela() {
 
 function formatarBadgeNota(el, acertos, totalQ, preenchidas) {
   const pct = totalQ > 0 ? Math.round((acertos / totalQ) * 100) : 0;
-  el.textContent = `${acertos}/${totalQ} (${pct}%)`;
+  el.textContent = acertos + '/' + totalQ + ' (' + pct + '%)';
   el.classList.remove('nota-alta', 'nota-media', 'nota-baixa');
   if ((preenchidas || 0) > 0 || acertos > 0) {
     if (pct >= 70) el.classList.add('nota-alta');
@@ -1124,18 +1152,18 @@ function renderizarTabela(registrosSalvos) {
   tbody.innerHTML = '';
   const frag = document.createDocumentFragment();
   const porNumero = {};
-  const ordenados = [...lista].sort((a, b) => {
+  const ordenados = lista.slice().sort(function(a, b) {
     const ta = a.Timestamp ? new Date(a.Timestamp).getTime() : 0;
     const tb = b.Timestamp ? new Date(b.Timestamp).getTime() : 0;
     return ta - tb;
   });
   const usados = new Set();
-  ordenados.forEach(r => {
+  ordenados.forEach(function(r) {
     const n = parseInt(r.Estudante, 10);
     if (n >= 1 && !usados.has(n)) { porNumero[n - 1] = r; usados.add(n); }
   });
   let proxVaga = 1;
-  ordenados.forEach(r => {
+  ordenados.forEach(function(r) {
     const n = parseInt(r.Estudante, 10);
     if (n >= 1) return;
     while (usados.has(proxVaga)) proxVaga++;
@@ -1157,10 +1185,9 @@ function criarLinha(idx, reg) {
     tr.dataset.id = reg.ID;
     tr.classList.add('row-saved');
   }
-
   const tdNum = document.createElement('td');
   tdNum.textContent = 'Estudante ' + (idx + 1);
-  tdNum.title = `Estudante ${idx + 1}`;
+  tdNum.title = 'Estudante ' + (idx + 1);
   tr.appendChild(tdNum);
 
   let acertos = 0, preenchidas = 0;
@@ -1170,7 +1197,7 @@ function criarLinha(idx, reg) {
     for (let q = 1; q <= totalQ; q++) {
       if (reg['Q' + q] !== undefined && reg['Q' + q] !== '') vals.push(String(reg['Q' + q]).trim());
     }
-    ehBinario = vals.length > 0 && vals.every(v => v === '0' || v === '1');
+    ehBinario = vals.length > 0 && vals.every(function(v){ return v === '0' || v === '1'; });
   }
 
   for (let q = 1; q <= totalQ; q++) {
@@ -1178,8 +1205,7 @@ function criarLinha(idx, reg) {
     const inp = document.createElement('input');
     inp.type = 'text'; inp.inputMode = 'numeric'; inp.maxLength = 1;
     inp.className = 'cell-q'; inp.dataset.q = (q - 1);
-    inp.autocomplete = 'off';
-    inp.spellcheck = false;
+    inp.autocomplete = 'off'; inp.spellcheck = false;
 
     if (reg) {
       const rawVal = reg['Q' + q];
@@ -1189,8 +1215,8 @@ function criarLinha(idx, reg) {
         if (ehBinario) {
           inp.value = strVal;
           inp.dataset.binarioSalvo = strVal;
-          if (strVal === '1') { inp.classList.add('val-1'); acertos++; inp.title = 'Acerto'; }
-          else { inp.classList.add('val-0'); inp.title = 'Erro'; }
+          if (strVal === '1') { inp.classList.add('val-1'); acertos++; }
+          else inp.classList.add('val-0');
         } else {
           const valNum = codificarParaNumero(rawVal);
           if (valNum) {
@@ -1205,9 +1231,9 @@ function criarLinha(idx, reg) {
       inp.readOnly = true;
     }
 
-    inp.addEventListener('keydown', e => onCellKeyDown(e, idx, q - 1));
-    inp.addEventListener('input', e => onCellInput(e, idx, q - 1));
-    inp.addEventListener('beforeinput', e => {
+    inp.addEventListener('keydown', function(e){ onCellKeyDown(e, idx, q - 1); });
+    inp.addEventListener('input', function(e){ onCellInput(e, idx, q - 1); });
+    inp.addEventListener('beforeinput', function(e){
       if (e.data && !/^[1-4]$/.test(e.data)) e.preventDefault();
     });
     td.appendChild(inp);
@@ -1217,16 +1243,16 @@ function criarLinha(idx, reg) {
   const tdNota = document.createElement('td');
   const spanNota = document.createElement('span');
   spanNota.className = 'badge-nota';
-  spanNota.id = `nota-${idx}`;
+  spanNota.id = 'nota-' + idx;
   formatarBadgeNota(spanNota, acertos, totalQ, preenchidas);
   tdNota.appendChild(spanNota);
   tr.appendChild(tdNota);
 
   const tdAcoes = document.createElement('td');
   tdAcoes.innerHTML = reg
-    ? `<button class="btn btn-warning btn-xs py-1 px-1 me-1" onclick="habilitarEdicao(${idx})" title="Editar"><i class="bi bi-pencil"></i></button>
-       <button class="btn btn-danger btn-xs py-1 px-1" onclick="excluirLinha(${idx})" title="Excluir"><i class="bi bi-trash"></i></button>`
-    : `<button class="btn btn-primary btn-xs py-1 px-2" onclick="salvarLinha(${idx})"><i class="bi bi-check-lg"></i> Salvar</button>`;
+    ? '<button class="btn btn-warning btn-xs py-1 px-1 me-1" onclick="habilitarEdicao(' + idx + ')" title="Editar"><i class="bi bi-pencil"></i></button>' +
+      '<button class="btn btn-danger btn-xs py-1 px-1" onclick="excluirLinha(' + idx + ')" title="Excluir"><i class="bi bi-trash"></i></button>'
+    : '<button class="btn btn-primary btn-xs py-1 px-2" onclick="salvarLinha(' + idx + ', {})"><i class="bi bi-check-lg"></i> Salvar</button>';
   tr.appendChild(tdAcoes);
   return tr;
 }
@@ -1237,8 +1263,6 @@ function criarLinha(idx, reg) {
 function onCellKeyDown(e, rowIdx, qIdx) {
   const inp = e.target;
   if (inp.readOnly) return;
-
-  // Navegação
   if (e.key === 'ArrowRight') { e.preventDefault(); focarCelula(rowIdx, qIdx + 1); return; }
   if (e.key === 'ArrowLeft') { e.preventDefault(); focarCelula(rowIdx, qIdx - 1); return; }
   if (e.key === 'ArrowDown' || e.key === 'Enter') { e.preventDefault(); focarCelula(rowIdx + 1, qIdx); return; }
@@ -1246,22 +1270,15 @@ function onCellKeyDown(e, rowIdx, qIdx) {
   if (e.key === 'Backspace' && inp.value === '') { e.preventDefault(); focarCelula(rowIdx, qIdx - 1, true); return; }
   if (e.key === 'Tab' || e.key === 'Shift' || e.key === 'Control' || e.key === 'Alt' || e.key === 'Meta') return;
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-
-  // ✨ Bloqueia qualquer caractere que não seja 1, 2, 3, 4
-  if (e.key.length === 1 && !/^[1-4]$/.test(e.key)) {
-    e.preventDefault();
-  }
+  if (e.key.length === 1 && !/^[1-4]$/.test(e.key)) e.preventDefault();
 }
 
 function onCellInput(e, rowIdx, qIdx) {
   const totalQ = getTotalQuestoes();
   const inp = e.target;
   delete inp.dataset.binarioSalvo;
-
-  // Força apenas 1-4 (por segurança, além do keydown)
   const raw = inp.value.trim();
   const valNum = /^[1-4]$/.test(raw) ? raw : '';
-
   inp.classList.remove('val-0', 'val-1', 'val-neutro');
   inp.removeAttribute('title');
 
@@ -1269,34 +1286,39 @@ function onCellInput(e, rowIdx, qIdx) {
     inp.value = valNum;
     const aval = avaliarRespostaItem(valNum, 'Q' + (qIdx + 1));
     if (aval) {
-      if (aval.acertou === true) { inp.classList.add('val-1'); inp.title = `Acerto: ${aval.numDigitado} (${aval.letraDigitada})`; }
-      else if (aval.acertou === false) { inp.classList.add('val-0'); inp.title = `Erro: ${aval.numDigitado} (${aval.letraDigitada})`; }
-      else { inp.classList.add('val-neutro'); inp.title = `Marcado: ${aval.numDigitado} (${aval.letraDigitada})`; }
+      if (aval.acertou === true) inp.classList.add('val-1');
+      else if (aval.acertou === false) inp.classList.add('val-0');
+      else inp.classList.add('val-neutro');
     }
     recalcularNotaLinha(rowIdx);
+
+    // ✨ AUTO-SAVE: agenda salvamento após preencher a última célula
+    agendarAutoSave(rowIdx);
+
     if (qIdx < totalQ - 1) focarCelula(rowIdx, qIdx + 1);
     else focarCelula(rowIdx + 1, 0);
   } else {
     inp.value = '';
     recalcularNotaLinha(rowIdx);
+    cancelarAutoSave(rowIdx);
   }
 }
 
 function focarCelula(rowIdx, qIdx, voltarLinhaAnterior) {
   const totalQ = getTotalQuestoes();
   if (qIdx < 0 && voltarLinhaAnterior && rowIdx > 0) { rowIdx--; qIdx = totalQ - 1; }
-  const tr = document.querySelector(`#tbodyRespostas tr[data-row-idx="${rowIdx}"]`);
+  const tr = document.querySelector('#tbodyRespostas tr[data-row-idx="' + rowIdx + '"]');
   if (!tr) return;
-  const target = tr.querySelector(`.cell-q[data-q="${qIdx}"]`);
+  const target = tr.querySelector('.cell-q[data-q="' + qIdx + '"]');
   if (target) { target.focus(); target.select(); }
 }
 
 function recalcularNotaLinha(rowIdx) {
   const totalQ = getTotalQuestoes();
-  const tr = document.querySelector(`#tbodyRespostas tr[data-row-idx="${rowIdx}"]`);
+  const tr = document.querySelector('#tbodyRespostas tr[data-row-idx="' + rowIdx + '"]');
   if (!tr) return;
   let soma = 0, preenchidas = 0;
-  tr.querySelectorAll('.cell-q').forEach((c, idx) => {
+  tr.querySelectorAll('.cell-q').forEach(function(c, idx) {
     const valStr = String(c.value).trim();
     if (!valStr) return;
     preenchidas++;
@@ -1307,14 +1329,14 @@ function recalcularNotaLinha(rowIdx) {
       if (aval && aval.acertou === true) soma++;
     }
   });
-  const spanNota = document.getElementById(`nota-${rowIdx}`);
+  const spanNota = document.getElementById('nota-' + rowIdx);
   if (spanNota) formatarBadgeNota(spanNota, soma, totalQ, preenchidas);
 }
 
 function recalcularTodasLinhas() {
-  document.querySelectorAll('#tbodyRespostas tr').forEach(tr => {
+  document.querySelectorAll('#tbodyRespostas tr').forEach(function(tr) {
     const rowIdx = Number(tr.dataset.rowIdx);
-    tr.querySelectorAll('.cell-q').forEach((inp, idx) => {
+    tr.querySelectorAll('.cell-q').forEach(function(inp, idx) {
       if (inp.dataset.binarioSalvo !== undefined) return;
       inp.classList.remove('val-0', 'val-1', 'val-neutro');
       const valNum = codificarParaNumero(inp.value);
@@ -1341,10 +1363,10 @@ function verificarGabaritoAntesDeSalvar() {
 
 function processarRespostasParaSalvar(tr) {
   const totalQ = getTotalQuestoes();
-  const inputs = [...tr.querySelectorAll('.cell-q')];
+  const inputs = [].slice.call(tr.querySelectorAll('.cell-q'));
   const respostasBinarias = [];
   let totalAcertos = 0;
-  inputs.forEach((inp, idx) => {
+  inputs.forEach(function(inp, idx) {
     const qKey = 'Q' + (idx + 1);
     const valStr = String(inp.value).trim();
     if (inp.dataset.binarioSalvo !== undefined) {
@@ -1361,24 +1383,29 @@ function processarRespostasParaSalvar(tr) {
     } else respostasBinarias.push(0);
   });
   const percentual = totalQ > 0 ? Math.round((totalAcertos / totalQ) * 100) : 0;
-  return { respostas: respostasBinarias, totalAcertos, percentual };
+  return { respostas: respostasBinarias, totalAcertos: totalAcertos, percentual: percentual };
 }
 
 function montarPayloadEnvio(filtros, dadosProcessados, idExistente, numeroEstudante) {
-  const { respostas, totalAcertos, percentual } = dadosProcessados;
+  const respostas = dadosProcessados.respostas;
+  const totalAcertos = dadosProcessados.totalAcertos;
+  const percentual = dadosProcessados.percentual;
   const pctFormatado = percentual + '%';
   const camposQuestoes = {};
-  respostas.forEach((bin, idx) => { camposQuestoes['Q' + (idx + 1)] = bin; });
-  return {
-    ...filtros,
-    ...camposQuestoes,
-    Estudante: numeroEstudante,
-    respostas: [...respostas, totalAcertos, pctFormatado],
-    respostasQuestoes: respostas,
-    Acertos: totalAcertos, Total_Acertos: totalAcertos, totalAcertos: totalAcertos,
-    Percentual: pctFormatado, percentual: pctFormatado,
-    ...(idExistente ? { id: idExistente } : {})
-  };
+  respostas.forEach(function(bin, idx) { camposQuestoes['Q' + (idx + 1)] = bin; });
+  const payload = {};
+  Object.keys(filtros).forEach(function(k){ payload[k] = filtros[k]; });
+  Object.keys(camposQuestoes).forEach(function(k){ payload[k] = camposQuestoes[k]; });
+  payload.Estudante = numeroEstudante;
+  payload.respostas = respostas.concat([totalAcertos, pctFormatado]);
+  payload.respostasQuestoes = respostas;
+  payload.Acertos = totalAcertos;
+  payload.Total_Acertos = totalAcertos;
+  payload.totalAcertos = totalAcertos;
+  payload.Percentual = pctFormatado;
+  payload.percentual = pctFormatado;
+  if (idExistente) payload.id = idExistente;
+  return payload;
 }
 
 function sincronizarCacheLocal() {
@@ -1386,16 +1413,17 @@ function sincronizarCacheLocal() {
   if (!filtrosCompletos()) return;
   const chave = getChaveFiltro(f);
   const salvos = [];
-  document.querySelectorAll('#tbodyRespostas tr.row-saved').forEach(tr => {
-    const { respostas, totalAcertos, percentual } = processarRespostasParaSalvar(tr);
+  document.querySelectorAll('#tbodyRespostas tr.row-saved').forEach(function(tr) {
+    const processado = processarRespostasParaSalvar(tr);
     const rowIdx = Number(tr.dataset.rowIdx);
     const obj = {
       ID: tr.dataset.id || 'temp',
       Escola: f.escola, Turma: f.turma, Disciplina: f.disciplina, Serie: f.serie,
       Estudante: rowIdx + 1,
-      Acertos: totalAcertos, Total_Acertos: totalAcertos, Percentual: percentual + '%'
+      Acertos: processado.totalAcertos, Total_Acertos: processado.totalAcertos,
+      Percentual: processado.percentual + '%'
     };
-    respostas.forEach((bin, idx) => { obj['Q' + (idx + 1)] = bin; });
+    processado.respostas.forEach(function(bin, idx) { obj['Q' + (idx + 1)] = bin; });
     salvos.push(obj);
   });
   cacheFiltros[chave] = salvos;
@@ -1407,16 +1435,24 @@ function sincronizarCacheLocal() {
 /* ============================================================
    SALVAR / EDITAR / EXCLUIR
    ============================================================ */
-async function salvarLinha(rowIdx) {
+async function salvarLinha(rowIdx, opts) {
+  opts = opts || {};
+  const automatico = !!opts.automatico;
+  cancelarAutoSave(rowIdx);
+
   const totalQ = getTotalQuestoes();
-  if (!filtrosCompletos()) { toastWarn('Selecione todos os filtros antes de salvar.'); return; }
+  if (!filtrosCompletos()) { if (!automatico) toastWarn('Selecione todos os filtros antes de salvar.'); return; }
   if (!verificarGabaritoAntesDeSalvar()) return;
 
-  const tr = document.querySelector(`#tbodyRespostas tr[data-row-idx="${rowIdx}"]`);
+  const tr = document.querySelector('#tbodyRespostas tr[data-row-idx="' + rowIdx + '"]');
   if (!tr) return;
+  if (salvandoEmAndamento[rowIdx]) return;
 
-  const preenchidas = [...tr.querySelectorAll('.cell-q')].filter(i => String(i.value).trim() !== '').length;
-  if (preenchidas < totalQ) { toastWarn(`Preencha todas as ${totalQ} questões.`); return; }
+  const preenchidas = [].slice.call(tr.querySelectorAll('.cell-q')).filter(function(i){ return String(i.value).trim() !== ''; }).length;
+  if (preenchidas < totalQ) {
+    if (!automatico) toastWarn('Preencha todas as ' + totalQ + ' questões.');
+    return;
+  }
 
   const processado = processarRespostasParaSalvar(tr);
   const idExistente = tr.dataset.id || null;
@@ -1424,7 +1460,10 @@ async function salvarLinha(rowIdx) {
   const payload = montarPayloadEnvio(getFiltros(), processado, idExistente, rowIdx + 1);
   const f = getFiltros();
 
-  setLoading(true, 'Salvando...');
+  salvandoEmAndamento[rowIdx] = true;
+  atualizarStatusAutoSave(rowIdx, 'salvando', 'salvando');
+  if (!automatico) setLoading(true, 'Salvando...');
+
   try {
     const resp = await api(action, payload);
     if (!resp.success) throw new Error(resp.message || 'Erro ao salvar.');
@@ -1432,7 +1471,7 @@ async function salvarLinha(rowIdx) {
     if (resp.id) tr.dataset.id = resp.id;
     tr.classList.add('row-saved');
     tr.classList.remove('row-editing');
-    tr.querySelectorAll('.cell-q').forEach((c, idx) => {
+    tr.querySelectorAll('.cell-q').forEach(function(c, idx) {
       const bin = processado.respostas[idx];
       c.value = String(bin);
       c.dataset.binarioSalvo = String(bin);
@@ -1442,27 +1481,37 @@ async function salvarLinha(rowIdx) {
     });
     recalcularNotaLinha(rowIdx);
     if (tr.lastElementChild) {
-      tr.lastElementChild.innerHTML = `
-        <button class="btn btn-warning btn-xs py-1 px-1 me-1" onclick="habilitarEdicao(${rowIdx})" title="Editar"><i class="bi bi-pencil"></i></button>
-        <button class="btn btn-danger btn-xs py-1 px-1" onclick="excluirLinha(${rowIdx})" title="Excluir"><i class="bi bi-trash"></i></button>`;
+      tr.lastElementChild.innerHTML =
+        '<button class="btn btn-warning btn-xs py-1 px-1 me-1" onclick="habilitarEdicao(' + rowIdx + ')" title="Editar"><i class="bi bi-pencil"></i></button>' +
+        '<button class="btn btn-danger btn-xs py-1 px-1" onclick="excluirLinha(' + rowIdx + ')" title="Excluir"><i class="bi bi-trash"></i></button>';
     }
     sincronizarCacheLocal();
-    document.getElementById('statusApi').innerHTML = `<i class="bi bi-circle-fill text-success"></i> Salvo`;
-    toastOk(idExistente ? 'Atualizado!' : 'Salvo!');
-    registrarOperacao(idExistente ? 'update' : 'save', `Estudante ${rowIdx + 1}`, true, f);
+    document.getElementById('statusApi').innerHTML = '<i class="bi bi-circle-fill text-success"></i> ' + (automatico ? 'Auto-salvo' : 'Salvo');
+
+    if (automatico) {
+      toastInfo('Estudante ' + (rowIdx + 1) + ' salvo automaticamente');
+    } else {
+      toastOk(idExistente ? 'Atualizado!' : 'Salvo!');
+    }
+    registrarOperacao(automatico ? 'autosave' : (idExistente ? 'update' : 'save'), 'Estudante ' + (rowIdx + 1), true, f);
   } catch (err) {
-    registrarOperacao(action, `Estudante ${rowIdx + 1}: ${err.message}`, false, f);
-    toastErr('Erro ao salvar: ' + err.message);
-    Swal.fire({
-      icon: 'error',
-      title: 'Não foi possível salvar',
-      html: `<p style="text-align:left;font-size:.9rem">${(err.message || '').replace(/</g,'&lt;')}</p>
-             <p class="small text-muted mt-2 mb-0">Sua digitação foi mantida na tela. Você pode tentar novamente ou usar "Salvar Todos Pendentes".</p>`,
-      confirmButtonText: 'Fechar',
-      width: 600
-    });
+    registrarOperacao(automatico ? 'autosave' : action, 'Estudante ' + (rowIdx + 1) + ': ' + err.message, false, f);
+    if (automatico) {
+      toastErr('Auto-save falhou: ' + err.message);
+    } else {
+      toastErr('Erro ao salvar: ' + err.message);
+      Swal.fire({
+        icon: 'error', title: 'Não foi possível salvar',
+        html: '<p style="text-align:left;font-size:.9rem">' + (err.message || '').replace(/</g,'&lt;') + '</p>' +
+              '<p class="small text-muted mt-2 mb-0">Sua digitação foi mantida. Tente "Salvar Todos Pendentes".</p>',
+        confirmButtonText: 'Fechar', width: 600
+      });
+    }
+    atualizarStatusAutoSave(rowIdx, '', 'erro');
+    if (!automatico) habilitarEdicao(rowIdx);
   } finally {
-    setLoading(false);
+    salvandoEmAndamento[rowIdx] = false;
+    if (!automatico) setLoading(false);
   }
 }
 
@@ -1471,24 +1520,27 @@ async function salvarTodos() {
   if (!filtrosCompletos()) { toastWarn('Selecione todos os filtros.'); return; }
   if (!verificarGabaritoAntesDeSalvar()) return;
 
-  const linhas = [...document.querySelectorAll('#tbodyRespostas tr')];
+  const linhas = [].slice.call(document.querySelectorAll('#tbodyRespostas tr'));
   const pendentes = [];
-  for (const tr of linhas) {
+  for (let k = 0; k < linhas.length; k++) {
+    const tr = linhas[k];
     if (tr.classList.contains('row-saved') && !tr.classList.contains('row-editing')) continue;
-    const preenchidas = [...tr.querySelectorAll('.cell-q')].filter(i => String(i.value).trim() !== '').length;
+    const preenchidas = [].slice.call(tr.querySelectorAll('.cell-q')).filter(function(i){ return String(i.value).trim() !== ''; }).length;
     if (preenchidas === 0) continue;
-    if (preenchidas < totalQ) { toastWarn(`Estudante ${Number(tr.dataset.rowIdx) + 1} incompleto.`); return; }
+    if (preenchidas < totalQ) { toastWarn('Estudante ' + (Number(tr.dataset.rowIdx) + 1) + ' incompleto.'); return; }
     const processado = processarRespostasParaSalvar(tr);
-    pendentes.push({ tr, processado, id: tr.dataset.id || null, rowIdx: Number(tr.dataset.rowIdx) });
+    pendentes.push({ tr: tr, processado: processado, id: tr.dataset.id || null, rowIdx: Number(tr.dataset.rowIdx) });
   }
 
   if (pendentes.length === 0) { toastWarn('Nenhum registro pendente.'); return; }
 
-  setLoading(true, `Salvando ${pendentes.length} registro(s)...`);
+  setLoading(true, 'Salvando ' + pendentes.length + ' registro(s)...');
   let ok = 0, fail = 0;
   const f = getFiltros();
 
-  for (const item of pendentes) {
+  for (let k = 0; k < pendentes.length; k++) {
+    const item = pendentes[k];
+    cancelarAutoSave(item.rowIdx);
     try {
       const action = item.id ? 'update' : 'save';
       const payload = montarPayloadEnvio(f, item.processado, item.id, item.rowIdx + 1);
@@ -1497,7 +1549,7 @@ async function salvarTodos() {
       if (resp.id) item.tr.dataset.id = resp.id;
       item.tr.classList.add('row-saved');
       item.tr.classList.remove('row-editing');
-      item.tr.querySelectorAll('.cell-q').forEach((c, idx) => {
+      item.tr.querySelectorAll('.cell-q').forEach(function(c, idx) {
         const bin = item.processado.respostas[idx];
         c.value = String(bin);
         c.dataset.binarioSalvo = String(bin);
@@ -1507,50 +1559,48 @@ async function salvarTodos() {
       });
       recalcularNotaLinha(item.rowIdx);
       if (item.tr.lastElementChild) {
-        item.tr.lastElementChild.innerHTML = `
-          <button class="btn btn-warning btn-xs py-1 px-1 me-1" onclick="habilitarEdicao(${item.rowIdx})" title="Editar"><i class="bi bi-pencil"></i></button>
-          <button class="btn btn-danger btn-xs py-1 px-1" onclick="excluirLinha(${item.rowIdx})" title="Excluir"><i class="bi bi-trash"></i></button>`;
+        item.tr.lastElementChild.innerHTML =
+          '<button class="btn btn-warning btn-xs py-1 px-1 me-1" onclick="habilitarEdicao(' + item.rowIdx + ')" title="Editar"><i class="bi bi-pencil"></i></button>' +
+          '<button class="btn btn-danger btn-xs py-1 px-1" onclick="excluirLinha(' + item.rowIdx + ')" title="Excluir"><i class="bi bi-trash"></i></button>';
       }
       ok++;
     } catch (err) {
       fail++;
-      registrarOperacao('save_batch', `Estudante ${item.rowIdx + 1}: ${err.message}`, false, f);
+      registrarOperacao('save_batch', 'Estudante ' + (item.rowIdx + 1) + ': ' + err.message, false, f);
     }
   }
   setLoading(false);
   sincronizarCacheLocal();
   if (fail === 0) {
-    toastOk(`${ok} registro(s) salvos!`);
-    registrarOperacao('save_batch', `${ok} salvos`, true, f);
+    toastOk(ok + ' registro(s) salvos!');
+    registrarOperacao('save_batch', ok + ' salvos', true, f);
   } else {
-    Swal.fire({
-      icon: 'warning', title: 'Envio parcial',
-      text: `${ok} salvo(s), ${fail} com falha. Verifique o histórico.`,
-      confirmButtonText: 'Fechar'
-    });
+    Swal.fire({ icon: 'warning', title: 'Envio parcial', text: ok + ' salvo(s), ' + fail + ' com falha.', confirmButtonText: 'Fechar' });
   }
 }
 
 function habilitarEdicao(rowIdx) {
-  const tr = document.querySelector(`#tbodyRespostas tr[data-row-idx="${rowIdx}"]`);
+  const tr = document.querySelector('#tbodyRespostas tr[data-row-idx="' + rowIdx + '"]');
   if (!tr) return;
+  cancelarAutoSave(rowIdx);
   tr.classList.remove('row-saved');
   tr.classList.add('row-editing');
-  tr.querySelectorAll('.cell-q').forEach(c => { c.readOnly = false; });
+  tr.querySelectorAll('.cell-q').forEach(function(c){ c.readOnly = false; });
   recalcularNotaLinha(rowIdx);
   if (tr.lastElementChild) {
-    tr.lastElementChild.innerHTML = `<button class="btn btn-success btn-xs py-1 px-2" onclick="salvarLinha(${rowIdx})"><i class="bi bi-check-lg"></i> Atualizar</button>`;
+    tr.lastElementChild.innerHTML = '<button class="btn btn-success btn-xs py-1 px-2" onclick="salvarLinha(' + rowIdx + ', {})"><i class="bi bi-check-lg"></i> Atualizar</button>';
   }
   const firstCell = tr.querySelector('.cell-q');
   if (firstCell) { firstCell.focus(); firstCell.select(); }
 }
 
 async function excluirLinha(rowIdx) {
-  const tr = document.querySelector(`#tbodyRespostas tr[data-row-idx="${rowIdx}"]`);
+  const tr = document.querySelector('#tbodyRespostas tr[data-row-idx="' + rowIdx + '"]');
   if (!tr) return;
+  cancelarAutoSave(rowIdx);
   const id = tr.dataset.id;
   if (!id) {
-    tr.querySelectorAll('.cell-q').forEach(c => {
+    tr.querySelectorAll('.cell-q').forEach(function(c) {
       delete c.dataset.binarioSalvo;
       c.value = '';
       c.classList.remove('val-0', 'val-1', 'val-neutro');
@@ -1567,11 +1617,11 @@ async function excluirLinha(rowIdx) {
   if (!conf.isConfirmed) return;
   setLoading(true, 'Excluindo...');
   try {
-    const resp = await api('delete', { id });
+    const resp = await api('delete', { id: id });
     if (!resp.success) throw new Error(resp.message || 'Erro ao excluir.');
     delete tr.dataset.id;
     tr.classList.remove('row-saved', 'row-editing');
-    tr.querySelectorAll('.cell-q').forEach(c => {
+    tr.querySelectorAll('.cell-q').forEach(function(c) {
       delete c.dataset.binarioSalvo;
       c.value = '';
       c.readOnly = false;
@@ -1579,13 +1629,13 @@ async function excluirLinha(rowIdx) {
     });
     recalcularNotaLinha(rowIdx);
     if (tr.lastElementChild) {
-      tr.lastElementChild.innerHTML = `<button class="btn btn-primary btn-xs py-1 px-2" onclick="salvarLinha(${rowIdx})"><i class="bi bi-check-lg"></i> Salvar</button>`;
+      tr.lastElementChild.innerHTML = '<button class="btn btn-primary btn-xs py-1 px-2" onclick="salvarLinha(' + rowIdx + ', {})"><i class="bi bi-check-lg"></i> Salvar</button>';
     }
     sincronizarCacheLocal();
     toastOk('Excluído. Posição ' + (rowIdx + 1) + ' preservada.');
-    registrarOperacao('delete', `Estudante ${rowIdx + 1}`, true, getFiltros());
+    registrarOperacao('delete', 'Estudante ' + (rowIdx + 1), true, getFiltros());
   } catch (err) {
-    registrarOperacao('delete', `Estudante ${rowIdx + 1}: ${err.message}`, false, getFiltros());
+    registrarOperacao('delete', 'Estudante ' + (rowIdx + 1) + ': ' + err.message, false, getFiltros());
     toastErr('Erro: ' + err.message);
   } finally {
     setLoading(false);
@@ -1593,8 +1643,9 @@ async function excluirLinha(rowIdx) {
 }
 
 function limparNaoSalvos() {
-  document.querySelectorAll('#tbodyRespostas tr:not(.row-saved)').forEach(tr => {
-    tr.querySelectorAll('.cell-q').forEach(c => {
+  document.querySelectorAll('#tbodyRespostas tr:not(.row-saved)').forEach(function(tr) {
+    cancelarAutoSave(Number(tr.dataset.rowIdx));
+    tr.querySelectorAll('.cell-q').forEach(function(c) {
       delete c.dataset.binarioSalvo;
       c.value = '';
       c.classList.remove('val-0', 'val-1', 'val-neutro');
@@ -1604,6 +1655,64 @@ function limparNaoSalvos() {
   toastOk('Não salvos limpos.');
 }
 
+async function excluirTudo() {
+  if (!filtrosCompletos()) { toastWarn('Selecione todos os filtros antes de excluir.'); return; }
+  const f = getFiltros();
+  const confirm1 = await Swal.fire({
+    icon: 'warning', title: 'Excluir TODOS os registros?',
+    html: '<div style="text-align:left">' +
+      '<p>Você vai apagar <strong style="color:#ef4444">permanentemente</strong> todos os registros de:</p>' +
+      '<div style="background:#f8f9fa;border-left:4px solid #ef4444;padding:.75rem 1rem;border-radius:.4rem;margin:.75rem 0;font-size:.9rem">' +
+      '<div><strong>Escola:</strong> ' + f.escola + '</div>' +
+      '<div><strong>Turma:</strong> ' + f.turma + '</div>' +
+      '<div><strong>Disciplina:</strong> ' + f.disciplina + '</div>' +
+      '<div><strong>Série:</strong> ' + f.serie + '</div>' +
+      '</div>' +
+      '<p class="small text-muted">A tela ficará limpa e pronta para nova digitação. Esta ação não pode ser desfeita.</p>' +
+      '</div>',
+    showCancelButton: true, confirmButtonText: 'Sim, apagar tudo', cancelButtonText: 'Cancelar', confirmButtonColor: '#ef4444'
+  });
+  if (!confirm1.isConfirmed) return;
+
+  cancelarTodosAutoSaves();
+  setLoading(true, 'Excluindo registros...');
+  try {
+    const resp = await api('deleteAll', f);
+    if (!resp.success) throw new Error(resp.message || 'Erro ao excluir.');
+    delete cacheFiltros[getChaveFiltro(f)];
+    registrosAtuais = [];
+    adminCarregado = false;
+    document.querySelectorAll('#tbodyRespostas tr').forEach(function(tr) {
+      const rowIdx = Number(tr.dataset.rowIdx);
+      delete tr.dataset.id;
+      tr.classList.remove('row-saved', 'row-editing');
+      tr.querySelectorAll('.cell-q').forEach(function(c) {
+        delete c.dataset.binarioSalvo;
+        c.value = '';
+        c.readOnly = false;
+        c.classList.remove('val-0', 'val-1', 'val-neutro');
+      });
+      recalcularNotaLinha(rowIdx);
+      if (tr.lastElementChild) {
+        tr.lastElementChild.innerHTML = '<button class="btn btn-primary btn-xs py-1 px-2" onclick="salvarLinha(' + rowIdx + ', {})"><i class="bi bi-check-lg"></i> Salvar</button>';
+      }
+    });
+    atualizarProgresso(0);
+    document.getElementById('statusApi').innerHTML = '<i class="bi bi-circle-fill text-success"></i> Pronto';
+    toastOk((resp.deleted || 0) + ' registro(s) excluído(s). Tela pronta.');
+    registrarOperacao('delete_all', (resp.deleted || 0) + ' excluídos', true, f);
+  } catch (err) {
+    registrarOperacao('delete_all', err.message, false, f);
+    Swal.fire({
+      icon: 'error', title: 'Não foi possível excluir',
+      html: '<p style="text-align:left;font-size:.9rem">' + (err.message || '').replace(/</g,'&lt;') + '</p>',
+      confirmButtonText: 'Fechar', width: 600
+    });
+  } finally {
+    setLoading(false);
+  }
+}
+
 /* ============================================================
    DASHBOARD ADMIN
    ============================================================ */
@@ -1611,8 +1720,10 @@ function contarAcertosRegistro(r) {
   const maxQ = getTotalQuestoes(r.Serie);
   let acertosRegistro = 0;
   const vals = [];
-  for (let q = 1; q <= maxQ; q++) if (r['Q' + q] !== undefined && r['Q' + q] !== '') vals.push(String(r['Q' + q]).trim());
-  const ehBinario = vals.length > 0 && vals.every(v => v === '0' || v === '1');
+  for (let q = 1; q <= maxQ; q++) {
+    if (r['Q' + q] !== undefined && r['Q' + q] !== '') vals.push(String(r['Q' + q]).trim());
+  }
+  const ehBinario = vals.length > 0 && vals.every(function(v){ return v === '0' || v === '1'; });
   for (let q = 1; q <= maxQ; q++) {
     const rawVal = r['Q' + q];
     if (ehBinario) { if (String(rawVal).trim() === '1') acertosRegistro++; }
@@ -1624,61 +1735,62 @@ function contarAcertosRegistro(r) {
       }
     }
   }
-  return { acertosRegistro, maxQ };
+  return { acertosRegistro: acertosRegistro, maxQ: maxQ };
 }
 
 function atualizarGerenciamentoCompleto() {
   const listaValida = Array.isArray(dadosGlobais) ? dadosGlobais.filter(Boolean) : [];
-  const escolasSet = new Set(listaValida.map(r => r.Escola));
-  const turmasSet = new Set(listaValida.map(r => `${r.Escola}|${r.Turma}|${r.Serie}`));
+  const escolasSet = new Set(listaValida.map(function(r){ return r.Escola; }));
+  const turmasSet = new Set(listaValida.map(function(r){ return r.Escola + '|' + r.Turma + '|' + r.Serie; }));
   document.getElementById('gerEscolas').textContent = escolasSet.size;
   document.getElementById('gerTurmas').textContent = turmasSet.size;
   document.getElementById('gerEnviados').textContent = listaValida.length;
 
   const gruposEscola = {}, gruposTurma = {};
-  listaValida.forEach(r => {
-    const { acertosRegistro, maxQ } = contarAcertosRegistro(r);
+  listaValida.forEach(function(r) {
+    const info = contarAcertosRegistro(r);
     if (!gruposEscola[r.Escola]) gruposEscola[r.Escola] = { turmas: new Set(), qtd: 0, acertos: 0, totalPossivel: 0 };
-    gruposEscola[r.Escola].turmas.add(`${r.Turma}|${r.Serie}`);
+    gruposEscola[r.Escola].turmas.add(r.Turma + '|' + r.Serie);
     gruposEscola[r.Escola].qtd++;
-    gruposEscola[r.Escola].acertos += acertosRegistro;
-    gruposEscola[r.Escola].totalPossivel += maxQ;
-    const chaveTurma = `${r.Escola}|${r.Turma}|${r.Serie}|${r.Disciplina}`;
+    gruposEscola[r.Escola].acertos += info.acertosRegistro;
+    gruposEscola[r.Escola].totalPossivel += info.maxQ;
+    const chaveTurma = r.Escola + '|' + r.Turma + '|' + r.Serie + '|' + r.Disciplina;
     if (!gruposTurma[chaveTurma]) gruposTurma[chaveTurma] = { escola: r.Escola, turma: r.Turma, serie: r.Serie, disciplina: r.Disciplina, qtd: 0, acertos: 0, totalPossivel: 0 };
     gruposTurma[chaveTurma].qtd++;
-    gruposTurma[chaveTurma].acertos += acertosRegistro;
-    gruposTurma[chaveTurma].totalPossivel += maxQ;
+    gruposTurma[chaveTurma].acertos += info.acertosRegistro;
+    gruposTurma[chaveTurma].totalPossivel += info.maxQ;
   });
 
   const tbodyEscola = document.querySelector('#tabelaRelatorioEscola tbody');
   tbodyEscola.innerHTML = '';
   let totalAcertosGeral = 0, totalQuestoesGeral = 0;
   const labelsEscolas = [], dadosPctEscolas = [];
-  Object.entries(gruposEscola).sort((a, b) => a[0].localeCompare(b[0])).forEach(([escola, g]) => {
+  Object.entries(gruposEscola).sort(function(a, b){ return a[0].localeCompare(b[0]); }).forEach(function(pair) {
+    const escola = pair[0], g = pair[1];
     const media = (g.acertos / g.qtd).toFixed(1);
     const pct = g.totalPossivel ? Math.round((g.acertos / g.totalPossivel) * 100) : 0;
     totalAcertosGeral += g.acertos;
     totalQuestoesGeral += g.totalPossivel;
     labelsEscolas.push(escola.length > 20 ? escola.substring(0, 20) + '...' : escola);
     dadosPctEscolas.push(pct);
-    tbodyEscola.innerHTML += `<tr>
-      <td class="fw-semibold">${escola}</td>
-      <td class="text-center"><span class="badge bg-secondary">${g.turmas.size}</span></td>
-      <td class="text-center">${g.qtd}</td>
-      <td class="text-center">${g.acertos}/${g.totalPossivel}</td>
-      <td class="text-center">${media}</td>
-      <td class="text-center"><span class="badge ${pct >= 70 ? 'bg-success' : (pct >= 50 ? 'bg-warning text-dark' : 'bg-danger')}">${pct}%</span></td>
-    </tr>`;
+    tbodyEscola.innerHTML += '<tr>' +
+      '<td class="fw-semibold">' + escola + '</td>' +
+      '<td class="text-center"><span class="badge bg-secondary">' + g.turmas.size + '</span></td>' +
+      '<td class="text-center">' + g.qtd + '</td>' +
+      '<td class="text-center">' + g.acertos + '/' + g.totalPossivel + '</td>' +
+      '<td class="text-center">' + media + '</td>' +
+      '<td class="text-center"><span class="badge ' + (pct >= 70 ? 'bg-success' : (pct >= 50 ? 'bg-warning text-dark' : 'bg-danger')) + '">' + pct + '%</span></td>' +
+    '</tr>';
   });
 
-  window._gruposTurmaCache = Object.values(gruposTurma).sort((a, b) => a.escola.localeCompare(b.escola) || a.turma.localeCompare(b.turma));
+  window._gruposTurmaCache = Object.values(gruposTurma).sort(function(a, b){ return a.escola.localeCompare(b.escola) || a.turma.localeCompare(b.turma); });
   filtrarTabelaTurma();
 
   const pctGlobal = totalQuestoesGeral ? Math.round((totalAcertosGeral / totalQuestoesGeral) * 100) : 0;
   document.getElementById('gerMediaGlobal').textContent = pctGlobal + '%';
   renderChart('chartEscolas', 'bar', labelsEscolas, [{ label: '% Médio', data: dadosPctEscolas, backgroundColor: '#4f46e5', borderRadius: 6 }]);
   const errosGlobais = totalQuestoesGeral - totalAcertosGeral;
-  renderChart('chartPizza', 'doughnut', [`Acertos (${pctGlobal}%)`, `Erros (${100 - pctGlobal}%)`], [{ data: [totalAcertosGeral, errosGlobais], backgroundColor: ['#10b981', '#ef4444'] }]);
+  renderChart('chartPizza', 'doughnut', ['Acertos (' + pctGlobal + '%)', 'Erros (' + (100 - pctGlobal) + '%)'], [{ data: [totalAcertosGeral, errosGlobais], backgroundColor: ['#10b981', '#ef4444'] }]);
   atualizarRelatorioQuestoes();
 }
 
@@ -1686,20 +1798,20 @@ function filtrarTabelaTurma() {
   const filtroEsc = document.getElementById('filtroTurmaEscola').value;
   const tbodyTurma = document.querySelector('#tabelaRelatorioTurma tbody');
   tbodyTurma.innerHTML = '';
-  const lista = (window._gruposTurmaCache || []).filter(g => !filtroEsc || g.escola === filtroEsc);
-  lista.forEach(g => {
+  const lista = (window._gruposTurmaCache || []).filter(function(g){ return !filtroEsc || g.escola === filtroEsc; });
+  lista.forEach(function(g) {
     const media = (g.acertos / g.qtd).toFixed(1);
     const pct = g.totalPossivel ? Math.round((g.acertos / g.totalPossivel) * 100) : 0;
-    tbodyTurma.innerHTML += `<tr>
-      <td class="fw-semibold">${g.escola}</td>
-      <td class="text-center"><strong>${g.turma}</strong></td>
-      <td class="text-center">${g.serie}</td>
-      <td class="text-center">${g.disciplina}</td>
-      <td class="text-center">${g.qtd}</td>
-      <td class="text-center">${g.acertos}/${g.totalPossivel}</td>
-      <td class="text-center">${media}</td>
-      <td class="text-center"><span class="badge ${pct >= 70 ? 'bg-success' : (pct >= 50 ? 'bg-warning text-dark' : 'bg-danger')}">${pct}%</span></td>
-    </tr>`;
+    tbodyTurma.innerHTML += '<tr>' +
+      '<td class="fw-semibold">' + g.escola + '</td>' +
+      '<td class="text-center"><strong>' + g.turma + '</strong></td>' +
+      '<td class="text-center">' + g.serie + '</td>' +
+      '<td class="text-center">' + g.disciplina + '</td>' +
+      '<td class="text-center">' + g.qtd + '</td>' +
+      '<td class="text-center">' + g.acertos + '/' + g.totalPossivel + '</td>' +
+      '<td class="text-center">' + media + '</td>' +
+      '<td class="text-center"><span class="badge ' + (pct >= 70 ? 'bg-success' : (pct >= 50 ? 'bg-warning text-dark' : 'bg-danger')) + '">' + pct + '%</span></td>' +
+    '</tr>';
   });
 }
 
@@ -1709,7 +1821,9 @@ function getDadosFiltradosQuestoes() {
   const ser = document.getElementById('relQSerie').value;
   const dis = document.getElementById('relQDisciplina').value;
   const listaValida = Array.isArray(dadosGlobais) ? dadosGlobais.filter(Boolean) : [];
-  return listaValida.filter(r => (!esc || r.Escola === esc) && (!tur || r.Turma === tur) && (!ser || r.Serie === ser) && (!dis || r.Disciplina === dis));
+  return listaValida.filter(function(r) {
+    return (!esc || r.Escola === esc) && (!tur || r.Turma === tur) && (!ser || r.Serie === ser) && (!dis || r.Disciplina === dis);
+  });
 }
 
 function atualizarRelatorioQuestoes() {
@@ -1719,9 +1833,9 @@ function atualizarRelatorioQuestoes() {
   const maxQuestoes = serieSel ? getTotalQuestoes(serieSel) : 24;
   const gabMap = (serieSel && discSel) ? getGabaritoAtivo(serieSel, discSel) : {};
 
-  document.getElementById('resumoQuestoesInfo').innerHTML = `
-    <span class="badge bg-primary">Alunos: ${filtrados.length}</span>
-    <span class="badge bg-secondary">Questões: ${maxQuestoes}</span>`;
+  document.getElementById('resumoQuestoesInfo').innerHTML =
+    '<span class="badge bg-primary">Alunos: ' + filtrados.length + '</span>' +
+    '<span class="badge bg-secondary">Questões: ' + maxQuestoes + '</span>';
 
   const tbody = document.querySelector('#tabelaRelatorioQuestoes tbody');
   tbody.innerHTML = '';
@@ -1732,12 +1846,14 @@ function atualizarRelatorioQuestoes() {
     const qKey = 'Q' + q;
     const contagem = { '1': 0, '2': 0, '3': 0, '4': 0 };
     let totalRespondidas = 0, totalAcertos = 0;
-    filtrados.forEach(r => {
+    filtrados.forEach(function(r) {
       const maxQAluno = getTotalQuestoes(r.Serie);
       if (q > maxQAluno) return;
       const vals = [];
-      for (let i = 1; i <= maxQAluno; i++) if (r['Q' + i] !== undefined && r['Q' + i] !== '') vals.push(String(r['Q' + i]).trim());
-      const ehBinario = vals.length > 0 && vals.every(v => v === '0' || v === '1');
+      for (let i = 1; i <= maxQAluno; i++) {
+        if (r['Q' + i] !== undefined && r['Q' + i] !== '') vals.push(String(r['Q' + i]).trim());
+      }
+      const ehBinario = vals.length > 0 && vals.every(function(v){ return v === '0' || v === '1'; });
       const rawVal = r[qKey];
       if (ehBinario) {
         if (String(rawVal).trim() === '1') { totalAcertos++; totalRespondidas++; }
@@ -1757,18 +1873,18 @@ function atualizarRelatorioQuestoes() {
     const pctD = totalRespondidas ? Math.round((contagem['4'] / totalRespondidas) * 100) : 0;
     const pctAcerto = totalRespondidas ? Math.round((totalAcertos / totalRespondidas) * 100) : 0;
     const itemGab = gabMap[qKey];
-    const gabLetra = itemGab ? `${itemGab.letra} (${itemGab.num})` : '-';
+    const gabLetra = itemGab ? (itemGab.letra + ' (' + itemGab.num + ')') : '-';
     window._relatorioQuestoesExport.push({ questao: qKey, gab: gabLetra, total: totalRespondidas, a: pctA + '%', b: pctB + '%', c: pctC + '%', d: pctD + '%', acerto: pctAcerto + '%' });
-    tbody.innerHTML += `<tr>
-      <td class="fw-bold">${qKey}</td>
-      <td><span class="badge bg-dark">${gabLetra}</span></td>
-      <td>${totalRespondidas}</td>
-      <td><span class="item-opt-badge ${itemGab?.num === '1' ? 'is-gabarito' : ''}">${pctA}%</span></td>
-      <td><span class="item-opt-badge ${itemGab?.num === '2' ? 'is-gabarito' : ''}">${pctB}%</span></td>
-      <td><span class="item-opt-badge ${itemGab?.num === '3' ? 'is-gabarito' : ''}">${pctC}%</span></td>
-      <td><span class="item-opt-badge ${itemGab?.num === '4' ? 'is-gabarito' : ''}">${pctD}%</span></td>
-      <td><span class="badge ${pctAcerto >= 70 ? 'bg-success' : (pctAcerto >= 50 ? 'bg-warning text-dark' : 'bg-danger')}">${pctAcerto}%</span></td>
-    </tr>`;
+    tbody.innerHTML += '<tr>' +
+      '<td class="fw-bold">' + qKey + '</td>' +
+      '<td><span class="badge bg-dark">' + gabLetra + '</span></td>' +
+      '<td>' + totalRespondidas + '</td>' +
+      '<td><span class="item-opt-badge ' + (itemGab && itemGab.num === '1' ? 'is-gabarito' : '') + '">' + pctA + '%</span></td>' +
+      '<td><span class="item-opt-badge ' + (itemGab && itemGab.num === '2' ? 'is-gabarito' : '') + '">' + pctB + '%</span></td>' +
+      '<td><span class="item-opt-badge ' + (itemGab && itemGab.num === '3' ? 'is-gabarito' : '') + '">' + pctC + '%</span></td>' +
+      '<td><span class="item-opt-badge ' + (itemGab && itemGab.num === '4' ? 'is-gabarito' : '') + '">' + pctD + '%</span></td>' +
+      '<td><span class="badge ' + (pctAcerto >= 70 ? 'bg-success' : (pctAcerto >= 50 ? 'bg-warning text-dark' : 'bg-danger')) + '">' + pctAcerto + '%</span></td>' +
+    '</tr>';
   }
 }
 
@@ -1776,15 +1892,15 @@ function renderChart(id, type, labels, datasets) {
   if (charts[id]) charts[id].destroy();
   const ctx = document.getElementById(id);
   if (!ctx) return;
-  charts[id] = new Chart(ctx, { type, data: { labels, datasets }, options: { responsive: true, maintainAspectRatio: false } });
+  charts[id] = new Chart(ctx, { type: type, data: { labels: labels, datasets: datasets }, options: { responsive: true, maintainAspectRatio: false } });
 }
 
 function exportarXLSX() {
   if (!dadosGlobais.length) { toastWarn('Sem dados.'); return; }
-  const dadosComAcertos = dadosGlobais.map(r => {
-    const { acertosRegistro, maxQ } = contarAcertosRegistro(r);
-    const pct = maxQ > 0 ? Math.round((acertosRegistro / maxQ) * 100) + '%' : '0%';
-    return { ...r, Acertos: acertosRegistro, Total_Questoes: maxQ, Percentual: pct };
+  const dadosComAcertos = dadosGlobais.map(function(r) {
+    const info = contarAcertosRegistro(r);
+    const pct = info.maxQ > 0 ? Math.round((info.acertosRegistro / info.maxQ) * 100) + '%' : '0%';
+    return Object.assign({}, r, { Acertos: info.acertosRegistro, Total_Questoes: info.maxQ, Percentual: pct });
   });
   const ws = XLSX.utils.json_to_sheet(dadosComAcertos);
   const wb = XLSX.utils.book_new();
@@ -1794,24 +1910,25 @@ function exportarXLSX() {
 
 function exportarPDFEscola() {
   if (!dadosGlobais.length) { toastWarn('Sem dados.'); return; }
-  const { jsPDF } = window.jspdf;
+  const jsPDF = window.jspdf.jsPDF;
   const doc = new jsPDF('landscape');
   doc.setFontSize(16);
   doc.text('Relatório por Escola', 14, 20);
   const grupos = {};
-  dadosGlobais.forEach(r => {
-    const { acertosRegistro, maxQ } = contarAcertosRegistro(r);
+  dadosGlobais.forEach(function(r) {
+    const info = contarAcertosRegistro(r);
     if (!grupos[r.Escola]) grupos[r.Escola] = { turmas: new Set(), qtd: 0, acertos: 0, totalPossivel: 0 };
-    grupos[r.Escola].turmas.add(`${r.Turma}|${r.Serie}`);
+    grupos[r.Escola].turmas.add(r.Turma + '|' + r.Serie);
     grupos[r.Escola].qtd++;
-    grupos[r.Escola].acertos += acertosRegistro;
-    grupos[r.Escola].totalPossivel += maxQ;
+    grupos[r.Escola].acertos += info.acertosRegistro;
+    grupos[r.Escola].totalPossivel += info.maxQ;
   });
   const colunas = ['Escola', 'Turmas', 'Alunos', 'Acertos/Itens', 'Média', '%'];
-  const linhas = Object.entries(grupos).sort((a, b) => a[0].localeCompare(b[0])).map(([escola, g]) => {
+  const linhas = Object.entries(grupos).sort(function(a, b){ return a[0].localeCompare(b[0]); }).map(function(pair) {
+    const escola = pair[0], g = pair[1];
     const media = (g.acertos / g.qtd).toFixed(1);
     const pct = g.totalPossivel ? Math.round((g.acertos / g.totalPossivel) * 100) + '%' : '0%';
-    return [escola, g.turmas.size, g.qtd, `${g.acertos}/${g.totalPossivel}`, media, pct];
+    return [escola, g.turmas.size, g.qtd, g.acertos + '/' + g.totalPossivel, media, pct];
   });
   doc.autoTable({ head: [colunas], body: linhas, startY: 32, theme: 'striped', headStyles: { fillColor: [79, 70, 229] } });
   doc.save('relatorio_escola.pdf');
@@ -1820,17 +1937,17 @@ function exportarPDFEscola() {
 
 function exportarPDFTurma() {
   if (!dadosGlobais.length) { toastWarn('Sem dados.'); return; }
-  const { jsPDF } = window.jspdf;
+  const jsPDF = window.jspdf.jsPDF;
   const doc = new jsPDF('landscape');
   doc.setFontSize(16);
   doc.text('Relatório por Turma', 14, 20);
   const filtroEsc = document.getElementById('filtroTurmaEscola').value;
-  const lista = (window._gruposTurmaCache || []).filter(g => !filtroEsc || g.escola === filtroEsc);
+  const lista = (window._gruposTurmaCache || []).filter(function(g){ return !filtroEsc || g.escola === filtroEsc; });
   const colunas = ['Escola', 'Turma', 'Série', 'Disciplina', 'Alunos', 'Acertos/Itens', 'Média', '%'];
-  const linhas = lista.map(g => {
+  const linhas = lista.map(function(g) {
     const media = (g.acertos / g.qtd).toFixed(1);
     const pct = g.totalPossivel ? Math.round((g.acertos / g.totalPossivel) * 100) + '%' : '0%';
-    return [g.escola, g.turma, g.serie, g.disciplina, g.qtd, `${g.acertos}/${g.totalPossivel}`, media, pct];
+    return [g.escola, g.turma, g.serie, g.disciplina, g.qtd, g.acertos + '/' + g.totalPossivel, media, pct];
   });
   doc.autoTable({ head: [colunas], body: linhas, startY: 32, theme: 'striped', headStyles: { fillColor: [79, 70, 229] } });
   doc.save('relatorio_turma.pdf');
@@ -1840,12 +1957,12 @@ function exportarPDFTurma() {
 function exportarPDFQuestoes() {
   const lista = window._relatorioQuestoesExport || [];
   if (!lista.length) { toastWarn('Sem dados.'); return; }
-  const { jsPDF } = window.jspdf;
+  const jsPDF = window.jspdf.jsPDF;
   const doc = new jsPDF('landscape');
   doc.setFontSize(15);
   doc.text('Relatório por Questões', 14, 18);
   const colunas = ['Questão', 'Gabarito', 'Válidas', 'A', 'B', 'C', 'D', '% Acerto'];
-  const linhas = lista.map(i => [i.questao, i.gab, i.total, i.a, i.b, i.c, i.d, i.acerto]);
+  const linhas = lista.map(function(i){ return [i.questao, i.gab, i.total, i.a, i.b, i.c, i.d, i.acerto]; });
   doc.autoTable({ head: [colunas], body: linhas, startY: 30, theme: 'striped', headStyles: { fillColor: [79, 70, 229] } });
   doc.save('relatorio_questoes.pdf');
   toastOk('PDF gerado!');
