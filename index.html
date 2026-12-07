@@ -489,10 +489,10 @@ const CONFIG = {
 };
 
 const STORAGE = {
-  FILTROS: 'aval_v6_filtros',
-  HISTORICO: 'aval_v6_hist',
-  LINHAS: 'aval_v6_linhas',
-  AUTOSAVE: 'aval_v6_autosave'
+  FILTROS: 'aval_v61_filtros',
+  HISTORICO: 'aval_v61_hist',
+  LINHAS: 'aval_v61_linhas',
+  AUTOSAVE: 'aval_v61_autosave'
 };
 
 const NUM_PARA_LETRA = { '1': 'A', '2': 'B', '3': 'C', '4': 'D' };
@@ -511,9 +511,6 @@ let autoSaveAtivo = true;
 let autoSaveTimers = {};
 let salvandoEmAndamento = {};
 
-/* ============================================================
-   UTILITÁRIOS
-   ============================================================ */
 function normalizarChave(txt) {
   return String(txt === undefined || txt === null ? '' : txt).trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }
@@ -590,7 +587,7 @@ function getTotalQuestoes(serieParam) {
    ============================================================ */
 function toggleAutoSave() {
   autoSaveAtivo = !autoSaveAtivo;
-  try { localStorage.setItem(STORAGE.AUTOSAVE, autoSaveAtivo ? '1' : '0'); } catch {}
+  try { localStorage.setItem(STORAGE.AUTOSAVE, autoSaveAtivo ? '1' : '0'); } catch (e) {}
   atualizarBotaoAutoSave();
   toastInfo(autoSaveAtivo ? 'Auto-salvamento ATIVADO' : 'Auto-salvamento DESATIVADO');
 }
@@ -613,12 +610,12 @@ function agendarAutoSave(rowIdx) {
   if (autoSaveTimers[rowIdx]) clearTimeout(autoSaveTimers[rowIdx]);
   autoSaveTimers[rowIdx] = setTimeout(function () {
     delete autoSaveTimers[rowIdx];
-    const tr = document.querySelector(`#tbodyRespostas tr[data-row-idx="${rowIdx}"]`);
+    const tr = document.querySelector('#tbodyRespostas tr[data-row-idx="' + rowIdx + '"]');
     if (!tr) return;
     if (tr.classList.contains('row-saved') && !tr.classList.contains('row-editing')) return;
     if (salvandoEmAndamento[rowIdx]) return;
     const totalQ = getTotalQuestoes();
-    const preenchidas = [...tr.querySelectorAll('.cell-q')].filter(function (i) { return String(i.value).trim() !== ''; }).length;
+    const preenchidas = [].slice.call(tr.querySelectorAll('.cell-q')).filter(function (i) { return String(i.value).trim() !== ''; }).length;
     if (preenchidas < totalQ) return;
     salvarLinha(rowIdx, { automatico: true });
   }, CONFIG.AUTOSAVE_DELAY_MS);
@@ -636,16 +633,11 @@ function cancelarTodosAutoSaves() {
   autoSaveTimers = {};
 }
 
-function atualizarStatusAutoSave(rowIdx, msg, cor) {
+function atualizarStatusAutoSave(rowIdx) {
   const span = document.getElementById('nota-' + rowIdx);
   if (!span) return;
-  if (cor === 'salvando') {
-    span.classList.add('autosave-pending');
-    span.setAttribute('data-autosave', 'pendente');
-  } else {
-    span.classList.remove('autosave-pending');
-    span.removeAttribute('data-autosave');
-  }
+  span.classList.remove('autosave-pending');
+  span.removeAttribute('data-autosave');
 }
 
 /* ============================================================
@@ -654,37 +646,34 @@ function atualizarStatusAutoSave(rowIdx, msg, cor) {
 function registrarOperacao(tipo, msg, sucesso, detalhes) {
   try {
     const h = JSON.parse(localStorage.getItem(STORAGE.HISTORICO) || '[]');
-    h.unshift({
-      tipo: tipo, msg: msg, sucesso: !!sucesso, ts: new Date().toISOString(), detalhes: detalhes || {}
-    });
+    h.unshift({ tipo: tipo, msg: msg, sucesso: !!sucesso, ts: new Date().toISOString(), detalhes: detalhes || {} });
     localStorage.setItem(STORAGE.HISTORICO, JSON.stringify(h.slice(0, 100)));
   } catch (e) {}
 }
 
 function verHistorico() {
   let h = [];
-  try { h = JSON.parse(localStorage.getItem(STORAGE.HISTORICO) || '[]'); } catch {}
+  try { h = JSON.parse(localStorage.getItem(STORAGE.HISTORICO) || '[]'); } catch (e) {}
   if (!h.length) {
     return Swal.fire({ icon: 'info', title: 'Sem histórico', text: 'Nenhuma operação registrada ainda.', confirmButtonText: 'Fechar' });
   }
   const linhas = h.slice(0, 30).map(function (op) {
     const d = new Date(op.ts).toLocaleString('pt-BR');
     const icon = op.sucesso ? '✅' : '❌';
-    const det = op.detalhes && op.detalhes.escola ? ` — ${op.detalhes.escola}/${op.detalhes.turma}` : '';
-    return `<tr>
-      <td style="white-space:nowrap;font-size:.75rem">${d}</td>
-      <td style="font-size:.75rem">${icon} ${op.tipo}${det}</td>
-      <td style="font-size:.72rem;color:#64748b">${op.msg || ''}</td>
-    </tr>`;
+    const det = op.detalhes && op.detalhes.escola ? ' — ' + op.detalhes.escola + '/' + op.detalhes.turma : '';
+    return '<tr>' +
+      '<td style="white-space:nowrap;font-size:.75rem">' + d + '</td>' +
+      '<td style="font-size:.75rem">' + icon + ' ' + op.tipo + det + '</td>' +
+      '<td style="font-size:.72rem;color:#64748b">' + (op.msg || '') + '</td>' +
+      '</tr>';
   }).join('');
   Swal.fire({
     icon: 'info', title: 'Histórico de Envios',
-    html: `<div style="max-height:400px;overflow:auto;text-align:left">
-      <table class="table table-sm" style="font-size:.8rem">
-        <thead><tr><th>Data/Hora</th><th>Operação</th><th>Detalhe</th></tr></thead>
-        <tbody>${linhas}</tbody>
-      </table></div>
-      <p class="small text-muted mt-2 mb-0">30 operações mais recentes neste navegador.</p>`,
+    html: '<div style="max-height:400px;overflow:auto;text-align:left">' +
+      '<table class="table table-sm" style="font-size:.8rem">' +
+      '<thead><tr><th>Data/Hora</th><th>Operação</th><th>Detalhe</th></tr></thead>' +
+      '<tbody>' + linhas + '</tbody></table></div>' +
+      '<p class="small text-muted mt-2 mb-0">30 operações mais recentes neste navegador.</p>',
     width: 700, confirmButtonText: 'Fechar'
   });
 }
@@ -766,7 +755,7 @@ async function api(action, payload) {
    PERSISTÊNCIA
    ============================================================ */
 function salvarFiltros() {
-  try { localStorage.setItem(STORAGE.FILTROS, JSON.stringify(getFiltros())); } catch {}
+  try { localStorage.setItem(STORAGE.FILTROS, JSON.stringify(getFiltros())); } catch (e) {}
 }
 
 function restaurarFiltros() {
@@ -779,18 +768,18 @@ function restaurarFiltros() {
     if (f.disciplina) document.getElementById('selDisciplina').value = f.disciplina;
     if (f.serie) document.getElementById('selSerie').value = f.serie;
     return filtrosCompletos();
-  } catch { return false; }
+  } catch (e) { return false; }
 }
 
 function salvarLinhas(n) {
-  try { localStorage.setItem(STORAGE.LINHAS, String(n)); } catch {}
+  try { localStorage.setItem(STORAGE.LINHAS, String(n)); } catch (e) {}
 }
 
 function restaurarLinhas() {
   try {
     const n = parseInt(localStorage.getItem(STORAGE.LINHAS), 10);
     if (n >= CONFIG.LINHAS_MIN && n <= CONFIG.LINHAS_MAX) return n;
-  } catch {}
+  } catch (e) {}
   return CONFIG.LINHAS_PADRAO;
 }
 
@@ -899,7 +888,6 @@ document.addEventListener('DOMContentLoaded', async function() {
   popularSelect('relQSerie', CONFIG.SERIES);
   popularSelect('relQDisciplina', CONFIG.DISCIPLINAS);
 
-  // Restaura preferências
   totalLinhasAtual = restaurarLinhas();
   const savedAutoSave = localStorage.getItem(STORAGE.AUTOSAVE);
   autoSaveAtivo = savedAutoSave === null ? true : savedAutoSave === '1';
@@ -1291,10 +1279,7 @@ function onCellInput(e, rowIdx, qIdx) {
       else inp.classList.add('val-neutro');
     }
     recalcularNotaLinha(rowIdx);
-
-    // ✨ AUTO-SAVE: agenda salvamento após preencher a última célula
     agendarAutoSave(rowIdx);
-
     if (qIdx < totalQ - 1) focarCelula(rowIdx, qIdx + 1);
     else focarCelula(rowIdx + 1, 0);
   } else {
@@ -1461,12 +1446,28 @@ async function salvarLinha(rowIdx, opts) {
   const f = getFiltros();
 
   salvandoEmAndamento[rowIdx] = true;
-  atualizarStatusAutoSave(rowIdx, 'salvando', 'salvando');
   if (!automatico) setLoading(true, 'Salvando...');
 
   try {
-    const resp = await api(action, payload);
-    if (!resp.success) throw new Error(resp.message || 'Erro ao salvar.');
+    let resp = await api(action, payload);
+
+    // FALLBACK: update falhou com "não encontrado" → recria via save
+    if (!resp.success && action === 'update' && /n[aã]o encontrado/i.test(resp.message || '')) {
+      const payloadSave = montarPayloadEnvio(f, processado, null, rowIdx + 1);
+      resp = await api('save', payloadSave);
+      if (resp.success) toastInfo('Registro recriado (o anterior havia sido removido).');
+    }
+
+    if (!resp.success) {
+      const msg = resp.message || 'Erro ao salvar.';
+      if (/acao invalida/i.test(msg)) {
+        throw new Error(
+          'O servidor não reconhece a ação "' + action + '". O Apps Script NÃO foi reimplantado como "Nova versão". ' +
+          'Vá em Implantar → Gerenciar implantações → ✏️ → Versão: "Nova versão" → Implantar.'
+        );
+      }
+      throw new Error(msg);
+    }
 
     if (resp.id) tr.dataset.id = resp.id;
     tr.classList.add('row-saved');
@@ -1488,11 +1489,8 @@ async function salvarLinha(rowIdx, opts) {
     sincronizarCacheLocal();
     document.getElementById('statusApi').innerHTML = '<i class="bi bi-circle-fill text-success"></i> ' + (automatico ? 'Auto-salvo' : 'Salvo');
 
-    if (automatico) {
-      toastInfo('Estudante ' + (rowIdx + 1) + ' salvo automaticamente');
-    } else {
-      toastOk(idExistente ? 'Atualizado!' : 'Salvo!');
-    }
+    if (automatico) toastInfo('Estudante ' + (rowIdx + 1) + ' salvo automaticamente');
+    else toastOk(idExistente ? 'Atualizado!' : 'Salvo!');
     registrarOperacao(automatico ? 'autosave' : (idExistente ? 'update' : 'save'), 'Estudante ' + (rowIdx + 1), true, f);
   } catch (err) {
     registrarOperacao(automatico ? 'autosave' : action, 'Estudante ' + (rowIdx + 1) + ': ' + err.message, false, f);
@@ -1503,11 +1501,10 @@ async function salvarLinha(rowIdx, opts) {
       Swal.fire({
         icon: 'error', title: 'Não foi possível salvar',
         html: '<p style="text-align:left;font-size:.9rem">' + (err.message || '').replace(/</g,'&lt;') + '</p>' +
-              '<p class="small text-muted mt-2 mb-0">Sua digitação foi mantida. Tente "Salvar Todos Pendentes".</p>',
-        confirmButtonText: 'Fechar', width: 600
+              '<p class="small text-muted mt-2 mb-0">Sua digitação foi mantida. Tente <strong>Salvar Todos Pendentes</strong> ou clique em <strong>Editar</strong> novamente.</p>',
+        confirmButtonText: 'Fechar', width: 620
       });
     }
-    atualizarStatusAutoSave(rowIdx, '', 'erro');
     if (!automatico) habilitarEdicao(rowIdx);
   } finally {
     salvandoEmAndamento[rowIdx] = false;
@@ -1543,8 +1540,15 @@ async function salvarTodos() {
     cancelarAutoSave(item.rowIdx);
     try {
       const action = item.id ? 'update' : 'save';
-      const payload = montarPayloadEnvio(f, item.processado, item.id, item.rowIdx + 1);
-      const resp = await api(action, payload);
+      let payload = montarPayloadEnvio(f, item.processado, item.id, item.rowIdx + 1);
+      let resp = await api(action, payload);
+
+      // fallback se update não encontrou
+      if (!resp.success && action === 'update' && /n[aã]o encontrado/i.test(resp.message || '')) {
+        payload = montarPayloadEnvio(f, item.processado, null, item.rowIdx + 1);
+        resp = await api('save', payload);
+      }
+
       if (!resp.success) throw new Error(resp.message || 'Falha ao salvar.');
       if (resp.id) item.tr.dataset.id = resp.id;
       item.tr.classList.add('row-saved');
@@ -1658,6 +1662,7 @@ function limparNaoSalvos() {
 async function excluirTudo() {
   if (!filtrosCompletos()) { toastWarn('Selecione todos os filtros antes de excluir.'); return; }
   const f = getFiltros();
+
   const confirm1 = await Swal.fire({
     icon: 'warning', title: 'Excluir TODOS os registros?',
     html: '<div style="text-align:left">' +
@@ -1678,7 +1683,16 @@ async function excluirTudo() {
   setLoading(true, 'Excluindo registros...');
   try {
     const resp = await api('deleteAll', f);
-    if (!resp.success) throw new Error(resp.message || 'Erro ao excluir.');
+    if (!resp.success) {
+      const msg = resp.message || 'Erro ao excluir.';
+      if (/acao invalida/i.test(msg)) {
+        throw new Error(
+          'O servidor NÃO reconhece a ação "deleteAll". O Apps Script NÃO foi reimplantado como "Nova versão". ' +
+          'Vá em Implantar → Gerenciar implantações → ✏️ → Versão: "Nova versão" → Implantar.'
+        );
+      }
+      throw new Error(msg);
+    }
     delete cacheFiltros[getChaveFiltro(f)];
     registrosAtuais = [];
     adminCarregado = false;
@@ -1706,7 +1720,7 @@ async function excluirTudo() {
     Swal.fire({
       icon: 'error', title: 'Não foi possível excluir',
       html: '<p style="text-align:left;font-size:.9rem">' + (err.message || '').replace(/</g,'&lt;') + '</p>',
-      confirmButtonText: 'Fechar', width: 600
+      confirmButtonText: 'Fechar', width: 620
     });
   } finally {
     setLoading(false);
