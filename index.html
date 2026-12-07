@@ -115,6 +115,21 @@
   .accessibility-bar button { background: rgba(255,255,255,0.14); border: none; color: #fff; padding: .2rem .55rem; border-radius: .35rem; cursor: pointer; transition: background .2s; }
   .accessibility-bar button:hover { background: rgba(255,255,255,0.28); }
 
+  /* ✨ NOVO: indicador de conexão */
+  .conn-indicator { display: inline-flex; align-items: center; gap: .35rem; font-size: .72rem; padding: .2rem .5rem; border-radius: .3rem; background: rgba(255,255,255,.08); }
+  .conn-dot { width: 8px; height: 8px; border-radius: 50%; background: #64748b; }
+  .conn-dot.online { background: #10b981; box-shadow: 0 0 8px #10b981; }
+  .conn-dot.offline { background: #ef4444; }
+  .conn-dot.testing { background: #f59e0b; animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+  /* ✨ NOVO: controles de linha */
+  .row-controls { display: flex; gap: .4rem; align-items: center; background: var(--card-bg); padding: .5rem .75rem; border-radius: .5rem; border: 1px solid var(--border); }
+  .row-controls button { width: 34px; height: 34px; border-radius: .4rem; border: 1px solid var(--border); background: var(--card-bg); color: var(--text); font-weight: 800; cursor: pointer; transition: all .15s; }
+  .row-controls button:hover:not(:disabled) { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .row-controls button:disabled { opacity: .4; cursor: not-allowed; }
+  .row-controls span { font-weight: 700; font-size: .88rem; min-width: 100px; text-align: center; }
+
   @media (max-width: 768px) {
     .mobile-menu-btn { display: flex; }
     .sidebar { position: fixed; inset: 0 auto 0 0; width: 280px; min-width: 280px; z-index: 120; transform: translateX(-100%); transition: transform .25s ease; }
@@ -202,6 +217,11 @@
         <button class="hamburger-btn" onclick="toggleSidebar()"><i class="bi bi-list"></i></button>
       </div>
       <div class="sidebar-content">
+        <div class="conn-indicator mb-3" id="connIndicator">
+          <span class="conn-dot testing" id="connDot"></span>
+          <span id="connText">Verificando...</span>
+        </div>
+
         <label for="selEscola" class="form-label text-uppercase small text-secondary fw-bold mb-1">Escola</label>
         <select class="form-select form-select-sm mb-3 bg-dark text-white border-secondary" id="selEscola"><option value="">Selecione...</option></select>
 
@@ -219,6 +239,7 @@
         <div class="text-center small text-info mb-3" id="statusGabarito"><i class="bi bi-hourglass-split"></i> Carregando gabarito...</div>
 
         <button class="btn btn-primary btn-sm w-100 mb-2 py-2 fw-semibold" onclick="carregarDadosFiltro(true)"><i class="bi bi-arrow-clockwise"></i> Atualizar Dados</button>
+        <button class="btn btn-outline-light btn-sm w-100 mb-2 py-2" onclick="verHistorico()"><i class="bi bi-clock-history"></i> Ver Histórico</button>
         <button class="btn btn-outline-light btn-sm w-100 mb-2 d-none" id="btnExportar" onclick="exportarXLSX()"><i class="bi bi-file-earmark-excel"></i> Exportar .xlsx</button>
         <button class="btn btn-outline-light btn-sm w-100 mb-2 py-2" onclick="voltarHome()"><i class="bi bi-house"></i> Início</button>
         <button class="btn btn-danger btn-sm w-100 d-none py-2" id="btnSair" onclick="logout()"><i class="bi bi-box-arrow-right"></i> Sair</button>
@@ -260,13 +281,18 @@
             </div>
           </div>
 
-          <div class="alert alert-light border py-2 px-3 mb-2 d-flex align-items-center flex-wrap gap-2 small">
+          <div class="alert alert-light border py-2 px-3 mb-2 d-flex align-items-center justify-content-between flex-wrap gap-2 small">
             <span>
               <i class="bi bi-send-check-fill text-primary me-1"></i>
               <strong>Sistema de envio de respostas.</strong>
-              Codificação: <strong>1 = A</strong>, <strong>2 = B</strong>, <strong>3 = C</strong>, <strong>4 = D</strong>.
-              Quadrinho <span class="badge bg-success">Verde = Acerto</span> | <span class="badge bg-danger">Vermelho = Erro</span>.
+              Apenas <strong>1, 2, 3, 4</strong> são aceitos.
+              <span class="badge bg-success">Verde = Acerto</span> | <span class="badge bg-danger">Vermelho = Erro</span>.
             </span>
+            <div class="row-controls">
+              <button type="button" onclick="alterarLinhas(-1)" title="Remover 1 linha" aria-label="Remover uma linha"><i class="bi bi-dash-lg"></i></button>
+              <span id="totalLinhasLabel">35 linhas</span>
+              <button type="button" onclick="alterarLinhas(1)" title="Adicionar 1 linha" aria-label="Adicionar uma linha"><i class="bi bi-plus-lg"></i></button>
+            </div>
           </div>
 
           <div class="table-wrap">
@@ -415,10 +441,16 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.0/dist/sweetalert2.all.min.js"></script>
 
 <script>
+/* ============================================================
+   CONFIGURAÇÃO
+   ============================================================ */
 const CONFIG = {
-  // ⚠️ SUBSTITUA pela URL /exec da SUA implantação
   API_URL: 'https://script.google.com/macros/s/AKfycbwlE8JzB5ihDWwFGCzhwo_BAk4JH352RaG4xxZkMEM5V1aCfH7pTo0B_RgSS28E8oKvbw/exec',
   LINHAS_PADRAO: 35,
+  LINHAS_MAX: 35,
+  LINHAS_MIN: 1,
+  MAX_TENTATIVAS_API: 3,
+  TIMEOUT_API_MS: 45000,
   ESCOLAS: [
     'ADAUTO BEZERRA EMEF CEL', 'ADAUTO FERREIRA LIMA EMEIEF', 'ALMIR FREITAS DUTRA EMEIEF PREFEITO',
     'ANA BEATRIZ MACEDO TAVARES MARQUES EMEF ESTUDANTE', 'ANTONIO DE ALBUQUERQUE SOUSA FILHO EMEIEF',
@@ -447,6 +479,12 @@ const CONFIG = {
   ADMIN_PASS: '@admin'
 };
 
+const STORAGE = {
+  FILTROS: 'aval_v5_filtros',
+  HISTORICO: 'aval_v5_hist',
+  LINHAS: 'aval_v5_linhas'
+};
+
 const NUM_PARA_LETRA = { '1': 'A', '2': 'B', '3': 'C', '4': 'D' };
 const LETRA_PARA_NUM = { 'A': '1', 'B': '2', 'C': '3', 'D': '4' };
 
@@ -458,7 +496,11 @@ let adminCarregado = false;
 let charts = {};
 let autenticado = false;
 let totalLinhasAtual = CONFIG.LINHAS_PADRAO;
+let statusConexao = 'testing';
 
+/* ============================================================
+   UTILITÁRIOS
+   ============================================================ */
 function normalizarChave(txt) {
   return String(txt === undefined || txt === null ? '' : txt).trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }
@@ -491,10 +533,8 @@ function getGabaritoAtivo(serieParam, disciplinaParam) {
   const serie = serieParam !== undefined ? serieParam : (serieEl ? serieEl.value : '');
   const disc = disciplinaParam !== undefined ? disciplinaParam : (discEl ? discEl.value : '');
   if (!serie || !disc) return {};
-
   const sCanon = normalizarEtapaCanon(serie);
   const dCanon = normalizarDisciplinaCanon(disc);
-
   if (GABARITOS[sCanon] && GABARITOS[sCanon][dCanon]) return GABARITOS[sCanon][dCanon];
   for (const kSerie of Object.keys(GABARITOS)) {
     if (kSerie === sCanon || kSerie.includes(sCanon) || sCanon.includes(kSerie)) {
@@ -523,15 +563,205 @@ function avaliarRespostaItem(valor, questaoKey, serieParam, disciplinaParam) {
   };
 }
 
+function getTotalQuestoes(serieParam) {
+  const serieEl = document.getElementById('selSerie');
+  const serie = serieParam !== undefined ? serieParam : (serieEl ? serieEl.value : '');
+  const canon = normalizarEtapaCanon(serie);
+  if (canon === '1 ANO') return 10;
+  if (canon === '4 ANO') return 22;
+  return 24;
+}
+
+/* ============================================================
+   HISTÓRICO (localStorage)
+   ============================================================ */
+function registrarOperacao(tipo, msg, sucesso, detalhes) {
+  try {
+    const h = JSON.parse(localStorage.getItem(STORAGE.HISTORICO) || '[]');
+    h.unshift({
+      tipo: tipo,
+      msg: msg,
+      sucesso: !!sucesso,
+      ts: new Date().toISOString(),
+      detalhes: detalhes || {}
+    });
+    localStorage.setItem(STORAGE.HISTORICO, JSON.stringify(h.slice(0, 100)));
+  } catch (e) { /* localStorage pode estar cheio */ }
+}
+
+function verHistorico() {
+  let h = [];
+  try { h = JSON.parse(localStorage.getItem(STORAGE.HISTORICO) || '[]'); } catch {}
+
+  if (!h.length) {
+    return Swal.fire({
+      icon: 'info', title: 'Sem histórico',
+      text: 'Nenhuma operação registrada neste navegador ainda.',
+      confirmButtonText: 'Fechar'
+    });
+  }
+
+  const linhas = h.slice(0, 30).map(function (op) {
+    const d = new Date(op.ts).toLocaleString('pt-BR');
+    const icon = op.sucesso ? '✅' : '❌';
+    const det = op.detalhes && op.detalhes.escola ? ` — ${op.detalhes.escola}/${op.detalhes.turma}` : '';
+    return `<tr>
+      <td style="white-space:nowrap;font-size:.75rem">${d}</td>
+      <td style="font-size:.75rem">${icon} ${op.tipo}${det}</td>
+      <td style="font-size:.72rem;color:#64748b">${op.msg || ''}</td>
+    </tr>`;
+  }).join('');
+
+  Swal.fire({
+    icon: 'info',
+    title: 'Histórico de Envios',
+    html: `
+      <div style="max-height:400px;overflow:auto;text-align:left">
+        <table class="table table-sm" style="font-size:.8rem">
+          <thead><tr><th>Data/Hora</th><th>Operação</th><th>Detalhe</th></tr></thead>
+          <tbody>${linhas}</tbody>
+        </table>
+      </div>
+      <p class="small text-muted mt-2 mb-0">Mostrando as 30 operações mais recentes neste navegador.</p>`,
+    width: 700,
+    confirmButtonText: 'Fechar'
+  });
+}
+
+/* ============================================================
+   CONEXÃO
+   ============================================================ */
+function setConexao(estado, texto) {
+  statusConexao = estado;
+  const dot = document.getElementById('connDot');
+  const txt = document.getElementById('connText');
+  if (dot) { dot.className = 'conn-dot ' + estado; }
+  if (txt) { txt.textContent = texto || (estado === 'online' ? 'Online' : estado === 'offline' ? 'Offline' : 'Verificando...'); }
+}
+
+async function pingServidor() {
+  setConexao('testing', 'Verificando...');
+  try {
+    const r = await apiOnce('ping', {});
+    if (r && r.success) { setConexao('online', 'Online'); return true; }
+    setConexao('offline', 'Resposta inválida');
+    return false;
+  } catch (e) {
+    setConexao('offline', 'Offline');
+    return false;
+  }
+}
+
+/* ============================================================
+   API COM RETRY
+   ============================================================ */
+async function apiOnce(action, payload) {
+  const body = JSON.stringify({ action, ...payload });
+  const controller = new AbortController();
+  const to = setTimeout(() => controller.abort(), CONFIG.TIMEOUT_API_MS);
+
+  try {
+    const res = await fetch(CONFIG.API_URL, {
+      method: 'POST',
+      redirect: 'follow',
+      cache: 'no-store',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: body,
+      signal: controller.signal
+    });
+    clearTimeout(to);
+
+    if (!res.ok) throw new Error('HTTP ' + res.status + ' ' + (res.statusText || ''));
+    const text = await res.text();
+    if (/^\s*<(!doctype|html)/i.test(text)) {
+      throw new Error('Apps Script retornou HTML. Reimplante com "Executar como: Eu" e "Acesso: Qualquer pessoa".');
+    }
+    try { return JSON.parse(text); }
+    catch (e) { throw new Error('Resposta do servidor não é JSON válido.'); }
+  } catch (err) {
+    clearTimeout(to);
+    if (err.name === 'AbortError') throw new Error('Timeout: servidor não respondeu em 45s.');
+    throw err;
+  }
+}
+
+async function api(action, payload = {}) {
+  let ultimoErro;
+  for (let tentativa = 1; tentativa <= CONFIG.MAX_TENTATIVAS_API; tentativa++) {
+    try {
+      const result = await apiOnce(action, payload);
+      setConexao('online', 'Online');
+      return result;
+    } catch (err) {
+      ultimoErro = err;
+      const deveRetentar = /Failed to fetch|Sistema ocupado|timeout|HTTP 5|Tente novamente/i.test(err.message || '');
+      if (!deveRetentar || tentativa === CONFIG.MAX_TENTATIVAS_API) break;
+      const delay = 1200 * Math.pow(2, tentativa - 1) + Math.random() * 400;
+      console.warn('[api] tentativa ' + tentativa + ' falhou (' + err.message + '), retry em ' + Math.round(delay) + 'ms');
+      setConexao('testing', 'Tentando... ' + tentativa + '/' + CONFIG.MAX_TENTATIVAS_API);
+      await new Promise(r => setTimeout(r, delay));
+    }
+  }
+  setConexao('offline', 'Offline');
+  throw ultimoErro;
+}
+
+/* ============================================================
+   PERSISTÊNCIA DE FILTROS (F5 restaura)
+   ============================================================ */
+function salvarFiltros() {
+  try { localStorage.setItem(STORAGE.FILTROS, JSON.stringify(getFiltros())); } catch {}
+}
+
+function restaurarFiltros() {
+  try {
+    const raw = localStorage.getItem(STORAGE.FILTROS);
+    if (!raw) return false;
+    const f = JSON.parse(raw);
+    if (f.escola) document.getElementById('selEscola').value = f.escola;
+    if (f.turma) document.getElementById('selTurma').value = f.turma;
+    if (f.disciplina) document.getElementById('selDisciplina').value = f.disciplina;
+    if (f.serie) document.getElementById('selSerie').value = f.serie;
+    return filtrosCompletos();
+  } catch { return false; }
+}
+
+function salvarLinhas(n) {
+  try { localStorage.setItem(STORAGE.LINHAS, String(n)); } catch {}
+}
+
+function restaurarLinhas() {
+  try {
+    const n = parseInt(localStorage.getItem(STORAGE.LINHAS), 10);
+    if (n >= CONFIG.LINHAS_MIN && n <= CONFIG.LINHAS_MAX) return n;
+  } catch {}
+  return CONFIG.LINHAS_PADRAO;
+}
+
+/* ============================================================
+   TOASTS + LOADING
+   ============================================================ */
+const Toast = Swal.mixin({ toast: true, position: 'top-end', showConfirmButton: false, timer: 2200, timerProgressBar: true });
+const toastOk   = m => Toast.fire({ icon: 'success', title: m });
+const toastErr  = m => Toast.fire({ icon: 'error',   title: m });
+const toastWarn = m => Toast.fire({ icon: 'warning', title: m });
+const toastInfo = m => Toast.fire({ icon: 'info',    title: m });
+
+function setLoading(on, texto) {
+  if (texto) document.getElementById('loadingText').textContent = texto;
+  document.getElementById('loadingOverlay').classList.toggle('active', on);
+}
+
+/* ============================================================
+   GABARITO
+   ============================================================ */
 function processarWorkbookGabarito(workbook) {
   const novoGabarito = {};
   let totalItens = 0;
-
   workbook.SheetNames.forEach(sheetName => {
     const ws = workbook.Sheets[sheetName];
     const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
     const etapaSheet = normalizarEtapaCanon(sheetName);
-
     rows.forEach(row => {
       let etapaVal = '', compVal = '', questaoVal = '', gabVal = '';
       Object.keys(row).forEach(col => {
@@ -541,19 +771,8 @@ function processarWorkbookGabarito(workbook) {
         else if (c.includes('QUESTAO') || c === 'Q' || c.includes('ITEM')) questaoVal = row[col];
         else if (c.includes('GABAR') || c.includes('GABART') || c.includes('RESPOSTA') || c.includes('CORRETA')) gabVal = row[col];
       });
-
       const etapaCanon = etapaVal ? normalizarEtapaCanon(etapaVal) : etapaSheet;
       let compCanon = compVal ? normalizarDisciplinaCanon(compVal) : '';
-
-      if (!compCanon) {
-        Object.keys(row).forEach(col => {
-          const cName = normalizarChave(col);
-          const valCell = row[col];
-          if (valCell && (cName.includes('PORT') || cName.includes('LP') || cName.includes('MAT'))) {
-            compCanon = normalizarDisciplinaCanon(cName);
-          }
-        });
-      }
       if (!compCanon) {
         Object.values(row).forEach(v => {
           const s = normalizarChave(v);
@@ -561,44 +780,24 @@ function processarWorkbookGabarito(workbook) {
           if (!compCanon && s.includes('MATEMATIC')) compCanon = 'MATEMATICA';
         });
       }
-
       let qNorm = normalizarChave(questaoVal).replace(/\s+/g, '');
       if (qNorm && !qNorm.startsWith('Q')) qNorm = 'Q' + qNorm;
       const numGab = codificarParaNumero(gabVal);
-
       if (etapaCanon && compCanon && qNorm && numGab) {
         if (!novoGabarito[etapaCanon]) novoGabarito[etapaCanon] = {};
         if (!novoGabarito[etapaCanon][compCanon]) novoGabarito[etapaCanon][compCanon] = {};
         novoGabarito[etapaCanon][compCanon][qNorm] = { num: numGab, letra: NUM_PARA_LETRA[numGab] };
         totalItens++;
       }
-
-      Object.keys(row).forEach(col => {
-        const cName = normalizarChave(col);
-        const valCell = row[col];
-        if ((cName.includes('Q') || cName.startsWith('QUESTAO')) && valCell) {
-          let qN = cName.replace(/\s+/g, '');
-          if (!qN.startsWith('Q')) qN = 'Q' + qN;
-          const num = codificarParaNumero(valCell);
-          if (num && etapaCanon) {
-            const discDetectada = cName.includes('MAT') ? 'MATEMATICA' : 'PORTUGUES';
-            if (!novoGabarito[etapaCanon]) novoGabarito[etapaCanon] = {};
-            if (!novoGabarito[etapaCanon][discDetectada]) novoGabarito[etapaCanon][discDetectada] = {};
-            novoGabarito[etapaCanon][discDetectada][qN] = { num, letra: NUM_PARA_LETRA[num] };
-            totalItens++;
-          }
-        }
-      });
     });
   });
-
   if (totalItens > 0) {
     GABARITOS = novoGabarito;
     document.getElementById('statusGabarito').innerHTML = `<i class="bi bi-check-circle-fill text-success"></i> Gabarito ativo (${totalItens} itens)`;
     atualizarBadgeGabaritoFiltro();
     recalcularTodasLinhas();
   } else {
-    document.getElementById('statusGabarito').innerHTML = `<i class="bi bi-exclamation-triangle-fill text-warning"></i> Gabarito lido, mas 0 itens válidos.`;
+    document.getElementById('statusGabarito').innerHTML = `<i class="bi bi-exclamation-triangle-fill text-warning"></i> Gabarito lido, 0 itens válidos.`;
   }
   return totalItens;
 }
@@ -610,10 +809,10 @@ async function carregarGabaritoAutomatico() {
     const arrayBuffer = await response.arrayBuffer();
     const workbook = XLSX.read(new Uint8Array(arrayBuffer), { type: 'array' });
     const qtd = processarWorkbookGabarito(workbook);
-    if (qtd === 0) throw new Error('Nenhuma questão válida no gabarito');
+    if (qtd === 0) throw new Error('Nenhuma questão válida');
   } catch (err) {
-    console.warn('Aviso de Gabarito:', err.message);
-    document.getElementById('statusGabarito').innerHTML = `<i class="bi bi-exclamation-triangle-fill text-warning"></i> Gabarito não carregado (verifique gabarito.xlsx)`;
+    console.warn('Gabarito:', err.message);
+    document.getElementById('statusGabarito').innerHTML = `<i class="bi bi-exclamation-triangle-fill text-warning"></i> Gabarito não carregado`;
     atualizarBadgeGabaritoFiltro();
   }
 }
@@ -626,80 +825,8 @@ function atualizarBadgeGabaritoFiltro() {
   if (!serie || !disc) { badge.innerHTML = ''; return; }
   const gabMap = getGabaritoAtivo(serie, disc);
   const qtd = Object.keys(gabMap).length;
-  if (qtd > 0) badge.innerHTML = `<span class="badge bg-success"><i class="bi bi-check-circle-fill"></i> Gabarito vinculado (${qtd} questões)</span>`;
-  else badge.innerHTML = `<span class="badge bg-danger"><i class="bi bi-exclamation-octagon-fill"></i> Sem gabarito para ${serie} - ${disc}</span>`;
-}
-
-function getTotalQuestoes(serieParam) {
-  const serieEl = document.getElementById('selSerie');
-  const serie = serieParam !== undefined ? serieParam : (serieEl ? serieEl.value : '');
-  const canon = normalizarEtapaCanon(serie);
-  if (canon === '1 ANO') return 10;
-  if (canon === '4 ANO') return 22;
-  return 24;
-}
-
-const Toast = Swal.mixin({ toast: true, position: 'top-end', showConfirmButton: false, timer: 1800, timerProgressBar: true });
-const toastOk   = m => Toast.fire({ icon: 'success', title: m });
-const toastErr  = m => Toast.fire({ icon: 'error',   title: m });
-const toastWarn = m => Toast.fire({ icon: 'warning', title: m });
-
-function setLoading(on, texto = 'Sincronizando dados...') {
-  document.getElementById('loadingText').textContent = texto;
-  document.getElementById('loadingOverlay').classList.toggle('active', on);
-}
-
-/* ============================================================
-   API — Chamada robusta com diagnóstico de erro de rede
-   ============================================================ */
-async function api(action, payload = {}) {
-  const body = JSON.stringify({ action, ...payload });
-  let res;
-
-  try {
-    res = await fetch(CONFIG.API_URL, {
-      method: 'POST',
-      redirect: 'follow',
-      cache: 'no-store',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body
-    });
-  } catch (netErr) {
-    // "Failed to fetch" — problema de rede/CORS antes de chegar ao servidor
-    if (netErr.name === 'TypeError') {
-      throw new Error(
-        'Falha de rede ao contactar o Apps Script. Verifique:\n' +
-        '• A URL em CONFIG.API_URL está correta?\n' +
-        '• A implantação está como "Qualquer pessoa"?\n' +
-        '• O script foi autorizado após a última reimplantação?'
-      );
-    }
-    throw netErr;
-  }
-
-  if (!res.ok) {
-    throw new Error(`HTTP ${res.status} — ${res.statusText}`);
-  }
-
-  const text = await res.text();
-
-  // Tela de login do Google = implantação privada
-  if (/^\s*<(!doctype|html)/i.test(text)) {
-    throw new Error(
-      'O Apps Script retornou uma tela de login. ' +
-      'Reimplante com "Executar como: Eu" e "Quem tem acesso: Qualquer pessoa".'
-    );
-  }
-
-  let data;
-  try {
-    data = JSON.parse(text);
-  } catch {
-    console.error('[api] Resposta não-JSON:', text.substring(0, 500));
-    throw new Error('Resposta inválida do servidor. Reimplante o Apps Script como "Nova versão".');
-  }
-
-  return data;
+  if (qtd > 0) badge.innerHTML = `<span class="badge bg-success"><i class="bi bi-check-circle-fill"></i> Gabarito (${qtd} questões)</span>`;
+  else badge.innerHTML = `<span class="badge bg-danger"><i class="bi bi-exclamation-octagon-fill"></i> Sem gabarito</span>`;
 }
 
 /* ============================================================
@@ -717,17 +844,35 @@ document.addEventListener('DOMContentLoaded', async () => {
   popularSelect('relQSerie', CONFIG.SERIES);
   popularSelect('relQDisciplina', CONFIG.DISCIPLINAS);
 
+  // ✨ Restaura total de linhas
+  totalLinhasAtual = restaurarLinhas();
+  atualizarLabelLinhas();
+
   ['selEscola', 'selTurma', 'selDisciplina', 'selSerie'].forEach(id => {
     document.getElementById(id).addEventListener('change', () => {
       montarCabecalhoTabela();
       atualizarBadgeGabaritoFiltro();
+      salvarFiltros();
       carregarDadosFiltro(false);
     });
   });
 
   montarCabecalhoTabela();
   renderizarTabela([]);
+
+  // ✨ Restaura filtros salvos (F5 não reinicia)
+  const tinhaFiltros = restaurarFiltros();
   await carregarGabaritoAutomatico();
+
+  // ✨ Ping inicial para indicar status de conexão
+  await pingServidor();
+
+  if (tinhaFiltros) {
+    // Volta direto para a tela de inserção com dados carregados
+    abrirSecao('insercao');
+    await carregarDadosFiltro(false);
+    toastInfo('Sessão restaurada — dados carregados.');
+  }
 });
 
 function popularSelect(id, lista) {
@@ -753,12 +898,13 @@ function getChaveFiltro(f) { return `${f.escola}|${f.turma}|${f.disciplina}|${f.
 function filtrosCompletos() { const f = getFiltros(); return Boolean(f.escola && f.turma && f.disciplina && f.serie); }
 
 function calcularTotalLinhas(registros) {
-  if (!Array.isArray(registros)) return CONFIG.LINHAS_PADRAO;
+  if (!Array.isArray(registros)) return totalLinhasAtual;
   const maxNum = registros.reduce((mx, r) => {
     const n = r && r.Estudante ? parseInt(r.Estudante, 10) || 0 : 0;
     return Math.max(mx, n);
   }, 0);
-  return Math.max(CONFIG.LINHAS_PADRAO, registros.length + 5, maxNum + 5);
+  // ✨ Não ultrapassa LINHAS_MAX automaticamente
+  return Math.min(CONFIG.LINHAS_MAX, Math.max(totalLinhasAtual, maxNum + 2, registros.length + 2));
 }
 
 function toggleSidebar() {
@@ -820,14 +966,54 @@ function alternarTema(tema) {
 function alternarFonte() { document.body.classList.toggle('font-dyslexia'); }
 
 /* ============================================================
-   CARREGAR DADOS DO FILTRO
+   LINHAS +/-
+   ============================================================ */
+function atualizarLabelLinhas() {
+  const lbl = document.getElementById('totalLinhasLabel');
+  if (lbl) lbl.textContent = totalLinhasAtual + ' linha' + (totalLinhasAtual !== 1 ? 's' : '');
+}
+
+function alterarLinhas(delta) {
+  const novo = totalLinhasAtual + delta;
+  if (novo < CONFIG.LINHAS_MIN) return toastWarn('Mínimo de ' + CONFIG.LINHAS_MIN + ' linha');
+  if (novo > CONFIG.LINHAS_MAX) return toastWarn('Máximo de ' + CONFIG.LINHAS_MAX + ' linhas');
+
+  const tbody = document.getElementById('tbodyRespostas');
+  if (delta > 0) {
+    for (let k = 0; k < delta; k++) {
+      tbody.appendChild(criarLinha(totalLinhasAtual + k, null));
+    }
+  } else {
+    // Remove apenas linhas vazias do fim
+    let removidas = 0;
+    while (removidas < Math.abs(delta)) {
+      const last = tbody.lastElementChild;
+      if (!last) break;
+      if (last.classList.contains('row-saved')) break; // não remove linha salva
+      last.remove();
+      removidas++;
+    }
+    if (removidas < Math.abs(delta)) {
+      toastWarn('Não é possível remover linhas já salvas. Use "Excluir" na linha.');
+      return;
+    }
+  }
+  totalLinhasAtual = tbody.children.length;
+  atualizarLabelLinhas();
+  salvarLinhas(totalLinhasAtual);
+  toastOk('Total: ' + totalLinhasAtual + ' linha' + (totalLinhasAtual !== 1 ? 's' : ''));
+}
+
+/* ============================================================
+   CARREGAR DADOS
    ============================================================ */
 async function carregarDadosFiltro(forcarServidor = false) {
   const f = getFiltros();
 
   if (!filtrosCompletos()) {
     document.getElementById('textoFiltro').innerHTML = 'Selecione todos os 4 filtros na barra lateral para carregar os registros existentes.';
-    totalLinhasAtual = CONFIG.LINHAS_PADRAO;
+    totalLinhasAtual = restaurarLinhas();
+    atualizarLabelLinhas();
     registrosAtuais = [];
     renderizarTabela([]);
     atualizarProgresso(0);
@@ -840,7 +1026,6 @@ async function carregarDadosFiltro(forcarServidor = false) {
 
   if (!forcarServidor && Array.isArray(cacheFiltros[chave])) {
     registrosAtuais = cacheFiltros[chave];
-    totalLinhasAtual = calcularTotalLinhas(registrosAtuais);
     renderizarTabela(registrosAtuais);
     atualizarProgresso(registrosAtuais.length);
     return;
@@ -849,13 +1034,21 @@ async function carregarDadosFiltro(forcarServidor = false) {
   setLoading(true, 'Buscando registros da turma...');
   try {
     const resp = await api('list', f);
-
     if (!resp.success) throw new Error(resp.message || 'O servidor recusou a consulta.');
     if (resp.warning) toastWarn(resp.warning);
-
     registrosAtuais = Array.isArray(resp.data) ? resp.data : [];
     cacheFiltros[chave] = registrosAtuais;
-    totalLinhasAtual = calcularTotalLinhas(registrosAtuais);
+
+    // ✨ Calcula linhas necessárias (dentro do limite máximo)
+    const necessarias = Math.min(CONFIG.LINHAS_MAX,
+      Math.max(totalLinhasAtual, registrosAtuais.length + 2,
+        registrosAtuais.reduce((mx, r) => Math.max(mx, parseInt(r.Estudante, 10) || 0), 0) + 2));
+    if (necessarias > totalLinhasAtual) {
+      totalLinhasAtual = necessarias;
+      salvarLinhas(totalLinhasAtual);
+      atualizarLabelLinhas();
+    }
+
     renderizarTabela(registrosAtuais);
     atualizarProgresso(registrosAtuais.length);
     document.getElementById('statusApi').innerHTML =
@@ -863,13 +1056,13 @@ async function carregarDadosFiltro(forcarServidor = false) {
   } catch (err) {
     console.error('[carregarDadosFiltro]', err);
     document.getElementById('statusApi').innerHTML = `<i class="bi bi-circle-fill text-danger"></i> Erro`;
-    totalLinhasAtual = CONFIG.LINHAS_PADRAO;
     registrosAtuais = [];
     renderizarTabela([]);
     Swal.fire({
       icon: 'error',
       title: 'Falha ao buscar dados',
-      html: `<pre style="text-align:left;font-size:.8rem;white-space:pre-wrap;background:#f8f9fa;padding:.6rem;border-radius:.4rem;max-height:220px;overflow:auto">${(err.message || '').replace(/</g,'&lt;')}</pre>`,
+      html: `<p style="text-align:left;font-size:.9rem">${(err.message || 'Erro desconhecido').replace(/</g,'&lt;')}</p>
+             <p class="small text-muted mt-2 mb-0">O sistema tentou 3 vezes automaticamente. Se o problema persistir, verifique sua conexão e a implantação do Apps Script.</p>`,
       confirmButtonText: 'Fechar',
       width: 600
     });
@@ -914,11 +1107,11 @@ function montarCabecalhoTabela() {
   tr.innerHTML += '<th>Acertos (%)</th><th>Ações</th>';
 }
 
-function formatarBadgeNota(el, acertos, totalQ, preenchidas = 0) {
+function formatarBadgeNota(el, acertos, totalQ, preenchidas) {
   const pct = totalQ > 0 ? Math.round((acertos / totalQ) * 100) : 0;
   el.textContent = `${acertos}/${totalQ} (${pct}%)`;
   el.classList.remove('nota-alta', 'nota-media', 'nota-baixa');
-  if (preenchidas > 0 || acertos > 0) {
+  if ((preenchidas || 0) > 0 || acertos > 0) {
     if (pct >= 70) el.classList.add('nota-alta');
     else if (pct >= 50) el.classList.add('nota-media');
     else el.classList.add('nota-baixa');
@@ -936,13 +1129,11 @@ function renderizarTabela(registrosSalvos) {
     const tb = b.Timestamp ? new Date(b.Timestamp).getTime() : 0;
     return ta - tb;
   });
-
   const usados = new Set();
   ordenados.forEach(r => {
     const n = parseInt(r.Estudante, 10);
     if (n >= 1 && !usados.has(n)) { porNumero[n - 1] = r; usados.add(n); }
   });
-
   let proxVaga = 1;
   ordenados.forEach(r => {
     const n = parseInt(r.Estudante, 10);
@@ -952,7 +1143,6 @@ function renderizarTabela(registrosSalvos) {
     porNumero[proxVaga - 1] = r;
     usados.add(proxVaga);
   });
-
   for (let i = 0; i < totalLinhasAtual; i++) {
     frag.appendChild(criarLinha(i, porNumero[i] || null));
   }
@@ -974,13 +1164,13 @@ function criarLinha(idx, reg) {
   tr.appendChild(tdNum);
 
   let acertos = 0, preenchidas = 0;
-  let ehRegistroBinario = false;
+  let ehBinario = false;
   if (reg) {
     const vals = [];
     for (let q = 1; q <= totalQ; q++) {
       if (reg['Q' + q] !== undefined && reg['Q' + q] !== '') vals.push(String(reg['Q' + q]).trim());
     }
-    ehRegistroBinario = vals.length > 0 && vals.every(v => v === '0' || v === '1');
+    ehBinario = vals.length > 0 && vals.every(v => v === '0' || v === '1');
   }
 
   for (let q = 1; q <= totalQ; q++) {
@@ -988,27 +1178,27 @@ function criarLinha(idx, reg) {
     const inp = document.createElement('input');
     inp.type = 'text'; inp.inputMode = 'numeric'; inp.maxLength = 1;
     inp.className = 'cell-q'; inp.dataset.q = (q - 1);
+    inp.autocomplete = 'off';
+    inp.spellcheck = false;
 
     if (reg) {
       const rawVal = reg['Q' + q];
       if (rawVal !== undefined && rawVal !== null && rawVal !== '') {
         preenchidas++;
         const strVal = String(rawVal).trim();
-        if (ehRegistroBinario) {
+        if (ehBinario) {
           inp.value = strVal;
           inp.dataset.binarioSalvo = strVal;
-          if (strVal === '1') { inp.classList.add('val-1'); acertos++; inp.title = 'Acerto (1)'; }
-          else { inp.classList.add('val-0'); inp.title = 'Erro (0)'; }
+          if (strVal === '1') { inp.classList.add('val-1'); acertos++; inp.title = 'Acerto'; }
+          else { inp.classList.add('val-0'); inp.title = 'Erro'; }
         } else {
           const valNum = codificarParaNumero(rawVal);
           if (valNum) {
             inp.value = valNum;
             const aval = avaliarRespostaItem(valNum, 'Q' + q);
-            if (aval) {
-              if (aval.acertou === true) { inp.classList.add('val-1'); acertos++; inp.title = `Acerto: ${aval.numDigitado} (${aval.letraDigitada})`; }
-              else if (aval.acertou === false) { inp.classList.add('val-0'); inp.title = `Erro: ${aval.numDigitado} (${aval.letraDigitada}) | Gab: ${aval.numGabarito} (${aval.letraGabarito})`; }
-              else { inp.classList.add('val-neutro'); inp.title = `Marcado: ${aval.numDigitado} (${aval.letraDigitada})`; }
-            }
+            if (aval && aval.acertou === true) { inp.classList.add('val-1'); acertos++; }
+            else if (aval && aval.acertou === false) inp.classList.add('val-0');
+            else inp.classList.add('val-neutro');
           }
         }
       }
@@ -1017,6 +1207,9 @@ function criarLinha(idx, reg) {
 
     inp.addEventListener('keydown', e => onCellKeyDown(e, idx, q - 1));
     inp.addEventListener('input', e => onCellInput(e, idx, q - 1));
+    inp.addEventListener('beforeinput', e => {
+      if (e.data && !/^[1-4]$/.test(e.data)) e.preventDefault();
+    });
     td.appendChild(inp);
     tr.appendChild(td);
   }
@@ -1038,21 +1231,37 @@ function criarLinha(idx, reg) {
   return tr;
 }
 
+/* ============================================================
+   CÉLULAS — APENAS 1,2,3,4
+   ============================================================ */
 function onCellKeyDown(e, rowIdx, qIdx) {
   const inp = e.target;
   if (inp.readOnly) return;
-  if (e.key === 'ArrowRight') { e.preventDefault(); focarCelula(rowIdx, qIdx + 1); }
-  else if (e.key === 'ArrowLeft') { e.preventDefault(); focarCelula(rowIdx, qIdx - 1); }
-  else if (e.key === 'ArrowDown' || e.key === 'Enter') { e.preventDefault(); focarCelula(rowIdx + 1, qIdx); }
-  else if (e.key === 'ArrowUp') { e.preventDefault(); focarCelula(rowIdx - 1, qIdx); }
-  else if (e.key === 'Backspace' && inp.value === '') { e.preventDefault(); focarCelula(rowIdx, qIdx - 1, true); }
+
+  // Navegação
+  if (e.key === 'ArrowRight') { e.preventDefault(); focarCelula(rowIdx, qIdx + 1); return; }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); focarCelula(rowIdx, qIdx - 1); return; }
+  if (e.key === 'ArrowDown' || e.key === 'Enter') { e.preventDefault(); focarCelula(rowIdx + 1, qIdx); return; }
+  if (e.key === 'ArrowUp') { e.preventDefault(); focarCelula(rowIdx - 1, qIdx); return; }
+  if (e.key === 'Backspace' && inp.value === '') { e.preventDefault(); focarCelula(rowIdx, qIdx - 1, true); return; }
+  if (e.key === 'Tab' || e.key === 'Shift' || e.key === 'Control' || e.key === 'Alt' || e.key === 'Meta') return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+  // ✨ Bloqueia qualquer caractere que não seja 1, 2, 3, 4
+  if (e.key.length === 1 && !/^[1-4]$/.test(e.key)) {
+    e.preventDefault();
+  }
 }
 
 function onCellInput(e, rowIdx, qIdx) {
   const totalQ = getTotalQuestoes();
   const inp = e.target;
   delete inp.dataset.binarioSalvo;
-  const valNum = codificarParaNumero(inp.value);
+
+  // Força apenas 1-4 (por segurança, além do keydown)
+  const raw = inp.value.trim();
+  const valNum = /^[1-4]$/.test(raw) ? raw : '';
+
   inp.classList.remove('val-0', 'val-1', 'val-neutro');
   inp.removeAttribute('title');
 
@@ -1061,7 +1270,7 @@ function onCellInput(e, rowIdx, qIdx) {
     const aval = avaliarRespostaItem(valNum, 'Q' + (qIdx + 1));
     if (aval) {
       if (aval.acertou === true) { inp.classList.add('val-1'); inp.title = `Acerto: ${aval.numDigitado} (${aval.letraDigitada})`; }
-      else if (aval.acertou === false) { inp.classList.add('val-0'); inp.title = `Erro: ${aval.numDigitado} (${aval.letraDigitada}) | Gab: ${aval.numGabarito} (${aval.letraGabarito})`; }
+      else if (aval.acertou === false) { inp.classList.add('val-0'); inp.title = `Erro: ${aval.numDigitado} (${aval.letraDigitada})`; }
       else { inp.classList.add('val-neutro'); inp.title = `Marcado: ${aval.numDigitado} (${aval.letraDigitada})`; }
     }
     recalcularNotaLinha(rowIdx);
@@ -1073,7 +1282,7 @@ function onCellInput(e, rowIdx, qIdx) {
   }
 }
 
-function focarCelula(rowIdx, qIdx, voltarLinhaAnterior = false) {
+function focarCelula(rowIdx, qIdx, voltarLinhaAnterior) {
   const totalQ = getTotalQuestoes();
   if (qIdx < 0 && voltarLinhaAnterior && rowIdx > 0) { rowIdx--; qIdx = totalQ - 1; }
   const tr = document.querySelector(`#tbodyRespostas tr[data-row-idx="${rowIdx}"]`);
@@ -1108,16 +1317,13 @@ function recalcularTodasLinhas() {
     tr.querySelectorAll('.cell-q').forEach((inp, idx) => {
       if (inp.dataset.binarioSalvo !== undefined) return;
       inp.classList.remove('val-0', 'val-1', 'val-neutro');
-      inp.removeAttribute('title');
       const valNum = codificarParaNumero(inp.value);
       if (valNum) {
         inp.value = valNum;
         const aval = avaliarRespostaItem(valNum, 'Q' + (idx + 1));
-        if (aval) {
-          if (aval.acertou === true) { inp.classList.add('val-1'); inp.title = `Acerto: ${aval.numDigitado} (${aval.letraDigitada})`; }
-          else if (aval.acertou === false) { inp.classList.add('val-0'); inp.title = `Erro: ${aval.numDigitado} (${aval.letraDigitada}) | Gab: ${aval.numGabarito} (${aval.letraGabarito})`; }
-          else { inp.classList.add('val-neutro'); inp.title = `Marcado: ${aval.numDigitado} (${aval.letraDigitada})`; }
-        }
+        if (aval && aval.acertou === true) inp.classList.add('val-1');
+        else if (aval && aval.acertou === false) inp.classList.add('val-0');
+        else inp.classList.add('val-neutro');
       }
     });
     recalcularNotaLinha(rowIdx);
@@ -1127,7 +1333,7 @@ function recalcularTodasLinhas() {
 function verificarGabaritoAntesDeSalvar() {
   const gabMap = getGabaritoAtivo();
   if (Object.keys(gabMap).length === 0) {
-    Swal.fire({ icon: 'warning', title: 'Gabarito não encontrado', text: 'Certifique-se de que o arquivo gabarito.xlsx está na raiz do repositório e contém a aba da série selecionada.' });
+    Swal.fire({ icon: 'warning', title: 'Gabarito não encontrado', text: 'Verifique se gabarito.xlsx está na raiz e contém a aba da série.' });
     return false;
   }
   return true;
@@ -1158,7 +1364,7 @@ function processarRespostasParaSalvar(tr) {
   return { respostas: respostasBinarias, totalAcertos, percentual };
 }
 
-function montarPayloadEnvio(filtros, dadosProcessados, idExistente = null, numeroEstudante = null) {
+function montarPayloadEnvio(filtros, dadosProcessados, idExistente, numeroEstudante) {
   const { respostas, totalAcertos, percentual } = dadosProcessados;
   const pctFormatado = percentual + '%';
   const camposQuestoes = {};
@@ -1198,21 +1404,9 @@ function sincronizarCacheLocal() {
   adminCarregado = false;
 }
 
-function maybeExpandRows() {
-  const maxNum = [...document.querySelectorAll('#tbodyRespostas tr.row-saved')].reduce((mx, tr) => {
-    return Math.max(mx, Number(tr.dataset.rowIdx) + 1);
-  }, 0);
-  const needed = maxNum + 5;
-  if (needed > totalLinhasAtual) {
-    const diff = needed - totalLinhasAtual;
-    const tbody = document.getElementById('tbodyRespostas');
-    for (let k = 0; k < diff; k++) {
-      tbody.appendChild(criarLinha(totalLinhasAtual + k, null));
-    }
-    totalLinhasAtual = needed;
-  }
-}
-
+/* ============================================================
+   SALVAR / EDITAR / EXCLUIR
+   ============================================================ */
 async function salvarLinha(rowIdx) {
   const totalQ = getTotalQuestoes();
   if (!filtrosCompletos()) { toastWarn('Selecione todos os filtros antes de salvar.'); return; }
@@ -1228,38 +1422,47 @@ async function salvarLinha(rowIdx) {
   const idExistente = tr.dataset.id || null;
   const action = idExistente ? 'update' : 'save';
   const payload = montarPayloadEnvio(getFiltros(), processado, idExistente, rowIdx + 1);
+  const f = getFiltros();
 
-  tr.classList.add('row-saved');
-  tr.classList.remove('row-editing');
-  tr.querySelectorAll('.cell-q').forEach((c, idx) => {
-    const bin = processado.respostas[idx];
-    c.value = String(bin);
-    c.dataset.binarioSalvo = String(bin);
-    c.classList.remove('val-0', 'val-1', 'val-neutro');
-    c.classList.add(bin === 1 ? 'val-1' : 'val-0');
-    c.title = bin === 1 ? 'Acerto (1)' : 'Erro (0)';
-    c.readOnly = true;
-  });
-  recalcularNotaLinha(rowIdx);
-  if (tr.lastElementChild) {
-    tr.lastElementChild.innerHTML = `
-      <button class="btn btn-warning btn-xs py-1 px-1 me-1" onclick="habilitarEdicao(${rowIdx})" title="Editar"><i class="bi bi-pencil"></i></button>
-      <button class="btn btn-danger btn-xs py-1 px-1" onclick="excluirLinha(${rowIdx})" title="Excluir"><i class="bi bi-trash"></i></button>`;
-  }
-
-  document.getElementById('statusApi').innerHTML = `<i class="bi bi-arrow-repeat text-warning"></i> Salvando...`;
+  setLoading(true, 'Salvando...');
   try {
     const resp = await api(action, payload);
-    if (!resp.success) throw new Error(resp.message || 'Erro desconhecido ao salvar.');
+    if (!resp.success) throw new Error(resp.message || 'Erro ao salvar.');
+
     if (resp.id) tr.dataset.id = resp.id;
+    tr.classList.add('row-saved');
+    tr.classList.remove('row-editing');
+    tr.querySelectorAll('.cell-q').forEach((c, idx) => {
+      const bin = processado.respostas[idx];
+      c.value = String(bin);
+      c.dataset.binarioSalvo = String(bin);
+      c.classList.remove('val-0', 'val-1', 'val-neutro');
+      c.classList.add(bin === 1 ? 'val-1' : 'val-0');
+      c.readOnly = true;
+    });
+    recalcularNotaLinha(rowIdx);
+    if (tr.lastElementChild) {
+      tr.lastElementChild.innerHTML = `
+        <button class="btn btn-warning btn-xs py-1 px-1 me-1" onclick="habilitarEdicao(${rowIdx})" title="Editar"><i class="bi bi-pencil"></i></button>
+        <button class="btn btn-danger btn-xs py-1 px-1" onclick="excluirLinha(${rowIdx})" title="Excluir"><i class="bi bi-trash"></i></button>`;
+    }
     sincronizarCacheLocal();
-    maybeExpandRows();
     document.getElementById('statusApi').innerHTML = `<i class="bi bi-circle-fill text-success"></i> Salvo`;
     toastOk(idExistente ? 'Atualizado!' : 'Salvo!');
+    registrarOperacao(idExistente ? 'update' : 'save', `Estudante ${rowIdx + 1}`, true, f);
   } catch (err) {
+    registrarOperacao(action, `Estudante ${rowIdx + 1}: ${err.message}`, false, f);
     toastErr('Erro ao salvar: ' + err.message);
-    habilitarEdicao(rowIdx);
-    document.getElementById('statusApi').innerHTML = `<i class="bi bi-circle-fill text-danger"></i> Erro`;
+    Swal.fire({
+      icon: 'error',
+      title: 'Não foi possível salvar',
+      html: `<p style="text-align:left;font-size:.9rem">${(err.message || '').replace(/</g,'&lt;')}</p>
+             <p class="small text-muted mt-2 mb-0">Sua digitação foi mantida na tela. Você pode tentar novamente ou usar "Salvar Todos Pendentes".</p>`,
+      confirmButtonText: 'Fechar',
+      width: 600
+    });
+  } finally {
+    setLoading(false);
   }
 }
 
@@ -1270,7 +1473,6 @@ async function salvarTodos() {
 
   const linhas = [...document.querySelectorAll('#tbodyRespostas tr')];
   const pendentes = [];
-
   for (const tr of linhas) {
     if (tr.classList.contains('row-saved') && !tr.classList.contains('row-editing')) continue;
     const preenchidas = [...tr.querySelectorAll('.cell-q')].filter(i => String(i.value).trim() !== '').length;
@@ -1283,12 +1485,15 @@ async function salvarTodos() {
   if (pendentes.length === 0) { toastWarn('Nenhum registro pendente.'); return; }
 
   setLoading(true, `Salvando ${pendentes.length} registro(s)...`);
-  try {
-    await Promise.all(pendentes.map(async item => {
+  let ok = 0, fail = 0;
+  const f = getFiltros();
+
+  for (const item of pendentes) {
+    try {
       const action = item.id ? 'update' : 'save';
-      const payload = montarPayloadEnvio(getFiltros(), item.processado, item.id, item.rowIdx + 1);
+      const payload = montarPayloadEnvio(f, item.processado, item.id, item.rowIdx + 1);
       const resp = await api(action, payload);
-      if (!resp.success) throw new Error(resp.message || 'Falha no salvamento em lote.');
+      if (!resp.success) throw new Error(resp.message || 'Falha ao salvar.');
       if (resp.id) item.tr.dataset.id = resp.id;
       item.tr.classList.add('row-saved');
       item.tr.classList.remove('row-editing');
@@ -1298,7 +1503,6 @@ async function salvarTodos() {
         c.dataset.binarioSalvo = String(bin);
         c.classList.remove('val-0', 'val-1', 'val-neutro');
         c.classList.add(bin === 1 ? 'val-1' : 'val-0');
-        c.title = bin === 1 ? 'Acerto (1)' : 'Erro (0)';
         c.readOnly = true;
       });
       recalcularNotaLinha(item.rowIdx);
@@ -1307,12 +1511,24 @@ async function salvarTodos() {
           <button class="btn btn-warning btn-xs py-1 px-1 me-1" onclick="habilitarEdicao(${item.rowIdx})" title="Editar"><i class="bi bi-pencil"></i></button>
           <button class="btn btn-danger btn-xs py-1 px-1" onclick="excluirLinha(${item.rowIdx})" title="Excluir"><i class="bi bi-trash"></i></button>`;
       }
-    }));
-    sincronizarCacheLocal();
-    maybeExpandRows();
-    toastOk(`${pendentes.length} registro(s) salvos!`);
-  } catch (err) { toastErr('Erro no envio em lote: ' + err.message); }
-  finally { setLoading(false); }
+      ok++;
+    } catch (err) {
+      fail++;
+      registrarOperacao('save_batch', `Estudante ${item.rowIdx + 1}: ${err.message}`, false, f);
+    }
+  }
+  setLoading(false);
+  sincronizarCacheLocal();
+  if (fail === 0) {
+    toastOk(`${ok} registro(s) salvos!`);
+    registrarOperacao('save_batch', `${ok} salvos`, true, f);
+  } else {
+    Swal.fire({
+      icon: 'warning', title: 'Envio parcial',
+      text: `${ok} salvo(s), ${fail} com falha. Verifique o histórico.`,
+      confirmButtonText: 'Fechar'
+    });
+  }
 }
 
 function habilitarEdicao(rowIdx) {
@@ -1345,11 +1561,11 @@ async function excluirLinha(rowIdx) {
   }
   const conf = await Swal.fire({
     icon: 'warning', title: 'Excluir registro?',
-    text: 'Esta ação removerá permanentemente da planilha. A posição "Estudante ' + (rowIdx + 1) + '" ficará vazia para reutilização.',
+    text: 'Esta ação removerá permanentemente da planilha. A posição "Estudante ' + (rowIdx + 1) + '" ficará vazia.',
     showCancelButton: true, confirmButtonText: 'Sim, excluir', cancelButtonText: 'Cancelar', confirmButtonColor: '#ef4444'
   });
   if (!conf.isConfirmed) return;
-  setLoading(true, 'Excluindo registro...');
+  setLoading(true, 'Excluindo...');
   try {
     const resp = await api('delete', { id });
     if (!resp.success) throw new Error(resp.message || 'Erro ao excluir.');
@@ -1360,16 +1576,20 @@ async function excluirLinha(rowIdx) {
       c.value = '';
       c.readOnly = false;
       c.classList.remove('val-0', 'val-1', 'val-neutro');
-      c.removeAttribute('title');
     });
     recalcularNotaLinha(rowIdx);
     if (tr.lastElementChild) {
       tr.lastElementChild.innerHTML = `<button class="btn btn-primary btn-xs py-1 px-2" onclick="salvarLinha(${rowIdx})"><i class="bi bi-check-lg"></i> Salvar</button>`;
     }
     sincronizarCacheLocal();
-    toastOk('Excluído. Posição do Estudante ' + (rowIdx + 1) + ' preservada.');
-  } catch (err) { toastErr('Erro: ' + err.message); }
-  finally { setLoading(false); }
+    toastOk('Excluído. Posição ' + (rowIdx + 1) + ' preservada.');
+    registrarOperacao('delete', `Estudante ${rowIdx + 1}`, true, getFiltros());
+  } catch (err) {
+    registrarOperacao('delete', `Estudante ${rowIdx + 1}: ${err.message}`, false, getFiltros());
+    toastErr('Erro: ' + err.message);
+  } finally {
+    setLoading(false);
+  }
 }
 
 function limparNaoSalvos() {
@@ -1384,6 +1604,9 @@ function limparNaoSalvos() {
   toastOk('Não salvos limpos.');
 }
 
+/* ============================================================
+   DASHBOARD ADMIN
+   ============================================================ */
 function contarAcertosRegistro(r) {
   const maxQ = getTotalQuestoes(r.Serie);
   let acertosRegistro = 0;
@@ -1431,7 +1654,6 @@ function atualizarGerenciamentoCompleto() {
   tbodyEscola.innerHTML = '';
   let totalAcertosGeral = 0, totalQuestoesGeral = 0;
   const labelsEscolas = [], dadosPctEscolas = [];
-
   Object.entries(gruposEscola).sort((a, b) => a[0].localeCompare(b[0])).forEach(([escola, g]) => {
     const media = (g.acertos / g.qtd).toFixed(1);
     const pct = g.totalPossivel ? Math.round((g.acertos / g.totalPossivel) * 100) : 0;
@@ -1453,8 +1675,8 @@ function atualizarGerenciamentoCompleto() {
   filtrarTabelaTurma();
 
   const pctGlobal = totalQuestoesGeral ? Math.round((totalAcertosGeral / totalQuestoesGeral) * 100) : 0;
-  document.getElementById('gerMediaGlobal').textContent = `${pctGlobal}%`;
-  renderChart('chartEscolas', 'bar', labelsEscolas, [{ label: '% Médio de Acerto', data: dadosPctEscolas, backgroundColor: '#4f46e5', borderRadius: 6 }]);
+  document.getElementById('gerMediaGlobal').textContent = pctGlobal + '%';
+  renderChart('chartEscolas', 'bar', labelsEscolas, [{ label: '% Médio', data: dadosPctEscolas, backgroundColor: '#4f46e5', borderRadius: 6 }]);
   const errosGlobais = totalQuestoesGeral - totalAcertosGeral;
   renderChart('chartPizza', 'doughnut', [`Acertos (${pctGlobal}%)`, `Erros (${100 - pctGlobal}%)`], [{ data: [totalAcertosGeral, errosGlobais], backgroundColor: ['#10b981', '#ef4444'] }]);
   atualizarRelatorioQuestoes();
@@ -1498,13 +1720,12 @@ function atualizarRelatorioQuestoes() {
   const gabMap = (serieSel && discSel) ? getGabaritoAtivo(serieSel, discSel) : {};
 
   document.getElementById('resumoQuestoesInfo').innerHTML = `
-    <span class="badge bg-primary">Alunos Filtrados: ${filtrados.length}</span>
-    <span class="badge bg-secondary">Questões Analisadas: ${maxQuestoes}</span>
-    ${(!serieSel || !discSel) ? '<span class="text-warning fw-semibold"><i class="bi bi-info-circle"></i> Selecione Etapa e Disciplina para destacar o gabarito oficial.</span>' : ''}`;
+    <span class="badge bg-primary">Alunos: ${filtrados.length}</span>
+    <span class="badge bg-secondary">Questões: ${maxQuestoes}</span>`;
 
   const tbody = document.querySelector('#tabelaRelatorioQuestoes tbody');
   tbody.innerHTML = '';
-  if (filtrados.length === 0) { tbody.innerHTML = '<tr><td colspan="8" class="text-muted py-4">Nenhum registro encontrado.</td></tr>'; return; }
+  if (filtrados.length === 0) { tbody.innerHTML = '<tr><td colspan="8" class="text-muted py-4">Nenhum registro.</td></tr>'; return; }
   window._relatorioQuestoesExport = [];
 
   for (let q = 1; q <= maxQuestoes; q++) {
@@ -1537,7 +1758,7 @@ function atualizarRelatorioQuestoes() {
     const pctAcerto = totalRespondidas ? Math.round((totalAcertos / totalRespondidas) * 100) : 0;
     const itemGab = gabMap[qKey];
     const gabLetra = itemGab ? `${itemGab.letra} (${itemGab.num})` : '-';
-    window._relatorioQuestoesExport.push({ questao: qKey, gab: gabLetra, total: totalRespondidas, a: `${pctA}%`, b: `${pctB}%`, c: `${pctC}%`, d: `${pctD}%`, acerto: `${pctAcerto}%` });
+    window._relatorioQuestoesExport.push({ questao: qKey, gab: gabLetra, total: totalRespondidas, a: pctA + '%', b: pctB + '%', c: pctC + '%', d: pctD + '%', acerto: pctAcerto + '%' });
     tbody.innerHTML += `<tr>
       <td class="fw-bold">${qKey}</td>
       <td><span class="badge bg-dark">${gabLetra}</span></td>
@@ -1559,7 +1780,7 @@ function renderChart(id, type, labels, datasets) {
 }
 
 function exportarXLSX() {
-  if (!dadosGlobais.length) { toastWarn('Sem dados para exportar.'); return; }
+  if (!dadosGlobais.length) { toastWarn('Sem dados.'); return; }
   const dadosComAcertos = dadosGlobais.map(r => {
     const { acertosRegistro, maxQ } = contarAcertosRegistro(r);
     const pct = maxQ > 0 ? Math.round((acertosRegistro / maxQ) * 100) + '%' : '0%';
@@ -1567,18 +1788,16 @@ function exportarXLSX() {
   });
   const ws = XLSX.utils.json_to_sheet(dadosComAcertos);
   const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, 'Respostas_Binarias');
-  XLSX.writeFile(wb, 'avaliacao_respostas_binarias.xlsx');
+  XLSX.utils.book_append_sheet(wb, ws, 'Respostas');
+  XLSX.writeFile(wb, 'avaliacao.xlsx');
 }
 
 function exportarPDFEscola() {
-  if (!dadosGlobais.length) { toastWarn('Sem dados para gerar PDF.'); return; }
+  if (!dadosGlobais.length) { toastWarn('Sem dados.'); return; }
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF('landscape');
   doc.setFontSize(16);
-  doc.text('Relatório Consolidado por Escola', 14, 20);
-  doc.setFontSize(10);
-  doc.text(`Gerado em: ${new Date().toLocaleDateString()} às ${new Date().toLocaleTimeString()}`, 14, 26);
+  doc.text('Relatório por Escola', 14, 20);
   const grupos = {};
   dadosGlobais.forEach(r => {
     const { acertosRegistro, maxQ } = contarAcertosRegistro(r);
@@ -1588,56 +1807,48 @@ function exportarPDFEscola() {
     grupos[r.Escola].acertos += acertosRegistro;
     grupos[r.Escola].totalPossivel += maxQ;
   });
-  const colunas = ['Escola', 'Total de Turmas', 'Qtd Alunos', 'Acertos / Itens', 'Média Acertos', '% Acerto Geral'];
+  const colunas = ['Escola', 'Turmas', 'Alunos', 'Acertos/Itens', 'Média', '%'];
   const linhas = Object.entries(grupos).sort((a, b) => a[0].localeCompare(b[0])).map(([escola, g]) => {
     const media = (g.acertos / g.qtd).toFixed(1);
     const pct = g.totalPossivel ? Math.round((g.acertos / g.totalPossivel) * 100) + '%' : '0%';
     return [escola, g.turmas.size, g.qtd, `${g.acertos}/${g.totalPossivel}`, media, pct];
   });
   doc.autoTable({ head: [colunas], body: linhas, startY: 32, theme: 'striped', headStyles: { fillColor: [79, 70, 229] } });
-  doc.save('relatorio_por_escola.pdf');
-  toastOk('PDF por Escola gerado!');
+  doc.save('relatorio_escola.pdf');
+  toastOk('PDF gerado!');
 }
 
 function exportarPDFTurma() {
-  if (!dadosGlobais.length) { toastWarn('Sem dados para gerar PDF.'); return; }
+  if (!dadosGlobais.length) { toastWarn('Sem dados.'); return; }
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF('landscape');
   doc.setFontSize(16);
-  doc.text('Relatório Segmentado por Turma', 14, 20);
-  doc.setFontSize(10);
-  doc.text(`Gerado em: ${new Date().toLocaleDateString()} às ${new Date().toLocaleTimeString()}`, 14, 26);
+  doc.text('Relatório por Turma', 14, 20);
   const filtroEsc = document.getElementById('filtroTurmaEscola').value;
   const lista = (window._gruposTurmaCache || []).filter(g => !filtroEsc || g.escola === filtroEsc);
-  const colunas = ['Escola', 'Turma', 'Série', 'Disciplina', 'Qtd Alunos', 'Acertos / Itens', 'Média', '% Acerto'];
+  const colunas = ['Escola', 'Turma', 'Série', 'Disciplina', 'Alunos', 'Acertos/Itens', 'Média', '%'];
   const linhas = lista.map(g => {
     const media = (g.acertos / g.qtd).toFixed(1);
     const pct = g.totalPossivel ? Math.round((g.acertos / g.totalPossivel) * 100) + '%' : '0%';
     return [g.escola, g.turma, g.serie, g.disciplina, g.qtd, `${g.acertos}/${g.totalPossivel}`, media, pct];
   });
   doc.autoTable({ head: [colunas], body: linhas, startY: 32, theme: 'striped', headStyles: { fillColor: [79, 70, 229] } });
-  doc.save('relatorio_segmentado_turmas.pdf');
-  toastOk('PDF por Turma gerado!');
+  doc.save('relatorio_turma.pdf');
+  toastOk('PDF gerado!');
 }
 
 function exportarPDFQuestoes() {
   const lista = window._relatorioQuestoesExport || [];
-  if (!lista.length) { toastWarn('Sem dados filtrados para gerar PDF.'); return; }
+  if (!lista.length) { toastWarn('Sem dados.'); return; }
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF('landscape');
-  const esc = document.getElementById('relQEscola').value || 'Todas';
-  const tur = document.getElementById('relQTurma').value || 'Todas';
-  const ser = document.getElementById('relQSerie').value || 'Todas';
-  const dis = document.getElementById('relQDisciplina').value || 'Todas';
   doc.setFontSize(15);
-  doc.text('Relatório Analítico por Questões e Itens', 14, 18);
-  doc.setFontSize(9);
-  doc.text(`Filtros: Escola: ${esc} | Turma: ${tur} | Etapa: ${ser} | Disciplina: ${dis}`, 14, 24);
-  const colunas = ['Questão', 'Gabarito', 'Resp. Válidas', 'Item A', 'Item B', 'Item C', 'Item D', '% Acerto'];
-  const linhas = lista.map(item => [item.questao, item.gab, item.total, item.a, item.b, item.c, item.d, item.acerto]);
+  doc.text('Relatório por Questões', 14, 18);
+  const colunas = ['Questão', 'Gabarito', 'Válidas', 'A', 'B', 'C', 'D', '% Acerto'];
+  const linhas = lista.map(i => [i.questao, i.gab, i.total, i.a, i.b, i.c, i.d, i.acerto]);
   doc.autoTable({ head: [colunas], body: linhas, startY: 30, theme: 'striped', headStyles: { fillColor: [79, 70, 229] } });
-  doc.save('relatorio_questoes_itens.pdf');
-  toastOk('PDF por Questões gerado!');
+  doc.save('relatorio_questoes.pdf');
+  toastOk('PDF gerado!');
 }
 </script>
 </body>
