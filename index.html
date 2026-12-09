@@ -132,7 +132,7 @@
     <button class="home-card" onclick="abrirSecao('insercao')">
       <div class="icon-wrap" style="background: linear-gradient(135deg, #4f46e5, #7c3aed)"><i class="bi bi-grid-3x3-gap-fill"></i></div>
       <h3 class="h4 fw-bold mb-2">Inserir Respostas</h3>
-      <p class="text-muted mb-0">Digitação 0=ausente, 1=A, 2=B, 3=C, 4=D · salvamento automático</p>
+      <p class="text-muted mb-0">1º Ano (10q) · 4º Ano (22q) · 8º Ano (24q) · 0 = ausente</p>
     </button>
     <button class="home-card" onclick="solicitarLogin()">
       <div class="icon-wrap" style="background: linear-gradient(135deg, #f59e0b, #d97706)"><i class="bi bi-shield-lock-fill"></i></div>
@@ -357,9 +357,9 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.0/dist/sweetalert2.all.min.js"></script>
 
 <script>
-/* ⚠️ SUBSTITUA A URL ABAIXO PELA NOVA OBTIDA NO PASSO 4 */
+/* ⚠️ SUBSTITUA pela URL da SUA implantação v9.1 */
 const CONFIG = {
-  API_URL: 'https://script.google.com/macros/s/AKfycbyqDMqVcbcY52wH2nubclwKaXKll1rxnRobFhDXh7i4fjDCer5unnALrT684MxxM8o6ZQ/exec',
+  API_URL: 'https://script.google.com/macros/s/AKfycbwlE8JzB5ihDWwFGCzhwo_BAk4JH352RaG4xxZkMEM5V1aCfH7pTo0B_RgSS28E8oKvbw/exec',
   LINHAS_PADRAO: 35, LINHAS_MAX: 35, LINHAS_MIN: 1,
   MAX_TENTATIVAS_API: 3, TIMEOUT_API_MS: 45000, AUTOSAVE_DELAY_MS: 1500,
   ESCOLAS: [
@@ -389,7 +389,7 @@ const CONFIG = {
   ADMIN_USER: 'admin', ADMIN_PASS: '@admin'
 };
 
-const STORAGE = { FILTROS:'aval_v9_filtros', HISTORICO:'aval_v9_hist', LINHAS:'aval_v9_linhas', AUTOSAVE:'aval_v9_autosave', AUTOADVANCE:'aval_v9_autoadvance' };
+const STORAGE = { FILTROS:'aval_v91_filtros', HISTORICO:'aval_v91_hist', LINHAS:'aval_v91_linhas', AUTOSAVE:'aval_v91_autosave', AUTOADVANCE:'aval_v91_autoadvance' };
 const NUM_PARA_LETRA = { '1':'A','2':'B','3':'C','4':'D' };
 const LETRA_PARA_NUM = { 'A':'1','B':'2','C':'3','D':'4' };
 
@@ -403,6 +403,22 @@ function normalizarEtapaCanon(txt) { const s = normalizarChave(txt).replace(/[º
 function normalizarDisciplinaCanon(txt) { const s = normalizarChave(txt).replace(/\s+/g, ' ').trim(); if (s.includes('PORT') || s === 'LP' || s.includes('LINGUA')) return 'PORTUGUES'; if (s.includes('MAT')) return 'MATEMATICA'; return s; }
 function codificarParaNumero(val) { const s = normalizarChave(val); if (['1','2','3','4'].includes(s)) return s; if (LETRA_PARA_NUM[s]) return LETRA_PARA_NUM[s]; return ''; }
 function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+/* ✨ v9.1: FUNÇÃO ÚNICA que define o total de questões por série */
+function getTotalQuestoes(serieParam) {
+  let serie;
+  if (serieParam !== undefined && serieParam !== null && serieParam !== '') {
+    serie = serieParam;
+  } else {
+    const el = document.getElementById('selSerie');
+    serie = el ? el.value : '';
+  }
+  const canon = normalizarEtapaCanon(serie);
+  if (canon === '1 ANO') return 10;
+  if (canon === '4 ANO') return 22;
+  if (canon === '8 ANO') return 24;
+  return 24; // fallback
+}
 
 function getGabaritoAtivo(serieParam, disciplinaParam) {
   const serieEl = document.getElementById('selSerie'), discEl = document.getElementById('selDisciplina');
@@ -430,15 +446,6 @@ function avaliarRespostaItem(valor, questaoKey, serieParam, disciplinaParam) {
   const itemGab = gabMap[questaoKey];
   if (!itemGab || !itemGab.num) return { valido: true, numDigitado, letraDigitada, numGabarito: null, letraGabarito: null, acertou: null };
   return { valido: true, numDigitado, letraDigitada, numGabarito: itemGab.num, letraGabarito: itemGab.letra, acertou: String(numDigitado) === String(itemGab.num) };
-}
-
-function getTotalQuestoes(serieParam) {
-  const serieEl = document.getElementById('selSerie');
-  const serie = serieParam !== undefined ? serieParam : (serieEl ? serieEl.value : '');
-  const canon = normalizarEtapaCanon(serie);
-  if (canon === '1 ANO') return 10;
-  if (canon === '4 ANO') return 22;
-  return 24;
 }
 
 function getDadosFiltradosAdmin() {
@@ -501,7 +508,7 @@ function registrarOperacao(tipo, msg, sucesso, detalhes) { try { const h = JSON.
 
 function verHistorico() {
   let h = []; try { h = JSON.parse(localStorage.getItem(STORAGE.HISTORICO) || '[]'); } catch (e) {}
-  if (!h.length) return Swal.fire({ icon:'info', title:'Sem histórico', text:'Nenhuma operação registrada ainda.', confirmButtonText:'Fechar' });
+  if (!h.length) return Swal.fire({ icon:'info', title:'Sem histórico', text:'Nenhuma operação registrada.', confirmButtonText:'Fechar' });
   const linhas = h.slice(0, 30).map(function (op) { const d = new Date(op.ts).toLocaleString('pt-BR'); const icon = op.sucesso ? '✅' : '❌'; const det = op.detalhes && op.detalhes.escola ? ' — ' + op.detalhes.escola + '/' + op.detalhes.turma : ''; return '<tr><td style="white-space:nowrap;font-size:.75rem">' + d + '</td><td style="font-size:.75rem">' + icon + ' ' + op.tipo + det + '</td><td style="font-size:.72rem;color:#64748b">' + escapeHtml(op.msg || '') + '</td></tr>'; }).join('');
   Swal.fire({ icon:'info', title:'Histórico', html:'<div style="max-height:400px;overflow:auto;text-align:left"><table class="table table-sm" style="font-size:.8rem"><thead><tr><th>Data</th><th>Operação</th><th>Detalhe</th></tr></thead><tbody>' + linhas + '</tbody></table></div>', width:700, confirmButtonText:'Fechar' });
 }
@@ -601,7 +608,6 @@ function processarWorkbookGabarito(workbook) {
     document.getElementById('statusGabarito').innerHTML = '<i class="bi bi-check-circle-fill text-success"></i> Gabarito ativo (' + totalItens + ' itens)';
     atualizarBadgeGabaritoFiltro();
     recalcularTodasLinhas();
-    console.log('[gabarito] Estrutura:', GABARITOS);
   } else {
     document.getElementById('statusGabarito').innerHTML = '<i class="bi bi-exclamation-triangle-fill text-warning"></i> Gabarito lido, 0 itens válidos.';
   }
@@ -627,8 +633,20 @@ function atualizarBadgeGabaritoFiltro() {
   const serie = document.getElementById('selSerie').value, disc = document.getElementById('selDisciplina').value;
   if (!serie || !disc) { badge.innerHTML = ''; return; }
   const gabMap = getGabaritoAtivo(serie, disc); const qtd = Object.keys(gabMap).length;
-  if (qtd > 0) badge.innerHTML = '<span class="badge bg-success"><i class="bi bi-check-circle-fill"></i> Gabarito (' + qtd + ' questões)</span>';
-  else badge.innerHTML = '<span class="badge bg-danger"><i class="bi bi-exclamation-octagon-fill"></i> Sem gabarito</span>';
+  const totalQ = getTotalQuestoes();
+  if (qtd > 0) badge.innerHTML = '<span class="badge bg-success"><i class="bi bi-check-circle-fill"></i> ' + serie + ' · ' + totalQ + ' questões · ' + qtd + ' no gabarito</span>';
+  else badge.innerHTML = '<span class="badge bg-danger"><i class="bi bi-exclamation-octagon-fill"></i> Sem gabarito (' + totalQ + ' questões esperadas)</span>';
+}
+
+/* ✨ v9.1: HANDLER DE MUDANÇA DE FILTRO — rebuild imediato */
+function aoMudarFiltro() {
+  cancelarTodosAutoSaves();
+  montarCabecalhoTabela();
+  // ✨ Limpa TODAS as linhas IMEDIATAMENTE para alinhar com novo header
+  renderizarTabela([]);
+  atualizarBadgeGabaritoFiltro();
+  salvarFiltros();
+  carregarDadosFiltro(false);
 }
 
 document.addEventListener('DOMContentLoaded', async function() {
@@ -648,13 +666,7 @@ document.addEventListener('DOMContentLoaded', async function() {
   atualizarLabelLinhas();
 
   ['selEscola','selTurma','selDisciplina','selSerie'].forEach(function(id) {
-    document.getElementById(id).addEventListener('change', function() {
-      cancelarTodosAutoSaves();
-      montarCabecalhoTabela();
-      atualizarBadgeGabaritoFiltro();
-      salvarFiltros();
-      carregarDadosFiltro(false);
-    });
+    document.getElementById(id).addEventListener('change', aoMudarFiltro);
   });
 
   montarCabecalhoTabela();
@@ -739,7 +751,8 @@ function alterarLinhas(delta) {
 async function carregarDadosFiltro(forcarServidor) {
   const f = getFiltros();
   if (!filtrosCompletos()) { document.getElementById('textoFiltro').innerHTML = 'Selecione os 4 filtros.'; registrosAtuais = []; renderizarTabela([]); atualizarProgresso(0); return; }
-  document.getElementById('textoFiltro').innerHTML = '<strong>' + escapeHtml(f.escola) + '</strong> · Turma <strong>' + escapeHtml(f.turma) + '</strong> · <strong>' + escapeHtml(f.disciplina) + '</strong> · <strong>' + escapeHtml(f.serie) + '</strong>';
+  const totalQ = getTotalQuestoes();
+  document.getElementById('textoFiltro').innerHTML = '<strong>' + escapeHtml(f.escola) + '</strong> · Turma <strong>' + escapeHtml(f.turma) + '</strong> · <strong>' + escapeHtml(f.disciplina) + '</strong> · <strong>' + escapeHtml(f.serie) + '</strong> <span class="badge bg-primary">' + totalQ + ' questões</span>';
   const chave = getChaveFiltro(f);
   if (!forcarServidor && Array.isArray(cacheFiltros[chave])) { registrosAtuais = cacheFiltros[chave]; renderizarTabela(registrosAtuais); atualizarProgresso(registrosAtuais.length); return; }
   setLoading(true, 'Buscando...');
@@ -775,11 +788,32 @@ async function carregarDadosGlobaisAdmin(forcarServidor) {
 
 function atualizarProgresso(enviados) { const meta = Math.max(1, totalLinhasAtual); const pct = Math.min(100, Math.round((enviados / meta) * 100)); document.getElementById('progressLabel').textContent = enviados + ' / ' + meta + ' (' + pct + '%)'; document.getElementById('progressBar').style.width = pct + '%'; }
 
+/* ✨ v9.1: constrói cabeçalho limpo usando fragmento + única atribuição */
 function montarCabecalhoTabela() {
-  const totalQ = getTotalQuestoes(); const tr = document.getElementById('theadRow');
-  tr.innerHTML = '<th>#</th>';
-  for (let q = 1; q <= totalQ; q++) { const th = document.createElement('th'); th.textContent = 'Q' + q; tr.appendChild(th); }
-  tr.innerHTML += '<th>Acertos (%)</th><th>Ações</th>';
+  const totalQ = getTotalQuestoes();
+  const tr = document.getElementById('theadRow');
+  const frag = document.createDocumentFragment();
+
+  const thNum = document.createElement('th');
+  thNum.textContent = '#';
+  frag.appendChild(thNum);
+
+  for (let q = 1; q <= totalQ; q++) {
+    const th = document.createElement('th');
+    th.textContent = 'Q' + q;
+    frag.appendChild(th);
+  }
+
+  const thAcertos = document.createElement('th');
+  thAcertos.textContent = 'Acertos (%)';
+  frag.appendChild(thAcertos);
+
+  const thAcoes = document.createElement('th');
+  thAcoes.textContent = 'Ações';
+  frag.appendChild(thAcoes);
+
+  tr.innerHTML = '';
+  tr.appendChild(frag);
 }
 
 function formatarBadgeNota(el, acertos, totalQ, preenchidas) {
@@ -802,8 +836,10 @@ function renderizarTabela(registrosSalvos) {
   tbody.appendChild(frag);
 }
 
+/* ✨ v9.1: usa totalQ explícito e ignora dados além do limite */
 function criarLinha(idx, reg) {
-  const totalQ = getTotalQuestoes(); const tr = document.createElement('tr'); tr.dataset.rowIdx = idx;
+  const totalQ = getTotalQuestoes();
+  const tr = document.createElement('tr'); tr.dataset.rowIdx = idx;
   if (reg && reg.ID) { tr.dataset.id = reg.ID; tr.classList.add('row-saved'); }
   const tdNum = document.createElement('td'); tdNum.textContent = 'Estudante ' + (idx + 1); tr.appendChild(tdNum);
   let acertos = 0, preenchidas = 0;
@@ -898,35 +934,49 @@ function recalcularTodasLinhas() {
   });
 }
 
-/* ✨ v9.0: NÃO bloqueia mais o save quando gabarito está ausente */
 function verificarGabaritoAntesDeSalvar() {
   const gabMap = getGabaritoAtivo();
   if (Object.keys(gabMap).length === 0) {
     const f = getFiltros();
     toastWarn('Gabarito não carregado para ' + f.serie + '/' + f.disciplina + '. Salvando sem cálculo de acertos.');
-    return true;
   }
   return true;
 }
 
+/* ✨ v9.1: processa EXATAMENTE totalQ inputs (ignora sobras) */
 function processarRespostasParaSalvar(tr) {
-  const totalQ = getTotalQuestoes(); const inputs = [].slice.call(tr.querySelectorAll('.cell-q'));
+  const totalQ = getTotalQuestoes();
+  const inputs = [].slice.call(tr.querySelectorAll('.cell-q'));
   const respostasBinarias = []; const respostasOriginais = []; let totalAcertos = 0;
-  inputs.forEach(function(inp, idx) {
+
+  for (let idx = 0; idx < totalQ; idx++) {
+    const inp = inputs[idx];
+    if (!inp) { respostasBinarias.push(0); respostasOriginais.push(0); continue; }
     const qKey = 'Q' + (idx + 1); const valStr = String(inp.value).trim();
-    if (inp.dataset.binarioSalvo !== undefined) { const bin = valStr === '1' ? 1 : 0; respostasBinarias.push(bin); respostasOriginais.push(0); if (bin === 1) totalAcertos++; return; }
+    if (inp.dataset.binarioSalvo !== undefined) {
+      const bin = valStr === '1' ? 1 : 0;
+      respostasBinarias.push(bin); respostasOriginais.push(0);
+      if (bin === 1) totalAcertos++;
+      continue;
+    }
     if (/^[0-4]$/.test(valStr)) {
       const n = parseInt(valStr, 10);
       if (n === 0) { respostasBinarias.push(0); respostasOriginais.push(0); }
-      else { const aval = avaliarRespostaItem(String(n), qKey); if (aval && aval.acertou === true) { respostasBinarias.push(1); totalAcertos++; } else respostasBinarias.push(0); respostasOriginais.push(n); }
+      else {
+        const aval = avaliarRespostaItem(String(n), qKey);
+        if (aval && aval.acertou === true) { respostasBinarias.push(1); totalAcertos++; }
+        else respostasBinarias.push(0);
+        respostasOriginais.push(n);
+      }
     } else { respostasBinarias.push(0); respostasOriginais.push(0); }
-  });
+  }
   const percentual = totalQ > 0 ? Math.round((totalAcertos / totalQ) * 100) : 0;
   return { respostas: respostasBinarias, respostasOriginais: respostasOriginais, totalAcertos, percentual };
 }
 
 function montarPayloadEnvio(filtros, dadosProcessados, idExistente, numeroEstudante) {
-  const respostas = dadosProcessados.respostas; const originais = dadosProcessados.respostasOriginais || [];
+  const respostas = dadosProcessados.respostas;
+  const originais = dadosProcessados.respostasOriginais || [];
   const totalAcertos = dadosProcessados.totalAcertos; const percentual = dadosProcessados.percentual; const pctFormatado = percentual + '%';
   const camposQuestoes = {}; respostas.forEach(function(bin, idx) { camposQuestoes['Q' + (idx + 1)] = bin; });
   const camposOriginais = {}; originais.forEach(function(orig, idx) { camposOriginais['OriginalQ' + (idx + 1)] = orig; });
@@ -964,6 +1014,18 @@ async function salvarLinha(rowIdx, opts) {
   if (!filtrosCompletos()) { if (!automatico) toastWarn('Selecione os filtros.'); return; }
   if (!verificarGabaritoAntesDeSalvar()) return;
   const tr = document.querySelector('#tbodyRespostas tr[data-row-idx="' + rowIdx + '"]'); if (!tr || salvandoEmAndamento[rowIdx]) return;
+
+  // ✨ Valida que a linha tem EXATAMENTE totalQ células
+  const cellCount = tr.querySelectorAll('.cell-q').length;
+  if (cellCount !== totalQ) {
+    console.warn('[salvarLinha] Dessincronização: ' + cellCount + ' células no DOM, esperado ' + totalQ + '. Reconstruindo...');
+    const reg = tr.dataset.id ? { ID: tr.dataset.id } : null;
+    const novaLinha = criarLinha(rowIdx, reg);
+    tr.replaceWith(novaLinha);
+    if (!automatico) toastInfo('Tabela reconstruída. Tente salvar novamente.');
+    return;
+  }
+
   const preenchidas = [].slice.call(tr.querySelectorAll('.cell-q')).filter(function(i){ return String(i.value).trim() !== ''; }).length;
   if (preenchidas < totalQ) { if (!automatico) toastWarn('Preencha todas as ' + totalQ + ' questões.'); return; }
   const processado = processarRespostasParaSalvar(tr);
@@ -972,17 +1034,19 @@ async function salvarLinha(rowIdx, opts) {
   const f = getFiltros();
   salvandoEmAndamento[rowIdx] = true;
   if (!automatico) setLoading(true, 'Salvando...');
+  console.log('[salvarLinha] → ' + action + ' | ' + f.serie + ' | ' + totalQ + ' questões | binários:', processado.respostas.join(''));
   try {
     let resp = await api(action, payload);
     if (!resp.success && action === 'update' && /n[aã]o encontrado/i.test(resp.message || '')) { const payloadSave = montarPayloadEnvio(f, processado, null, rowIdx + 1); resp = await api('save', payloadSave); }
-    if (!resp.success) { const msg = resp.message || 'Erro.'; if (/acao invalida/i.test(msg)) throw new Error('Reimplante Apps Script como Nova versão.'); throw new Error(msg); }
+    if (!resp.success) { const msg = resp.message || 'Erro.'; if (/acao invalida/i.test(msg)) throw new Error('Reimplante Apps Script.'); throw new Error(msg); }
+    console.log('[salvarLinha] ← ' + (resp.created ? 'CRIADO' : 'ATUALIZADO') + ' na aba "' + resp.sheet + '"');
     if (resp.id) tr.dataset.id = resp.id;
     tr.classList.add('row-saved'); tr.classList.remove('row-editing');
     tr.querySelectorAll('.cell-q').forEach(function(c, idx) { const bin = processado.respostas[idx]; c.classList.remove('val-0','val-1','val-neutro','val-ausente'); c.classList.add(bin === 1 ? 'val-1' : 'val-0'); c.readOnly = true; });
     recalcularNotaLinha(rowIdx);
     if (tr.lastElementChild) tr.lastElementChild.innerHTML = '<button class="btn btn-warning btn-xs py-1 px-1 me-1" onclick="habilitarEdicao(' + rowIdx + ')" title="Editar"><i class="bi bi-pencil"></i></button><button class="btn btn-danger btn-xs py-1 px-1" onclick="excluirLinha(' + rowIdx + ')" title="Excluir"><i class="bi bi-trash"></i></button>';
     sincronizarCacheLocal();
-    document.getElementById('statusApi').innerHTML = '<i class="bi bi-circle-fill text-success"></i> ' + (automatico ? 'Auto' : 'Salvo') + ' (' + (resp.sheet || '') + ')';
+    document.getElementById('statusApi').innerHTML = '<i class="bi bi-circle-fill text-success"></i> ' + (automatico ? 'Auto' : 'Salvo') + ' (' + escapeHtml(resp.sheet || '') + ')';
     if (automatico) toastInfo('Estudante ' + (rowIdx + 1) + ' salvo (' + (resp.sheet || '') + ')');
     else toastOk(idExistente ? 'Atualizado!' : 'Salvo em ' + (resp.sheet || 'planilha') + '!');
     registrarOperacao(automatico ? 'autosave' : (idExistente ? 'update' : 'save'), 'Estudante ' + (rowIdx + 1) + ' → ' + (resp.sheet || ''), true, f);
@@ -1003,6 +1067,7 @@ async function salvarTodos() {
   for (let k = 0; k < linhas.length; k++) {
     const tr = linhas[k];
     if (tr.classList.contains('row-saved') && !tr.classList.contains('row-editing')) continue;
+    if (tr.querySelectorAll('.cell-q').length !== totalQ) continue;
     const preenchidas = [].slice.call(tr.querySelectorAll('.cell-q')).filter(function(i){ return String(i.value).trim() !== ''; }).length;
     if (preenchidas === 0) continue;
     if (preenchidas < totalQ) { toastWarn('Estudante ' + (Number(tr.dataset.rowIdx) + 1) + ' incompleto.'); return; }
@@ -1067,41 +1132,29 @@ function limparNaoSalvos() {
   toastOk('Não salvos limpos.');
 }
 
-/* ✨ v9.0: DIAGNÓSTICO DE ABAS */
 async function diagnosticoAbas() {
   setLoading(true, 'Consultando backend...');
   try {
     const resp = await api('listSheetsDebug', {});
     if (!resp.success) throw new Error(resp.message || 'Erro.');
-    const sheets = resp.sheets || [];
-    const mapa = resp.mapeamento || {};
+    const sheets = resp.sheets || []; const mapa = resp.mapeamento || {};
     const linhasHtml = sheets.map(function(s) {
-      const icone = s.isDataSheet ? '✅' : '⚠️';
-      const cor = s.isDataSheet ? 'success' : 'warning';
+      const icone = s.isDataSheet ? '✅' : '⚠️'; const cor = s.isDataSheet ? 'success' : 'warning';
       return '<tr><td><strong>' + escapeHtml(s.nomeOriginal) + '</strong></td><td>' + escapeHtml(s.nomeNormalizado) + '</td><td class="text-center">' + s.linhas + '</td><td class="text-center">' + s.colunas + '</td><td class="text-center"><span class="badge bg-' + cor + '">' + icone + ' ' + (s.isDataSheet ? 'Dados' : 'Outra') + '</span></td></tr>';
     }).join('');
-    const mapeamentoHtml = Object.keys(mapa).map(function(k) {
-      const v = mapa[k];
-      return '<tr><td>' + k + '</td><td>' + (v ? '<span class="badge bg-success">' + escapeHtml(v) + '</span>' : '<span class="badge bg-danger">NÃO ENCONTRADA</span>') + '</td></tr>';
-    }).join('');
+    const mapeamentoHtml = Object.keys(mapa).map(function(k) { const v = mapa[k]; return '<tr><td>' + k + '</td><td>' + (v ? '<span class="badge bg-success">' + escapeHtml(v) + '</span>' : '<span class="badge bg-danger">NÃO ENCONTRADA</span>') + '</td></tr>'; }).join('');
     Swal.fire({
       icon: 'info', title: 'Diagnóstico de Abas',
-      html: '<div style="text-align:left"><p><strong>Versão do backend:</strong> ' + escapeHtml(resp.versao || '?') + '</p>' +
-        '<h6 class="mt-3">Mapeamento das séries:</h6>' +
-        '<table class="table table-sm mb-3"><thead class="table-light"><tr><th>Série esperada</th><th>Aba encontrada</th></tr></thead><tbody>' + mapeamentoHtml + '</tbody></table>' +
-        '<h6>Todas as abas na planilha:</h6>' +
-        '<div style="max-height:280px;overflow:auto;border:1px solid #e2e8f0;border-radius:.4rem"><table class="table table-sm mb-0" style="font-size:.78rem"><thead class="table-light"><tr><th>Nome</th><th>Normalizado</th><th>Linhas</th><th>Colunas</th><th>Tipo</th></tr></thead><tbody>' + linhasHtml + '</tbody></table></div>' +
-        '<p class="small text-muted mt-2">Se alguma série mostra "NÃO ENCONTRADA", crie a aba manualmente com o nome <code>1º ANO</code>, <code>4º ANO</code> ou <code>8º ANO</code>, ou faça um envio dessa série para criá-la automaticamente.</p></div>',
+      html: '<div style="text-align:left"><p><strong>Versão:</strong> ' + escapeHtml(resp.versao || '?') + '</p><h6 class="mt-3">Mapeamento das séries:</h6><table class="table table-sm mb-3"><thead class="table-light"><tr><th>Série esperada</th><th>Aba encontrada</th></tr></thead><tbody>' + mapeamentoHtml + '</tbody></table><h6>Todas as abas:</h6><div style="max-height:280px;overflow:auto;border:1px solid #e2e8f0;border-radius:.4rem"><table class="table table-sm mb-0" style="font-size:.78rem"><thead class="table-light"><tr><th>Nome</th><th>Normalizado</th><th>Linhas</th><th>Colunas</th><th>Tipo</th></tr></thead><tbody>' + linhasHtml + '</tbody></table></div><p class="small text-muted mt-2">Se alguma série mostrar "NÃO ENCONTRADA", crie a aba manualmente com o nome <code>1º ANO</code>, <code>4º ANO</code> ou <code>8º ANO</code>.</p></div>',
       width: 820, confirmButtonText: 'Fechar'
     });
-  } catch (err) {
-    Swal.fire({ icon:'error', title:'Falha', html:'<pre style="text-align:left;font-size:.8rem">' + escapeHtml(err.message || '') + '</pre>', confirmButtonText:'Fechar' });
-  } finally { setLoading(false); }
+  } catch (err) { Swal.fire({ icon:'error', title:'Falha', html:'<pre style="text-align:left;font-size:.8rem">' + escapeHtml(err.message || '') + '</pre>', confirmButtonText:'Fechar' }); }
+  finally { setLoading(false); }
 }
 
 async function verificarGravacaoBackend() {
   if (!filtrosCompletos()) { toastWarn('Selecione os 4 filtros.'); return; }
-  const f = getFiltros();
+  const f = getFiltros(); const totalQ = getTotalQuestoes();
   setLoading(true, 'Consultando...');
   try {
     const resp = await api('list', f);
@@ -1127,14 +1180,13 @@ async function verificarGravacaoBackend() {
     const linhasHtml = detalhes.slice(0, 50).map(function (d) { return '<tr><td class="text-center">' + d.num + '</td><td class="text-center">' + (d.temId ? 'Sim' : 'Não') + '</td><td class="text-center"><span class="badge bg-' + d.cor + '">' + d.status + '</span></td></tr>'; }).join('');
     Swal.fire({
       icon: 'info', title: 'Verificação',
-      html: '<div style="text-align:left"><p><strong>Filtro:</strong> ' + escapeHtml(f.escola) + ' · ' + escapeHtml(f.turma) + ' · ' + escapeHtml(f.disciplina) + ' · ' + escapeHtml(f.serie) + '</p><p><strong>Aba usada:</strong> ' + escapeHtml(resp.source || '?') + '</p>' +
+      html: '<div style="text-align:left"><p><strong>Filtro:</strong> ' + escapeHtml(f.escola) + ' · ' + escapeHtml(f.turma) + ' · ' + escapeHtml(f.disciplina) + ' · ' + escapeHtml(f.serie) + '</p><p><strong>Aba usada:</strong> ' + escapeHtml(resp.source || '?') + ' · <strong>' + totalQ + ' questões</strong></p>' +
         '<div class="d-flex gap-3 mb-3 flex-wrap"><span class="badge bg-primary">Backend: ' + backend.length + '</span><span class="badge bg-success">Com ID: ' + totalSalvos + '</span><span class="badge bg-info text-dark">Preenchidos: ' + totalTela + '</span></div>' +
         (detalhes.length ? '<div style="max-height:280px;overflow:auto;border:1px solid #e2e8f0;border-radius:.4rem"><table class="table table-sm mb-0" style="font-size:.8rem"><thead class="table-light"><tr><th class="text-center">#</th><th class="text-center">Tem ID</th><th class="text-center">Status</th></tr></thead><tbody>' + linhasHtml + '</tbody></table></div>' : '<p class="text-muted">Nenhum preenchido.</p>') + '</div>',
       width: 720, confirmButtonText: 'Fechar'
     });
-  } catch (err) {
-    Swal.fire({ icon:'error', title:'Falha', html:'<pre style="text-align:left;font-size:.8rem">' + escapeHtml(err.message || '') + '</pre>', confirmButtonText:'Fechar' });
-  } finally { setLoading(false); }
+  } catch (err) { Swal.fire({ icon:'error', title:'Falha', html:'<pre style="text-align:left;font-size:.8rem">' + escapeHtml(err.message || '') + '</pre>', confirmButtonText:'Fechar' }); }
+  finally { setLoading(false); }
 }
 
 async function excluirTudo() {
@@ -1144,13 +1196,10 @@ async function excluirTudo() {
     const diag = await api('diagnostico', f);
     if (diag.success && diag.sheets) {
       const total = diag.sheets.reduce(function(a, s) { return a + (s.matches > 0 ? s.matches : 0); }, 0);
-      if (total === 0) {
-        const c = await Swal.fire({ icon:'warning', title:'Nenhum registro encontrado', html:'<p>Não há registros para os filtros na planilha.</p><p class="small">A tela será limpa.', showCancelButton:true, confirmButtonText:'Limpar mesmo assim', cancelButtonText:'Cancelar' });
-        if (!c.isConfirmed) return;
-      }
+      if (total === 0) { const c = await Swal.fire({ icon:'warning', title:'Nenhum registro encontrado', html:'<p>Não há registros para os filtros. A tela será limpa.', showCancelButton:true, confirmButtonText:'Limpar mesmo assim', cancelButtonText:'Cancelar' }); if (!c.isConfirmed) return; }
     }
   } catch (e) {}
-  const conf = await Swal.fire({ icon:'warning', title:'Excluir TODOS?', html:'<p>Apagar permanentemente:</p><p class="small"><strong>' + escapeHtml(f.escola) + '</strong><br>' + escapeHtml(f.turma) + ' · ' + escapeHtml(f.disciplina) + ' · ' + escapeHtml(f.serie) + '</p>', showCancelButton:true, confirmButtonText:'Sim, apagar', cancelButtonText:'Cancelar', confirmButtonColor:'#ef4444' });
+  const conf = await Swal.fire({ icon:'warning', title:'Excluir TODOS?', html:'<p>Apagar permanentemente:</p><p class="small"><strong>' + escapeHtml(f.escola) + '</strong><br>' + escapeHtml(f.turma) + ' · ' + escapeHtml(f.disciplina) + ' · ' + escapeHtml(f.serie) + '</p>', showCancelButton:true, confirmButtonText:'Sim', cancelButtonText:'Não', confirmButtonColor:'#ef4444' });
   if (!conf.isConfirmed) return;
   cancelarTodosAutoSaves();
   setLoading(true, 'Excluindo...');
@@ -1278,8 +1327,7 @@ function atualizarRelatorioQuestoes() {
 function renderChart(id, type, labels, datasets) { if (charts[id]) charts[id].destroy(); const ctx = document.getElementById(id); if (!ctx) return; charts[id] = new Chart(ctx, { type, data: { labels, datasets }, options: { responsive: true, maintainAspectRatio: false } }); }
 
 function exportarXLSX() {
-  const dados = getDadosFiltradosAdmin();
-  if (!dados.length) { toastWarn('Sem dados.'); return; }
+  const dados = getDadosFiltradosAdmin(); if (!dados.length) { toastWarn('Sem dados.'); return; }
   const dadosComAcertos = dados.map(function(r) { const info = contarAcertosRegistro(r); const pct = info.maxQ > 0 ? Math.round((info.acertosRegistro / info.maxQ) * 100) + '%' : '0%'; return Object.assign({}, r, { Acertos: info.acertosRegistro, Total_Questoes: info.maxQ, Percentual: pct }); });
   const ws = XLSX.utils.json_to_sheet(dadosComAcertos); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Respostas'); XLSX.writeFile(wb, 'avaliacao.xlsx');
 }
