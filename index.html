@@ -260,6 +260,7 @@
             </span>
             <div class="d-flex gap-2 align-items-center flex-wrap">
               <button type="button" class="autosave-badge on" id="autoSaveBtn" onclick="toggleAutoSave()" title="Alternar salvamento automático"><i class="bi bi-cloud-check-fill"></i> Auto-salvar ON</button>
+              <button type="button" class="autosave-badge on" id="autoAdvanceBtn" onclick="toggleAutoAdvance()" title="Alternar avanço automático entre quadrinhos"><i class="bi bi-arrow-right-circle-fill"></i> Avanço automático ON</button>
               <div class="row-controls">
                 <button type="button" onclick="alterarLinhas(-1)" title="Remover 1 linha" aria-label="Remover uma linha"><i class="bi bi-dash-lg"></i></button>
                 <span id="totalLinhasLabel">35 linhas</span>
@@ -289,7 +290,6 @@
             <button class="btn btn-primary btn-sm fw-bold" onclick="carregarDadosGlobaisAdmin(true)"><i class="bi bi-arrow-repeat"></i> Sincronizar Servidor</button>
           </div>
 
-          <!-- ✨ Barra de filtros global do Painel Administrativo -->
           <div class="card-modern p-3 mb-3">
             <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
               <div>
@@ -455,7 +455,8 @@ const STORAGE = {
   FILTROS: 'aval_v63_filtros',
   HISTORICO: 'aval_v63_hist',
   LINHAS: 'aval_v63_linhas',
-  AUTOSAVE: 'aval_v63_autosave'
+  AUTOSAVE: 'aval_v63_autosave',
+  AUTOADVANCE: 'aval_v63_autoadvance'
 };
 
 const NUM_PARA_LETRA = { '1': 'A', '2': 'B', '3': 'C', '4': 'D' };
@@ -471,6 +472,7 @@ let autenticado = false;
 let totalLinhasAtual = CONFIG.LINHAS_PADRAO;
 let statusConexao = 'testing';
 let autoSaveAtivo = true;
+let autoAvancarAtivo = true;
 let autoSaveTimers = {};
 let salvandoEmAndamento = {};
 let filtrosAdmin = { escola: '', turma: '', serie: '', disciplina: '' };
@@ -618,6 +620,29 @@ function atualizarBotaoAutoSave() {
   if (!btn) return;
   if (autoSaveAtivo) { btn.className = 'autosave-badge on'; btn.innerHTML = '<i class="bi bi-cloud-check-fill"></i> Auto-salvar ON'; }
   else { btn.className = 'autosave-badge off'; btn.innerHTML = '<i class="bi bi-cloud-slash"></i> Auto-salvar OFF'; }
+}
+
+function toggleAutoAdvance() {
+  autoAvancarAtivo = !autoAvancarAtivo;
+  try { localStorage.setItem(STORAGE.AUTOADVANCE, autoAvancarAtivo ? '1' : '0'); } catch (e) {}
+  atualizarBotaoAutoAdvance();
+  if (autoAvancarAtivo) {
+    toastInfo('Avanço automático ATIVADO — o cursor pula sozinho após digitar.');
+  } else {
+    toastInfo('Avanço automático DESATIVADO — use TAB para pular.');
+  }
+}
+
+function atualizarBotaoAutoAdvance() {
+  const btn = document.getElementById('autoAdvanceBtn');
+  if (!btn) return;
+  if (autoAvancarAtivo) {
+    btn.className = 'autosave-badge on';
+    btn.innerHTML = '<i class="bi bi-arrow-right-circle-fill"></i> Avanço automático ON';
+  } else {
+    btn.className = 'autosave-badge off';
+    btn.innerHTML = '<i class="bi bi-arrow-right-circle"></i> Avanço automático OFF';
+  }
 }
 
 function agendarAutoSave(rowIdx) {
@@ -844,7 +869,6 @@ document.addEventListener('DOMContentLoaded', async function() {
   popularSelect('relQTurma', CONFIG.TURMAS);
   popularSelect('relQSerie', CONFIG.SERIES);
   popularSelect('relQDisciplina', CONFIG.DISCIPLINAS);
-  // ✨ Filtros do Painel Admin
   popularSelect('admEscola', CONFIG.ESCOLAS);
   popularSelect('admTurma', CONFIG.TURMAS);
   popularSelect('admSerie', CONFIG.SERIES);
@@ -854,6 +878,11 @@ document.addEventListener('DOMContentLoaded', async function() {
   const savedAutoSave = localStorage.getItem(STORAGE.AUTOSAVE);
   autoSaveAtivo = savedAutoSave === null ? true : savedAutoSave === '1';
   atualizarBotaoAutoSave();
+
+  const savedAutoAdvance = localStorage.getItem(STORAGE.AUTOADVANCE);
+  autoAvancarAtivo = savedAutoAdvance === null ? true : savedAutoAdvance === '1';
+  atualizarBotaoAutoAdvance();
+
   atualizarLabelLinhas();
 
   ['selEscola', 'selTurma', 'selDisciplina', 'selSerie'].forEach(function(id) {
@@ -1225,8 +1254,10 @@ function onCellInput(e, rowIdx, qIdx) {
     }
     recalcularNotaLinha(rowIdx);
     agendarAutoSave(rowIdx);
-    if (qIdx < totalQ - 1) focarCelula(rowIdx, qIdx + 1);
-    else focarCelula(rowIdx + 1, 0);
+    if (autoAvancarAtivo) {
+      if (qIdx < totalQ - 1) focarCelula(rowIdx, qIdx + 1);
+      else focarCelula(rowIdx + 1, 0);
+    }
   } else {
     inp.value = '';
     recalcularNotaLinha(rowIdx);
@@ -1655,7 +1686,6 @@ function contarAcertosRegistro(r) {
   return { acertosRegistro: acertosRegistro, maxQ: maxQ };
 }
 
-/* ✨ atualizarGerenciamentoCompleto usa getDadosFiltradosAdmin */
 function atualizarGerenciamentoCompleto() {
   const listaValida = getDadosFiltradosAdmin();
 
@@ -1709,7 +1739,6 @@ function atualizarGerenciamentoCompleto() {
   atualizarRelatorioQuestoes();
 }
 
-/* ✨ filtrarTabelaTurma combina filtros admin + local */
 function filtrarTabelaTurma() {
   const filtroEscLocal = document.getElementById('filtroTurmaEscola').value;
   const tbodyTurma = document.querySelector('#tabelaRelatorioTurma tbody');
@@ -1813,7 +1842,6 @@ function renderChart(id, type, labels, datasets) {
   charts[id] = new Chart(ctx, { type: type, data: { labels: labels, datasets: datasets }, options: { responsive: true, maintainAspectRatio: false } });
 }
 
-/* ✨ exportarXLSX respeita filtros admin */
 function exportarXLSX() {
   const dados = getDadosFiltradosAdmin();
   if (!dados.length) { toastWarn('Sem dados para os filtros aplicados.'); return; }
@@ -1828,7 +1856,6 @@ function exportarXLSX() {
   XLSX.writeFile(wb, 'avaliacao.xlsx');
 }
 
-/* ✨ exportarPDFEscola respeita filtros admin */
 function exportarPDFEscola() {
   const dadosFiltrados = getDadosFiltradosAdmin();
   if (!dadosFiltrados.length) { toastWarn('Sem dados para os filtros aplicados.'); return; }
@@ -1863,7 +1890,6 @@ function exportarPDFEscola() {
   toastOk('PDF gerado!');
 }
 
-/* ✨ exportarPDFTurma respeita filtros admin + local */
 function exportarPDFTurma() {
   const dadosFiltrados = getDadosFiltradosAdmin();
   if (!dadosFiltrados.length) { toastWarn('Sem dados para os filtros aplicados.'); return; }
