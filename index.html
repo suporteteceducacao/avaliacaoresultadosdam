@@ -359,7 +359,7 @@
 <script>
 /* ⚠️ SUBSTITUA pela URL da SUA implantação v9.1 */
 const CONFIG = {
-  API_URL: 'https://script.google.com/macros/s/AKfycbyqDMqVcbcY52wH2nubclwKaXKll1rxnRobFhDXh7i4fjDCer5unnALrT684MxxM8o6ZQ/exec',
+  API_URL: 'https://script.google.com/macros/s/AKfycbwXh-D3uSw3TIofZ8tiBIzYaym8ZqbS6izajTNpIJmYvIrz5j3dExkCCHsU3UOCm2aepg/exec',
   LINHAS_PADRAO: 35, LINHAS_MAX: 35, LINHAS_MIN: 1,
   MAX_TENTATIVAS_API: 3, TIMEOUT_API_MS: 45000, AUTOSAVE_DELAY_MS: 1500,
   ESCOLAS: [
@@ -985,7 +985,7 @@ function montarPayloadEnvio(filtros, dadosProcessados, idExistente, numeroEstuda
   Object.keys(camposQuestoes).forEach(function(k){ payload[k] = camposQuestoes[k]; });
   Object.keys(camposOriginais).forEach(function(k){ payload[k] = camposOriginais[k]; });
   payload.Estudante = numeroEstudante;
-  payload.respostas = respostas.concat([totalAcertos, pctFormatado]);
+  payload.respostas = respostas.slice(); // Array contém exclusivamente as respostas das questões.
   payload.respostasQuestoes = respostas;
   payload.respostasOriginais = originais;
   payload.Acertos = totalAcertos; payload.Total_Acertos = totalAcertos; payload.totalAcertos = totalAcertos;
