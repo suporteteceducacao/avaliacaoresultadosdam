@@ -47,6 +47,7 @@
   .stat-card h3 { margin:.25rem 0 0; font-weight:800; font-size:1.65rem; }
   .stat-card small { color:var(--muted); text-transform:uppercase; font-size:.72rem; font-weight:700; letter-spacing:.03em; }
   .chart-box { position:relative; height:280px; }
+  .chart-box-lg { position:relative; height:340px; }
   .nav-pills-modern { background:var(--card-bg); padding:.4rem; border-radius:.75rem; border:1px solid var(--border); display:inline-flex; flex-wrap:wrap; gap:.35rem; }
   .nav-pills-modern .nav-link { color:var(--muted); font-weight:600; border-radius:.55rem; padding:.5rem 1rem; font-size:.88rem; transition:all .15s ease; }
   .nav-pills-modern .nav-link:hover { color:var(--text); background:rgba(79,70,229,.08); }
@@ -93,6 +94,9 @@
   .autosave-badge { cursor:pointer; user-select:none; font-size:.78rem; padding:.3rem .65rem; border-radius:.4rem; border:none; transition:all .15s; }
   .autosave-badge.on { background:#10b981; color:#fff; }
   .autosave-badge.off { background:#64748b; color:#fff; }
+  .btn-tool { font-size:.78rem; padding:.3rem .65rem; border-radius:.4rem; border:1px solid var(--border); background:var(--card-bg); color:var(--text); font-weight:600; cursor:pointer; transition:all .15s; }
+  .btn-tool:hover { background:var(--primary); color:#fff; border-color:var(--primary); }
+  .tri-table td { font-variant-numeric: tabular-nums; }
   @media (max-width:768px) {
     .mobile-menu-btn { display:flex; }
     .sidebar { position:fixed; inset:0 auto 0 0; width:280px; min-width:280px; z-index:120; transform:translateX(-100%); transition:transform .25s ease; }
@@ -137,7 +141,7 @@
     <button class="home-card" onclick="solicitarLogin()">
       <div class="icon-wrap" style="background: linear-gradient(135deg, #f59e0b, #d97706)"><i class="bi bi-shield-lock-fill"></i></div>
       <h3 class="h4 fw-bold mb-2">Área Administrativa</h3>
-      <p class="text-muted mb-0">KPIs, relatórios por escola, turma, descritores e PDF</p>
+      <p class="text-muted mb-0">KPIs, relatórios, TRI 3PL e PDFs coloridos</p>
     </button>
   </div>
 </section>
@@ -182,8 +186,6 @@
         <hr class="border-secondary my-3">
         <div class="text-center small text-info mb-3" id="statusGabarito"><i class="bi bi-hourglass-split"></i> Carregando gabarito...</div>
         <button class="btn btn-primary btn-sm w-100 mb-2 py-2 fw-semibold" onclick="carregarDadosFiltro(true)"><i class="bi bi-arrow-clockwise"></i> Atualizar Dados</button>
-        <button class="btn btn-outline-light btn-sm w-100 mb-2 py-2" onclick="verHistorico()"><i class="bi bi-clock-history"></i> Histórico</button>
-        <button class="btn btn-outline-light btn-sm w-100 mb-2 py-2" onclick="diagnosticoAbas()"><i class="bi bi-bug"></i> Diagnóstico de Abas</button>
         <button class="btn btn-outline-light btn-sm w-100 mb-2 d-none" id="btnExportar" onclick="exportarXLSX()"><i class="bi bi-file-earmark-excel"></i> Exportar .xlsx</button>
         <button class="btn btn-outline-light btn-sm w-100 mb-2 py-2" onclick="voltarHome()"><i class="bi bi-house"></i> Início</button>
         <button class="btn btn-danger btn-sm w-100 d-none py-2" id="btnSair" onclick="logout()"><i class="bi bi-box-arrow-right"></i> Sair</button>
@@ -219,7 +221,7 @@
               Digite <strong>0</strong> (ausente), <strong>1, 2, 3, 4</strong>.
               <span class="badge bg-success">Verde = Acerto</span>
               <span class="badge bg-danger">Vermelho = Erro</span>
-              <span class="badge bg-secondary">Cinza = Item sem resposta/ Estudante Ausente</span>
+              <span class="badge bg-secondary">Cinza = Ausente</span>
             </span>
             <div class="d-flex gap-2 align-items-center flex-wrap">
               <button type="button" class="autosave-badge on" id="autoSaveBtn" onclick="toggleAutoSave()"><i class="bi bi-cloud-check-fill"></i> Auto-salvar ON</button>
@@ -249,13 +251,18 @@
           <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
             <div>
               <h4 class="fw-bold m-0">Painel Administrativo</h4>
-              <small class="text-muted">Indicadores, desempenho e descritores</small>
+              <small class="text-muted">Indicadores, desempenho, descritores e TRI 3PL</small>
             </div>
-            <button class="btn btn-primary btn-sm fw-bold" onclick="carregarDadosGlobaisAdmin(true)"><i class="bi bi-arrow-repeat"></i> Sincronizar</button>
+            <div class="d-flex gap-2 flex-wrap">
+              <button class="btn-tool" onclick="verHistorico()"><i class="bi bi-clock-history"></i> Histórico</button>
+              <button class="btn-tool" onclick="diagnosticoAbas()"><i class="bi bi-bug"></i> Diagnóstico</button>
+              <button class="btn btn-primary btn-sm fw-bold" onclick="carregarDadosGlobaisAdmin(true)"><i class="bi bi-arrow-repeat"></i> Sincronizar</button>
+            </div>
           </div>
+
           <div class="card-modern p-3 mb-3">
             <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
-              <div><h6 class="m-0 fw-bold"><i class="bi bi-funnel-fill text-primary"></i> Filtros do Painel</h6><small class="text-muted">Aplicam-se a KPIs, gráficos e tabelas</small></div>
+              <div><h6 class="m-0 fw-bold"><i class="bi bi-funnel-fill text-primary"></i> Filtros do Painel</h6><small class="text-muted">Aplicam-se a KPIs, gráficos, tabelas, TRI e PDFs</small></div>
               <div class="d-flex gap-2">
                 <button class="btn btn-outline-secondary btn-sm fw-semibold" onclick="limparFiltrosAdmin()"><i class="bi bi-x-circle"></i> Limpar</button>
                 <button class="btn btn-primary btn-sm fw-semibold" onclick="aplicarFiltrosAdmin()"><i class="bi bi-check2-circle"></i> Aplicar</button>
@@ -269,25 +276,38 @@
             </div>
             <div class="mt-2 small text-muted" id="admResumoFiltros"></div>
           </div>
+
           <div class="row g-3 mb-4">
             <div class="col-6 col-md-3"><div class="stat-card"><small><i class="bi bi-building"></i> Escolas</small><h3 id="gerEscolas">0</h3></div></div>
             <div class="col-6 col-md-3"><div class="stat-card" style="border-left-color:#7c3aed"><small><i class="bi bi-diagram-3"></i> Turmas</small><h3 id="gerTurmas">0</h3></div></div>
             <div class="col-6 col-md-3"><div class="stat-card" style="border-left-color:#10b981"><small><i class="bi bi-people"></i> Envios</small><h3 id="gerEnviados">0</h3></div></div>
             <div class="col-6 col-md-3"><div class="stat-card" style="border-left-color:#f59e0b"><small><i class="bi bi-trophy"></i> % Geral</small><h3 id="gerMediaGlobal">0%</h3></div></div>
           </div>
+
           <ul class="nav nav-tabs mb-3 fw-semibold" role="tablist">
-            <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#subtab-visao" type="button"><i class="bi bi-pie-chart-fill"></i> Visão Geral</button></li>
+            <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#subtab-visao" type="button"><i class="bi bi-pie-chart-fill"></i> Gráficos</button></li>
             <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#subtab-escolas" type="button"><i class="bi bi-building-check"></i> Por Escola</button></li>
             <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#subtab-turmas" type="button"><i class="bi bi-people-fill"></i> Por Turma</button></li>
             <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#subtab-questoes" type="button" onclick="atualizarRelatorioQuestoes()"><i class="bi bi-list-check"></i> Por Questões</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#subtab-tri" type="button" onclick="atualizarTRI()"><i class="bi bi-graph-up-arrow"></i> TRI 3PL</button></li>
           </ul>
+
           <div class="tab-content">
+            <!-- ============ GRÁFICOS ============ -->
             <div class="tab-pane fade show active" id="subtab-visao">
+              <div class="d-flex justify-content-end mb-2">
+                <button class="btn btn-danger btn-sm fw-bold" onclick="exportarPDFGraficos()"><i class="bi bi-file-earmark-pdf"></i> PDF Gráficos</button>
+              </div>
               <div class="row g-3">
                 <div class="col-lg-7"><div class="card-modern p-3 h-100"><h6 class="mb-3 fw-bold">% Médio por Escola</h6><div class="chart-box"><canvas id="chartEscolas"></canvas></div></div></div>
                 <div class="col-lg-5"><div class="card-modern p-3 h-100"><h6 class="mb-3 fw-bold">Acertos vs Erros</h6><div class="chart-box"><canvas id="chartPizza"></canvas></div></div></div>
+                <div class="col-12"><div class="card-modern p-3"><h6 class="mb-3 fw-bold">Desempenho por Descritor (% de acerto)</h6><div class="chart-box-lg"><canvas id="chartDescritores"></canvas></div></div></div>
+                <div class="col-12"><div class="card-modern p-3"><h6 class="mb-3 fw-bold">Acertos vs Erros por Questão (100% empilhado)</h6><div class="chart-box-lg"><canvas id="chartStacked"></canvas></div></div></div>
+                <div class="col-12"><div class="card-modern p-3"><h6 class="mb-3 fw-bold">Distribuição de Respostas por Questão (A/B/C/D)</h6><div class="chart-box-lg"><canvas id="chartRespostasPorQuestao"></canvas></div></div></div>
               </div>
             </div>
+
+            <!-- ============ POR ESCOLA ============ -->
             <div class="tab-pane fade" id="subtab-escolas">
               <div class="card-modern p-3">
                 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
@@ -302,6 +322,8 @@
                 </div>
               </div>
             </div>
+
+            <!-- ============ POR TURMA ============ -->
             <div class="tab-pane fade" id="subtab-turmas">
               <div class="card-modern p-3">
                 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
@@ -319,6 +341,8 @@
                 </div>
               </div>
             </div>
+
+            <!-- ============ POR QUESTÕES ============ -->
             <div class="tab-pane fade" id="subtab-questoes">
               <div class="card-modern p-3">
                 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
@@ -340,6 +364,92 @@
                 </div>
               </div>
             </div>
+
+            <!-- ============ TRI 3PL ============ -->
+            <div class="tab-pane fade" id="subtab-tri">
+              <div class="card-modern p-3 mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                  <div>
+                    <h5 class="fw-bold m-0"><i class="bi bi-graph-up-arrow"></i> Teoria de Resposta ao Item — Modelo 3PL</h5>
+                    <small class="text-muted">P(θ) = c + (1−c) · [1 / (1 + e<sup>−a·(θ−b)</sup>)] · CCI · CII · TIC · Proficiências (EAP)</small>
+                  </div>
+                  <div class="d-flex gap-2">
+                    <button class="btn btn-primary btn-sm fw-bold" onclick="atualizarTRI()"><i class="bi bi-arrow-repeat"></i> Recalcular</button>
+                    <button class="btn btn-danger btn-sm fw-bold" onclick="exportarPDFTRI()"><i class="bi bi-file-earmark-pdf"></i> PDF TRI</button>
+                  </div>
+                </div>
+                <div class="row g-3 mb-3">
+                  <div class="col-md-3"><div class="stat-card" style="border-left-color:#6366f1"><small>Itens Analisados</small><h3 id="triItens">0</h3></div></div>
+                  <div class="col-md-3"><div class="stat-card" style="border-left-color:#7c3aed"><small>a médio (discriminação)</small><h3 id="triAMedia">—</h3></div></div>
+                  <div class="col-md-3"><div class="stat-card" style="border-left-color:#f59e0b"><small>b médio (dificuldade)</small><h3 id="triBMedia">—</h3></div></div>
+                  <div class="col-md-3"><div class="stat-card" style="border-left-color:#10b981"><small>θ médio (proficiência)</small><h3 id="triThetaMedia">—</h3></div></div>
+                </div>
+              </div>
+
+              <div class="row g-3 mb-3">
+                <div class="col-lg-6">
+                  <div class="card-modern p-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                      <h6 class="mb-0 fw-bold">CCI — Curva Característica do Item</h6>
+                      <select class="form-select form-select-sm" id="triSelectItemCCI" onchange="renderTRI_CCI()" style="max-width:130px;"></select>
+                    </div>
+                    <div class="chart-box-lg"><canvas id="chartCCI"></canvas></div>
+                  </div>
+                </div>
+                <div class="col-lg-6">
+                  <div class="card-modern p-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                      <h6 class="mb-0 fw-bold">CII — Curva de Informação do Item</h6>
+                      <select class="form-select form-select-sm" id="triSelectItemCII" onchange="renderTRI_CII()" style="max-width:130px;"></select>
+                    </div>
+                    <div class="chart-box-lg"><canvas id="chartCII"></canvas></div>
+                  </div>
+                </div>
+                <div class="col-lg-7">
+                  <div class="card-modern p-3">
+                    <h6 class="mb-3 fw-bold">TIC — Curva de Informação do Teste</h6>
+                    <div class="chart-box-lg"><canvas id="chartTIC"></canvas></div>
+                  </div>
+                </div>
+                <div class="col-lg-5">
+                  <div class="card-modern p-3">
+                    <h6 class="mb-3 fw-bold">Distribuição de Proficiências (θ)</h6>
+                    <div class="chart-box-lg"><canvas id="chartHistTheta"></canvas></div>
+                  </div>
+                </div>
+                <div class="col-12">
+                  <div class="card-modern p-3">
+                    <h6 class="mb-3 fw-bold">Curvas dos Itens (CCI sobrepostas)</h6>
+                    <div class="chart-box-lg"><canvas id="chartCurvasItens"></canvas></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card-modern p-3 mb-3">
+                <h6 class="mb-3 fw-bold">Parâmetros estimados dos itens</h6>
+                <div class="table-responsive">
+                  <table class="table table-sm table-hover align-middle text-center mb-0 tri-table" id="tabelaTRI">
+                    <thead class="table-dark">
+                      <tr><th>Item</th><th>Gabarito</th><th>Descritor</th><th>a</th><th>b</th><th>c</th><th>p (proporção)</th><th>N válido</th></tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="card-modern p-3">
+                <h6 class="mb-3 fw-bold">Proficiências estimadas por aluno (EAP)</h6>
+                <div class="table-responsive">
+                  <table class="table table-sm table-hover align-middle mb-0 tri-table" id="tabelaProficiencias">
+                    <thead class="table-dark">
+                      <tr><th>Estudante</th><th>Escola</th><th>Turma</th><th>Acertos</th><th>θ (EAP)</th><th>Faixa</th></tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
           </div>
         </section>
       </div>
@@ -357,7 +467,6 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.0/dist/sweetalert2.all.min.js"></script>
 
 <script>
-/* ⚠️ SUBSTITUA pela URL da SUA implantação v9.1 */
 const CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbxCZf4Vq_cGcPcREKX1PhhXLAspFr-ZysJQT07P-5ibKkRWsoSRAoBMO-05xMghTRnpiw/exec',
   LINHAS_PADRAO: 35, LINHAS_MAX: 35, LINHAS_MIN: 1,
@@ -389,14 +498,19 @@ const CONFIG = {
   ADMIN_USER: 'admin', ADMIN_PASS: '@admin'
 };
 
-const STORAGE = { FILTROS:'aval_v91_filtros', HISTORICO:'aval_v91_hist', LINHAS:'aval_v91_linhas', AUTOSAVE:'aval_v91_autosave', AUTOADVANCE:'aval_v91_autoadvance' };
+const STORAGE = { FILTROS:'aval_v10_filtros', HISTORICO:'aval_v10_hist', LINHAS:'aval_v10_linhas', AUTOSAVE:'aval_v10_autosave', AUTOADVANCE:'aval_v10_autoadvance' };
 const NUM_PARA_LETRA = { '1':'A','2':'B','3':'C','4':'D' };
 const LETRA_PARA_NUM = { 'A':'1','B':'2','C':'3','D':'4' };
+const CORES = {
+  primary:[79,70,229], success:[16,185,129], danger:[239,68,68], warning:[245,158,11],
+  info:[6,182,212], purple:[124,58,237], slate:[100,116,139], green:[16,185,129], gray:[148,163,184]
+};
 
 let GABARITOS = {}, cacheFiltros = {}, registrosAtuais = [], dadosGlobais = [], adminCarregado = false, charts = {};
 let autenticado = false, totalLinhasAtual = CONFIG.LINHAS_PADRAO, statusConexao = 'testing';
 let autoSaveAtivo = true, autoAvancarAtivo = true, autoSaveTimers = {}, salvandoEmAndamento = {};
 let filtrosAdmin = { escola:'', turma:'', serie:'', disciplina:'' };
+let TRI = { params: [], profs: [], itens: [] };
 
 function normalizarChave(txt) { return String(txt === undefined || txt === null ? '' : txt).trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
 function normalizarEtapaCanon(txt) { const s = normalizarChave(txt).replace(/[º°ª]/g, '').replace(/\s+/g, ' ').trim(); if (s.includes('1') && !s.includes('10') && !s.includes('11') && !s.includes('12')) return '1 ANO'; if (s.includes('4')) return '4 ANO'; if (s.includes('8')) return '8 ANO'; return s; }
@@ -404,20 +518,15 @@ function normalizarDisciplinaCanon(txt) { const s = normalizarChave(txt).replace
 function codificarParaNumero(val) { const s = normalizarChave(val); if (['1','2','3','4'].includes(s)) return s; if (LETRA_PARA_NUM[s]) return LETRA_PARA_NUM[s]; return ''; }
 function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 
-/* ✨ v9.1: FUNÇÃO ÚNICA que define o total de questões por série */
 function getTotalQuestoes(serieParam) {
   let serie;
-  if (serieParam !== undefined && serieParam !== null && serieParam !== '') {
-    serie = serieParam;
-  } else {
-    const el = document.getElementById('selSerie');
-    serie = el ? el.value : '';
-  }
+  if (serieParam !== undefined && serieParam !== null && serieParam !== '') serie = serieParam;
+  else { const el = document.getElementById('selSerie'); serie = el ? el.value : ''; }
   const canon = normalizarEtapaCanon(serie);
   if (canon === '1 ANO') return 10;
   if (canon === '4 ANO') return 22;
   if (canon === '8 ANO') return 24;
-  return 24; // fallback
+  return 24;
 }
 
 function getGabaritoAtivo(serieParam, disciplinaParam) {
@@ -474,6 +583,7 @@ function aplicarFiltrosAdmin() {
     else { const total = getDadosFiltradosAdmin().length; resumo.innerHTML = '<i class="bi bi-filter-circle-fill text-primary"></i> ' + partes.join(' · ') + ' <span class="badge bg-primary ms-1">' + total + ' registro(s)</span>'; }
   }
   atualizarGerenciamentoCompleto();
+  if (document.querySelector('#subtab-tri.active')) atualizarTRI();
 }
 
 function limparFiltrosAdmin() {
@@ -638,11 +748,9 @@ function atualizarBadgeGabaritoFiltro() {
   else badge.innerHTML = '<span class="badge bg-danger"><i class="bi bi-exclamation-octagon-fill"></i> Sem gabarito (' + totalQ + ' questões esperadas)</span>';
 }
 
-/* ✨ v9.1: HANDLER DE MUDANÇA DE FILTRO — rebuild imediato */
 function aoMudarFiltro() {
   cancelarTodosAutoSaves();
   montarCabecalhoTabela();
-  // ✨ Limpa TODAS as linhas IMEDIATAMENTE para alinhar com novo header
   renderizarTabela([]);
   atualizarBadgeGabaritoFiltro();
   salvarFiltros();
@@ -788,32 +896,15 @@ async function carregarDadosGlobaisAdmin(forcarServidor) {
 
 function atualizarProgresso(enviados) { const meta = Math.max(1, totalLinhasAtual); const pct = Math.min(100, Math.round((enviados / meta) * 100)); document.getElementById('progressLabel').textContent = enviados + ' / ' + meta + ' (' + pct + '%)'; document.getElementById('progressBar').style.width = pct + '%'; }
 
-/* ✨ v9.1: constrói cabeçalho limpo usando fragmento + única atribuição */
 function montarCabecalhoTabela() {
   const totalQ = getTotalQuestoes();
   const tr = document.getElementById('theadRow');
   const frag = document.createDocumentFragment();
-
-  const thNum = document.createElement('th');
-  thNum.textContent = '#';
-  frag.appendChild(thNum);
-
-  for (let q = 1; q <= totalQ; q++) {
-    const th = document.createElement('th');
-    th.textContent = 'Q' + q;
-    frag.appendChild(th);
-  }
-
-  const thAcertos = document.createElement('th');
-  thAcertos.textContent = 'Acertos (%)';
-  frag.appendChild(thAcertos);
-
-  const thAcoes = document.createElement('th');
-  thAcoes.textContent = 'Ações';
-  frag.appendChild(thAcoes);
-
-  tr.innerHTML = '';
-  tr.appendChild(frag);
+  const thNum = document.createElement('th'); thNum.textContent = '#'; frag.appendChild(thNum);
+  for (let q = 1; q <= totalQ; q++) { const th = document.createElement('th'); th.textContent = 'Q' + q; frag.appendChild(th); }
+  const thAcertos = document.createElement('th'); thAcertos.textContent = 'Acertos (%)'; frag.appendChild(thAcertos);
+  const thAcoes = document.createElement('th'); thAcoes.textContent = 'Ações'; frag.appendChild(thAcoes);
+  tr.innerHTML = ''; tr.appendChild(frag);
 }
 
 function formatarBadgeNota(el, acertos, totalQ, preenchidas) {
@@ -836,7 +927,6 @@ function renderizarTabela(registrosSalvos) {
   tbody.appendChild(frag);
 }
 
-/* ✨ v9.1: usa totalQ explícito e ignora dados além do limite */
 function criarLinha(idx, reg) {
   const totalQ = getTotalQuestoes();
   const tr = document.createElement('tr'); tr.dataset.rowIdx = idx;
@@ -858,7 +948,7 @@ function criarLinha(idx, reg) {
     if (reg) {
       const origRaw = reg['OriginalQ' + q]; const rawBin = reg['Q' + q]; const temOriginal = origRaw !== undefined && origRaw !== null && origRaw !== ''; const orig = temOriginal ? parseInt(origRaw, 10) : NaN;
       if (temOriginal && orig >= 1 && orig <= 4) { inp.value = String(orig); inp.dataset.originalSalvo = String(orig); const aval = avaliarRespostaItem(String(orig), 'Q' + q); if (aval && aval.acertou === true) inp.classList.add('val-1'); else if (aval && aval.acertou === false) inp.classList.add('val-0'); else inp.classList.add('val-neutro'); }
-      else if (temOriginal && orig === 0) { inp.value = '0'; inp.dataset.originalSalvo = '0'; inp.classList.add('val-ausente'); inp.title = 'Ausente'; }
+      else if (temOriginal && orig === 0) { inp.value = '0'; inp.dataset.originalSalvo = '0'; inp.classList.add('val-ausente'); }
       else if (rawBin !== undefined && rawBin !== null && rawBin !== '') { const strVal = String(rawBin).trim(); inp.value = strVal; inp.dataset.binarioSalvo = strVal; if (strVal === '1') inp.classList.add('val-1'); else inp.classList.add('val-0'); }
       inp.readOnly = true;
     }
@@ -890,10 +980,10 @@ function onCellInput(e, rowIdx, qIdx) {
   const totalQ = getTotalQuestoes(); const inp = e.target;
   delete inp.dataset.binarioSalvo; delete inp.dataset.originalSalvo;
   const raw = inp.value.trim(); const valNum = /^[0-4]$/.test(raw) ? raw : '';
-  inp.classList.remove('val-0','val-1','val-neutro','val-ausente'); inp.removeAttribute('title');
+  inp.classList.remove('val-0','val-1','val-neutro','val-ausente');
   if (valNum) {
     inp.value = valNum;
-    if (valNum === '0') { inp.classList.add('val-ausente'); inp.title = 'Ausente / não respondeu'; }
+    if (valNum === '0') { inp.classList.add('val-ausente'); }
     else { const aval = avaliarRespostaItem(valNum, 'Q' + (qIdx + 1)); if (aval) { if (aval.acertou === true) inp.classList.add('val-1'); else if (aval.acertou === false) inp.classList.add('val-0'); else inp.classList.add('val-neutro'); } }
     recalcularNotaLinha(rowIdx); agendarAutoSave(rowIdx);
     if (autoAvancarAtivo) { if (qIdx < totalQ - 1) focarCelula(rowIdx, qIdx + 1); else focarCelula(rowIdx + 1, 0); }
@@ -943,31 +1033,19 @@ function verificarGabaritoAntesDeSalvar() {
   return true;
 }
 
-/* ✨ v9.1: processa EXATAMENTE totalQ inputs (ignora sobras) */
 function processarRespostasParaSalvar(tr) {
   const totalQ = getTotalQuestoes();
   const inputs = [].slice.call(tr.querySelectorAll('.cell-q'));
   const respostasBinarias = []; const respostasOriginais = []; let totalAcertos = 0;
-
   for (let idx = 0; idx < totalQ; idx++) {
     const inp = inputs[idx];
     if (!inp) { respostasBinarias.push(0); respostasOriginais.push(0); continue; }
     const qKey = 'Q' + (idx + 1); const valStr = String(inp.value).trim();
-    if (inp.dataset.binarioSalvo !== undefined) {
-      const bin = valStr === '1' ? 1 : 0;
-      respostasBinarias.push(bin); respostasOriginais.push(0);
-      if (bin === 1) totalAcertos++;
-      continue;
-    }
+    if (inp.dataset.binarioSalvo !== undefined) { const bin = valStr === '1' ? 1 : 0; respostasBinarias.push(bin); respostasOriginais.push(0); if (bin === 1) totalAcertos++; continue; }
     if (/^[0-4]$/.test(valStr)) {
       const n = parseInt(valStr, 10);
       if (n === 0) { respostasBinarias.push(0); respostasOriginais.push(0); }
-      else {
-        const aval = avaliarRespostaItem(String(n), qKey);
-        if (aval && aval.acertou === true) { respostasBinarias.push(1); totalAcertos++; }
-        else respostasBinarias.push(0);
-        respostasOriginais.push(n);
-      }
+      else { const aval = avaliarRespostaItem(String(n), qKey); if (aval && aval.acertou === true) { respostasBinarias.push(1); totalAcertos++; } else respostasBinarias.push(0); respostasOriginais.push(n); }
     } else { respostasBinarias.push(0); respostasOriginais.push(0); }
   }
   const percentual = totalQ > 0 ? Math.round((totalAcertos / totalQ) * 100) : 0;
@@ -985,7 +1063,7 @@ function montarPayloadEnvio(filtros, dadosProcessados, idExistente, numeroEstuda
   Object.keys(camposQuestoes).forEach(function(k){ payload[k] = camposQuestoes[k]; });
   Object.keys(camposOriginais).forEach(function(k){ payload[k] = camposOriginais[k]; });
   payload.Estudante = numeroEstudante;
-  payload.respostas = respostas.slice(); // Array contém exclusivamente as respostas das questões.
+  payload.respostas = respostas.slice();
   payload.respostasQuestoes = respostas;
   payload.respostasOriginais = originais;
   payload.Acertos = totalAcertos; payload.Total_Acertos = totalAcertos; payload.totalAcertos = totalAcertos;
@@ -1014,18 +1092,14 @@ async function salvarLinha(rowIdx, opts) {
   if (!filtrosCompletos()) { if (!automatico) toastWarn('Selecione os filtros.'); return; }
   if (!verificarGabaritoAntesDeSalvar()) return;
   const tr = document.querySelector('#tbodyRespostas tr[data-row-idx="' + rowIdx + '"]'); if (!tr || salvandoEmAndamento[rowIdx]) return;
-
-  // ✨ Valida que a linha tem EXATAMENTE totalQ células
   const cellCount = tr.querySelectorAll('.cell-q').length;
   if (cellCount !== totalQ) {
-    console.warn('[salvarLinha] Dessincronização: ' + cellCount + ' células no DOM, esperado ' + totalQ + '. Reconstruindo...');
     const reg = tr.dataset.id ? { ID: tr.dataset.id } : null;
     const novaLinha = criarLinha(rowIdx, reg);
     tr.replaceWith(novaLinha);
     if (!automatico) toastInfo('Tabela reconstruída. Tente salvar novamente.');
     return;
   }
-
   const preenchidas = [].slice.call(tr.querySelectorAll('.cell-q')).filter(function(i){ return String(i.value).trim() !== ''; }).length;
   if (preenchidas < totalQ) { if (!automatico) toastWarn('Preencha todas as ' + totalQ + ' questões.'); return; }
   const processado = processarRespostasParaSalvar(tr);
@@ -1034,12 +1108,10 @@ async function salvarLinha(rowIdx, opts) {
   const f = getFiltros();
   salvandoEmAndamento[rowIdx] = true;
   if (!automatico) setLoading(true, 'Salvando...');
-  console.log('[salvarLinha] → ' + action + ' | ' + f.serie + ' | ' + totalQ + ' questões | binários:', processado.respostas.join(''));
   try {
     let resp = await api(action, payload);
     if (!resp.success && action === 'update' && /n[aã]o encontrado/i.test(resp.message || '')) { const payloadSave = montarPayloadEnvio(f, processado, null, rowIdx + 1); resp = await api('save', payloadSave); }
     if (!resp.success) { const msg = resp.message || 'Erro.'; if (/acao invalida/i.test(msg)) throw new Error('Reimplante Apps Script.'); throw new Error(msg); }
-    console.log('[salvarLinha] ← ' + (resp.created ? 'CRIADO' : 'ATUALIZADO') + ' na aba "' + resp.sheet + '"');
     if (resp.id) tr.dataset.id = resp.id;
     tr.classList.add('row-saved'); tr.classList.remove('row-editing');
     tr.querySelectorAll('.cell-q').forEach(function(c, idx) { const bin = processado.respostas[idx]; c.classList.remove('val-0','val-1','val-neutro','val-ausente'); c.classList.add(bin === 1 ? 'val-1' : 'val-0'); c.readOnly = true; });
@@ -1145,7 +1217,7 @@ async function diagnosticoAbas() {
     const mapeamentoHtml = Object.keys(mapa).map(function(k) { const v = mapa[k]; return '<tr><td>' + k + '</td><td>' + (v ? '<span class="badge bg-success">' + escapeHtml(v) + '</span>' : '<span class="badge bg-danger">NÃO ENCONTRADA</span>') + '</td></tr>'; }).join('');
     Swal.fire({
       icon: 'info', title: 'Diagnóstico de Abas',
-      html: '<div style="text-align:left"><p><strong>Versão:</strong> ' + escapeHtml(resp.versao || '?') + '</p><h6 class="mt-3">Mapeamento das séries:</h6><table class="table table-sm mb-3"><thead class="table-light"><tr><th>Série esperada</th><th>Aba encontrada</th></tr></thead><tbody>' + mapeamentoHtml + '</tbody></table><h6>Todas as abas:</h6><div style="max-height:280px;overflow:auto;border:1px solid #e2e8f0;border-radius:.4rem"><table class="table table-sm mb-0" style="font-size:.78rem"><thead class="table-light"><tr><th>Nome</th><th>Normalizado</th><th>Linhas</th><th>Colunas</th><th>Tipo</th></tr></thead><tbody>' + linhasHtml + '</tbody></table></div><p class="small text-muted mt-2">Se alguma série mostrar "NÃO ENCONTRADA", crie a aba manualmente com o nome <code>1º ANO</code>, <code>4º ANO</code> ou <code>8º ANO</code>.</p></div>',
+      html: '<div style="text-align:left"><p><strong>Versão:</strong> ' + escapeHtml(resp.versao || '?') + '</p><h6 class="mt-3">Mapeamento das séries:</h6><table class="table table-sm mb-3"><thead class="table-light"><tr><th>Série esperada</th><th>Aba encontrada</th></tr></thead><tbody>' + mapeamentoHtml + '</tbody></table><h6>Todas as abas:</h6><div style="max-height:280px;overflow:auto;border:1px solid #e2e8f0;border-radius:.4rem"><table class="table table-sm mb-0" style="font-size:.78rem"><thead class="table-light"><tr><th>Nome</th><th>Normalizado</th><th>Linhas</th><th>Colunas</th><th>Tipo</th></tr></thead><tbody>' + linhasHtml + '</tbody></table></div></div>',
       width: 820, confirmButtonText: 'Fechar'
     });
   } catch (err) { Swal.fire({ icon:'error', title:'Falha', html:'<pre style="text-align:left;font-size:.8rem">' + escapeHtml(err.message || '') + '</pre>', confirmButtonText:'Fechar' }); }
@@ -1180,9 +1252,7 @@ async function verificarGravacaoBackend() {
     const linhasHtml = detalhes.slice(0, 50).map(function (d) { return '<tr><td class="text-center">' + d.num + '</td><td class="text-center">' + (d.temId ? 'Sim' : 'Não') + '</td><td class="text-center"><span class="badge bg-' + d.cor + '">' + d.status + '</span></td></tr>'; }).join('');
     Swal.fire({
       icon: 'info', title: 'Verificação',
-      html: '<div style="text-align:left"><p><strong>Filtro:</strong> ' + escapeHtml(f.escola) + ' · ' + escapeHtml(f.turma) + ' · ' + escapeHtml(f.disciplina) + ' · ' + escapeHtml(f.serie) + '</p><p><strong>Aba usada:</strong> ' + escapeHtml(resp.source || '?') + ' · <strong>' + totalQ + ' questões</strong></p>' +
-        '<div class="d-flex gap-3 mb-3 flex-wrap"><span class="badge bg-primary">Backend: ' + backend.length + '</span><span class="badge bg-success">Com ID: ' + totalSalvos + '</span><span class="badge bg-info text-dark">Preenchidos: ' + totalTela + '</span></div>' +
-        (detalhes.length ? '<div style="max-height:280px;overflow:auto;border:1px solid #e2e8f0;border-radius:.4rem"><table class="table table-sm mb-0" style="font-size:.8rem"><thead class="table-light"><tr><th class="text-center">#</th><th class="text-center">Tem ID</th><th class="text-center">Status</th></tr></thead><tbody>' + linhasHtml + '</tbody></table></div>' : '<p class="text-muted">Nenhum preenchido.</p>') + '</div>',
+      html: '<div style="text-align:left"><p><strong>Filtro:</strong> ' + escapeHtml(f.escola) + ' · ' + escapeHtml(f.turma) + ' · ' + escapeHtml(f.disciplina) + ' · ' + escapeHtml(f.serie) + '</p><p><strong>Aba usada:</strong> ' + escapeHtml(resp.source || '?') + '</p><div class="d-flex gap-3 mb-3 flex-wrap"><span class="badge bg-primary">Backend: ' + backend.length + '</span><span class="badge bg-success">Com ID: ' + totalSalvos + '</span><span class="badge bg-info text-dark">Preenchidos: ' + totalTela + '</span></div>' + (detalhes.length ? '<div style="max-height:280px;overflow:auto;border:1px solid #e2e8f0;border-radius:.4rem"><table class="table table-sm mb-0" style="font-size:.8rem"><thead class="table-light"><tr><th class="text-center">#</th><th class="text-center">Tem ID</th><th class="text-center">Status</th></tr></thead><tbody>' + linhasHtml + '</tbody></table></div>' : '') + '</div>',
       width: 720, confirmButtonText: 'Fechar'
     });
   } catch (err) { Swal.fire({ icon:'error', title:'Falha', html:'<pre style="text-align:left;font-size:.8rem">' + escapeHtml(err.message || '') + '</pre>', confirmButtonText:'Fechar' }); }
@@ -1192,13 +1262,6 @@ async function verificarGravacaoBackend() {
 async function excluirTudo() {
   if (!filtrosCompletos()) { toastWarn('Selecione os filtros.'); return; }
   const f = getFiltros();
-  try {
-    const diag = await api('diagnostico', f);
-    if (diag.success && diag.sheets) {
-      const total = diag.sheets.reduce(function(a, s) { return a + (s.matches > 0 ? s.matches : 0); }, 0);
-      if (total === 0) { const c = await Swal.fire({ icon:'warning', title:'Nenhum registro encontrado', html:'<p>Não há registros para os filtros. A tela será limpa.', showCancelButton:true, confirmButtonText:'Limpar mesmo assim', cancelButtonText:'Cancelar' }); if (!c.isConfirmed) return; }
-    }
-  } catch (e) {}
   const conf = await Swal.fire({ icon:'warning', title:'Excluir TODOS?', html:'<p>Apagar permanentemente:</p><p class="small"><strong>' + escapeHtml(f.escola) + '</strong><br>' + escapeHtml(f.turma) + ' · ' + escapeHtml(f.disciplina) + ' · ' + escapeHtml(f.serie) + '</p>', showCancelButton:true, confirmButtonText:'Sim', cancelButtonText:'Não', confirmButtonColor:'#ef4444' });
   if (!conf.isConfirmed) return;
   cancelarTodosAutoSaves();
@@ -1237,6 +1300,9 @@ function contarAcertosRegistro(r) {
   return { acertosRegistro, maxQ };
 }
 
+/* ============================================================
+   DASHBOARD — KPIs, GRÁFICOS, NOVOS GRÁFICOS
+   ============================================================ */
 function atualizarGerenciamentoCompleto() {
   const listaValida = getDadosFiltradosAdmin();
   document.getElementById('gerEscolas').textContent = new Set(listaValida.map(function(r){ return r.Escola; })).size;
@@ -1257,7 +1323,7 @@ function atualizarGerenciamentoCompleto() {
     const escola = pair[0], g = pair[1];
     const media = (g.acertos / g.qtd).toFixed(1); const pct = g.totalPossivel ? Math.round((g.acertos / g.totalPossivel) * 100) : 0;
     totalAcertosGeral += g.acertos; totalQuestoesGeral += g.totalPossivel;
-    labelsEscolas.push(escola.length > 20 ? escola.substring(0, 20) + '...' : escola); dadosPctEscolas.push(pct);
+    labelsEscolas.push(escola.length > 25 ? escola.substring(0, 25) + '…' : escola); dadosPctEscolas.push(pct);
     tbodyEscola.innerHTML += '<tr><td class="fw-semibold">' + escapeHtml(escola) + '</td><td class="text-center"><span class="badge bg-secondary">' + g.turmas.size + '</span></td><td class="text-center">' + g.qtd + '</td><td class="text-center">' + g.acertos + '/' + g.totalPossivel + '</td><td class="text-center">' + media + '</td><td class="text-center"><span class="badge ' + (pct >= 70 ? 'bg-success' : (pct >= 50 ? 'bg-warning text-dark' : 'bg-danger')) + '">' + pct + '%</span></td></tr>';
   });
   if (Object.keys(gruposEscola).length === 0) tbodyEscola.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-3">Nenhum registro.</td></tr>';
@@ -1265,10 +1331,107 @@ function atualizarGerenciamentoCompleto() {
   filtrarTabelaTurma();
   const pctGlobal = totalQuestoesGeral ? Math.round((totalAcertosGeral / totalQuestoesGeral) * 100) : 0;
   document.getElementById('gerMediaGlobal').textContent = pctGlobal + '%';
-  renderChart('chartEscolas', 'bar', labelsEscolas, [{ label: '% Médio', data: dadosPctEscolas, backgroundColor: '#4f46e5', borderRadius: 6 }]);
+  renderChart('chartEscolas', 'bar', labelsEscolas, [{ label: '% Médio', data: dadosPctEscolas, backgroundColor: '#4f46e5', borderRadius: 6 }], { yMax: 100, ySuffix: '%' });
   const errosGlobais = totalQuestoesGeral - totalAcertosGeral;
-  renderChart('chartPizza', 'doughnut', ['Acertos (' + pctGlobal + '%)', 'Erros (' + (100 - pctGlobal) + '%)'], [{ data: [totalAcertosGeral, errosGlobais], backgroundColor: ['#10b981','#ef4444'] }]);
+  renderChart('chartPizza', 'doughnut', ['Acertos', 'Erros'], [{ data: [totalAcertosGeral, errosGlobais], backgroundColor: ['#10b981','#ef4444'] }]);
+  renderNovosGraficos(listaValida);
   atualizarRelatorioQuestoes();
+}
+
+function renderNovosGraficos(listaValida) {
+  const totalQ = getTotalQuestoes();
+  const gabMap = (filtrosAdmin.serie && filtrosAdmin.disciplina) ? getGabaritoAtivo(filtrosAdmin.serie, filtrosAdmin.disciplina) : {};
+
+  /* === Gráfico 1: Descritores (barras verticais) === */
+  const descritores = {};
+  listaValida.forEach(function(r) {
+    const maxQ = getTotalQuestoes(r.Serie);
+    const gab = (r.Serie && r.Disciplina) ? getGabaritoAtivo(r.Serie, r.Disciplina) : {};
+    for (let q = 1; q <= maxQ; q++) {
+      const item = gab['Q' + q];
+      const chave = (item && item.descritor) ? item.descritor : 'Sem descritor';
+      if (!descritores[chave]) descritores[chave] = { total: 0, acertos: 0 };
+      const v = Number(r['Q' + q]) || 0;
+      descritores[chave].total++;
+      if (v === 1) descritores[chave].acertos++;
+    }
+  });
+  const descLabels = Object.keys(descritores).sort();
+  const descVals = descLabels.map(function(d) { const o = descritores[d]; return o.total > 0 ? parseFloat(((o.acertos / o.total) * 100).toFixed(1)) : 0; });
+  renderChart('chartDescritores', 'bar', descLabels, [{
+    label: '% Acerto', data: descVals,
+    backgroundColor: descVals.map(function(v){ return v >= 70 ? '#10b981' : v >= 50 ? '#f59e0b' : '#ef4444'; }),
+    borderRadius: 6
+  }], { yMax: 100, ySuffix: '%' });
+
+  /* === Gráfico 2: Stacked 100% Acertos vs Erros por questão === */
+  const acertosQ = Array(totalQ).fill(0);
+  const totalQ_resp = Array(totalQ).fill(0);
+  listaValida.forEach(function(r) {
+    const maxQ = Math.min(getTotalQuestoes(r.Serie), totalQ);
+    for (let q = 0; q < maxQ; q++) {
+      const v = Number(r['Q' + (q+1)]);
+      if (v === 0 || v === 1) {
+        totalQ_resp[q]++;
+        if (v === 1) acertosQ[q]++;
+      }
+    }
+  });
+  const pctAcertos = acertosQ.map(function(a, i) { return totalQ_resp[i] > 0 ? parseFloat(((a / totalQ_resp[i]) * 100).toFixed(1)) : 0; });
+  const pctErros = pctAcertos.map(function(a) { return parseFloat((100 - a).toFixed(1)); });
+  const labelsQ = Array.from({ length: totalQ }, function(_, i) { return 'Q' + (i + 1); });
+  renderChart('chartStacked', 'bar', labelsQ, [
+    { label: '% Acerto', data: pctAcertos, backgroundColor: '#10b981', borderRadius: 2, stack: 'total' },
+    { label: '% Erro', data: pctErros, backgroundColor: '#94a3b8', borderRadius: 2, stack: 'total' }
+  ], { stacked: true, yMax: 100, ySuffix: '%' });
+
+  /* === Gráfico 3: Distribuição A/B/C/D por questão === */
+  const contagem = Array.from({ length: totalQ }, function() { return { A: 0, B: 0, C: 0, D: 0 }; });
+  listaValida.forEach(function(r) {
+    const maxQ = Math.min(getTotalQuestoes(r.Serie), totalQ);
+    for (let q = 0; q < maxQ; q++) {
+      const orig = parseInt(r['OriginalQ' + (q+1)], 10);
+      if (orig >= 1 && orig <= 4) {
+        contagem[q][NUM_PARA_LETRA[String(orig)]]++;
+      }
+    }
+  });
+  const corLetras = { A: '#3b82f6', B: '#6366f1', C: '#f59e0b', D: '#f43f5e' };
+  const datasetsDistrib = ['A','B','C','D'].map(function(letra) {
+    return { label: letra, data: contagem.map(function(c){ return c[letra]; }), backgroundColor: corLetras[letra], stack: 's', borderRadius: 2 };
+  });
+  renderChart('chartRespostasPorQuestao', 'bar', labelsQ, datasetsDistrib, { stacked: true });
+}
+
+function renderChart(id, type, labels, datasets, opts) {
+  opts = opts || {};
+  if (charts[id]) { charts[id].destroy(); charts[id] = null; }
+  const ctx = document.getElementById(id);
+  if (!ctx) return;
+  const stacked = !!opts.stacked;
+  charts[id] = new Chart(ctx, {
+    type: type,
+    data: { labels: labels, datasets: datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: type === 'doughnut' || (datasets && datasets.length > 1), position: 'bottom', labels: { font: { size: 11 } } },
+        tooltip: {
+          callbacks: {
+            label: function(c) {
+              const v = c.parsed.y !== undefined ? c.parsed.y : c.parsed;
+              return c.dataset.label + ': ' + v + (opts.ySuffix || '');
+            }
+          }
+        }
+      },
+      scales: type === 'doughnut' ? {} : {
+        x: { stacked: stacked, ticks: { font: { size: 10 }, maxRotation: 60, minRotation: 0 } },
+        y: { stacked: stacked, beginAtZero: true, max: opts.yMax || undefined, ticks: { font: { size: 10 }, callback: function(v){ return v + (opts.ySuffix || ''); } } }
+      }
+    }
+  });
 }
 
 function filtrarTabelaTurma() {
@@ -1297,7 +1460,7 @@ function atualizarRelatorioQuestoes() {
   const serieSel = document.getElementById('relQSerie').value, discSel = document.getElementById('relQDisciplina').value;
   const maxQuestoes = serieSel ? getTotalQuestoes(serieSel) : 24;
   const gabMap = (serieSel && discSel) ? getGabaritoAtivo(serieSel, discSel) : {};
-  document.getElementById('resumoQuestoesInfo').innerHTML = '<span class="badge bg-primary">Alunos: ' + filtrados.length + '</span><span class="badge bg-secondary">Questões: ' + maxQuestoes + '</span><span class="badge bg-info text-dark"><i class="bi bi-info-circle"></i> Descritores carregados</span>';
+  document.getElementById('resumoQuestoesInfo').innerHTML = '<span class="badge bg-primary">Alunos: ' + filtrados.length + '</span><span class="badge bg-secondary">Questões: ' + maxQuestoes + '</span>';
   const tbody = document.querySelector('#tabelaRelatorioQuestoes tbody'); tbody.innerHTML = '';
   if (filtrados.length === 0) { tbody.innerHTML = '<tr><td colspan="11" class="text-muted py-4">Nenhum registro.</td></tr>'; return; }
   window._relatorioQuestoesExport = [];
@@ -1324,27 +1487,365 @@ function atualizarRelatorioQuestoes() {
   }
 }
 
-function renderChart(id, type, labels, datasets) { if (charts[id]) charts[id].destroy(); const ctx = document.getElementById(id); if (!ctx) return; charts[id] = new Chart(ctx, { type, data: { labels, datasets }, options: { responsive: true, maintainAspectRatio: false } }); }
-
-function exportarXLSX() {
-  const dados = getDadosFiltradosAdmin(); if (!dados.length) { toastWarn('Sem dados.'); return; }
-  const dadosComAcertos = dados.map(function(r) { const info = contarAcertosRegistro(r); const pct = info.maxQ > 0 ? Math.round((info.acertosRegistro / info.maxQ) * 100) + '%' : '0%'; return Object.assign({}, r, { Acertos: info.acertosRegistro, Total_Questoes: info.maxQ, Percentual: pct }); });
-  const ws = XLSX.utils.json_to_sheet(dadosComAcertos); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Respostas'); XLSX.writeFile(wb, 'avaliacao.xlsx');
+/* ============================================================
+   TRI 3PL
+   ============================================================ */
+function triP(theta, a, b, c) {
+  return c + (1 - c) / (1 + Math.exp(-a * (theta - b)));
+}
+function triInfo(theta, a, b, c) {
+  const P = triP(theta, a, b, c);
+  const denom = (1 - c) * (1 - c) * P * (1 - P);
+  if (denom < 1e-9) return 0;
+  return (a * a * Math.pow(P - c, 2)) / denom;
 }
 
+function atualizarTRI() {
+  const filtrados = getDadosFiltradosAdmin();
+  const serieSel = filtrosAdmin.serie || document.getElementById('admSerie').value;
+  const discSel = filtrosAdmin.disciplina || document.getElementById('admDisciplina').value;
+  const maxQ = serieSel ? getTotalQuestoes(serieSel) : 24;
+  const gabMap = (serieSel && discSel) ? getGabaritoAtivo(serieSel, discSel) : {};
+
+  // Matriz binária
+  const alunos = [];
+  filtrados.forEach(function(r) {
+    const maxQAluno = Math.min(getTotalQuestoes(r.Serie), maxQ);
+    const vetor = [];
+    let total = 0;
+    for (let q = 1; q <= maxQ; q++) {
+      if (q > maxQAluno) { vetor.push(null); continue; }
+      const v = Number(r['Q' + q]);
+      if (v === 0 || v === 1) { vetor.push(v); if (v === 1) total++; }
+      else { vetor.push(null); }
+    }
+    alunos.push({ r: r, vetor: vetor, total: total });
+  });
+
+  // Estimar parâmetros por item
+  const params = [];
+  const n = alunos.length;
+  for (let q = 0; q < maxQ; q++) {
+    const validos = alunos.filter(function(a) { return a.vetor[q] !== null; });
+    const nq = validos.length;
+    const p = nq > 0 ? validos.reduce(function(s, a) { return s + a.vetor[q]; }, 0) / nq : 0;
+
+    // b: logit
+    let b;
+    if (p <= 0.001) b = 3;
+    else if (p >= 0.999) b = -3;
+    else b = -Math.log(p / (1 - p));
+    b = Math.max(-3, Math.min(3, b));
+
+    // a: point-biserial
+    let a = 0.7;
+    if (nq >= 5) {
+      const totaisValidos = validos.map(function(x){ return x.total; });
+      const mediaT = totaisValidos.reduce(function(s, v){ return s + v; }, 0) / nq;
+      const varT = totaisValidos.reduce(function(s, v){ return s + Math.pow(v - mediaT, 2); }, 0) / nq;
+      const sdT = Math.sqrt(varT);
+      if (sdT > 0.01) {
+        const cov = validos.reduce(function(s, x) { return s + (x.vetor[q] - p) * (x.total - mediaT); }, 0) / nq;
+        a = cov / (sdT * Math.sqrt(p * (1 - p) + 0.001));
+        a = Math.max(0.3, Math.min(2.8, a * 2.2));
+      }
+    }
+
+    const c = 0.25; // 4 alternativas
+    const itemGab = gabMap['Q' + (q + 1)];
+
+    params.push({
+      questao: 'Q' + (q + 1),
+      gab: itemGab ? itemGab.letra : '-',
+      descritor: (itemGab && itemGab.descritor) ? itemGab.descritor : '-',
+      a: a, b: b, c: c, p: p, n: nq
+    });
+  }
+
+  // Proficiência EAP por aluno
+  const thetas = [];
+  const gradeTheta = [];
+  for (let t = -3; t <= 3; t += 0.1) gradeTheta.push(t);
+  const prior = gradeTheta.map(function(t) { return Math.exp(-0.5 * t * t); });
+
+  alunos.forEach(function(aluno) {
+    let somaW = 0, somaWT = 0;
+    for (let k = 0; k < gradeTheta.length; k++) {
+      const t = gradeTheta[k];
+      let L = 1;
+      for (let q = 0; q < maxQ; q++) {
+        if (aluno.vetor[q] === null) continue;
+        const P = triP(t, params[q].a, params[q].b, params[q].c);
+        L *= aluno.vetor[q] === 1 ? P : (1 - P);
+        if (L < 1e-300) { L = 1e-300; break; }
+      }
+      const post = L * prior[k];
+      somaW += post;
+      somaWT += t * post;
+    }
+    aluno.theta = somaW > 0 ? somaWT / somaW : 0;
+  });
+
+  TRI = { params: params, alunos: alunos, maxQ: maxQ, gabMap: gabMap };
+
+  // Preencher selects de itens
+  const selCCI = document.getElementById('triSelectItemCCI');
+  const selCII = document.getElementById('triSelectItemCII');
+  if (selCCI && !selCCI.options.length) {
+    for (let i = 0; i < maxQ; i++) {
+      selCCI.appendChild(new Option('Q' + (i + 1), i));
+      selCII.appendChild(new Option('Q' + (i + 1), i));
+    }
+  }
+
+  // KPIs
+  const aMedia = params.length ? params.reduce(function(s, p) { return s + p.a; }, 0) / params.length : 0;
+  const bMedia = params.length ? params.reduce(function(s, p) { return s + p.b; }, 0) / params.length : 0;
+  const thetaMedia = alunos.length ? alunos.reduce(function(s, a) { return s + a.theta; }, 0) / alunos.length : 0;
+  document.getElementById('triItens').textContent = maxQ;
+  document.getElementById('triAMedia').textContent = aMedia.toFixed(2);
+  document.getElementById('triBMedia').textContent = bMedia.toFixed(2);
+  document.getElementById('triThetaMedia').textContent = thetaMedia.toFixed(2);
+
+  // Tabela parâmetros
+  const tbodyP = document.querySelector('#tabelaTRI tbody');
+  tbodyP.innerHTML = params.map(function(p, i) {
+    return '<tr><td class="fw-bold">Q' + (i + 1) + '</td><td><span class="badge bg-dark">' + escapeHtml(p.gab) + '</span></td><td><span class="badge bg-info text-dark">' + escapeHtml(p.descritor) + '</span></td><td>' + p.a.toFixed(2) + '</td><td>' + p.b.toFixed(2) + '</td><td>' + p.c.toFixed(2) + '</td><td>' + p.p.toFixed(3) + '</td><td>' + p.n + '</td></tr>';
+  }).join('');
+
+  // Tabela proficiências
+  const tbodyProf = document.querySelector('#tabelaProficiencias tbody');
+  tbodyProf.innerHTML = alunos.map(function(a) {
+    const faixa = a.theta < -1 ? 'Muito Baixa' : a.theta < 0 ? 'Baixa' : a.theta < 1 ? 'Média' : 'Alta';
+    const cor = a.theta < -1 ? 'danger' : a.theta < 0 ? 'warning' : a.theta < 1 ? 'info' : 'success';
+    return '<tr><td>' + escapeHtml((a.r.Aluno || 'Estudante ' + (a.r.Estudante || '?'))) + '</td><td>' + escapeHtml(a.r.Escola || '') + '</td><td>' + escapeHtml(a.r.Turma || '') + '</td><td>' + a.total + '/' + maxQ + '</td><td>' + a.theta.toFixed(2) + '</td><td><span class="badge bg-' + cor + '">' + faixa + '</span></td></tr>';
+  }).join('');
+  if (!alunos.length) tbodyProf.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-3">Nenhum aluno.</td></tr>';
+
+  renderTRI_CCI();
+  renderTRI_CII();
+  renderTRI_TIC();
+  renderTRI_Hist();
+  renderTRI_Curvas();
+}
+
+function renderTRI_CCI() {
+  const sel = document.getElementById('triSelectItemCCI');
+  const idx = parseInt(sel.value) || 0;
+  const p = TRI.params[idx];
+  if (!p) return;
+  const thetas = []; const probs = [];
+  for (let t = -3; t <= 3; t += 0.1) { thetas.push(t.toFixed(1)); probs.push(parseFloat(triP(t, p.a, p.b, p.c).toFixed(3))); }
+  renderChart('chartCCI', 'line', thetas, [{
+    label: 'Q' + (idx + 1) + ' (a=' + p.a.toFixed(2) + ', b=' + p.b.toFixed(2) + ', c=' + p.c.toFixed(2) + ')',
+    data: probs, borderColor: '#4f46e5', backgroundColor: 'rgba(79,70,229,0.15)',
+    tension: 0.3, fill: true, pointRadius: 0, borderWidth: 2
+  }], { yMax: 1 });
+}
+
+function renderTRI_CII() {
+  const sel = document.getElementById('triSelectItemCII');
+  const idx = parseInt(sel.value) || 0;
+  const p = TRI.params[idx];
+  if (!p) return;
+  const thetas = []; const infos = [];
+  for (let t = -3; t <= 3; t += 0.1) { thetas.push(t.toFixed(1)); infos.push(parseFloat(triInfo(t, p.a, p.b, p.c).toFixed(4))); }
+  renderChart('chartCII', 'line', thetas, [{
+    label: 'Q' + (idx + 1) + ' — Informação',
+    data: infos, borderColor: '#7c3aed', backgroundColor: 'rgba(124,58,237,0.15)',
+    tension: 0.3, fill: true, pointRadius: 0, borderWidth: 2
+  }]);
+}
+
+function renderTRI_TIC() {
+  if (!TRI.params.length) return;
+  const thetas = []; const infos = [];
+  for (let t = -3; t <= 3; t += 0.1) {
+    let soma = 0;
+    TRI.params.forEach(function(p) { soma += triInfo(t, p.a, p.b, p.c); });
+    thetas.push(t.toFixed(1));
+    infos.push(parseFloat(soma.toFixed(3)));
+  }
+  renderChart('chartTIC', 'line', thetas, [{
+    label: 'Informação Total do Teste',
+    data: infos, borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.15)',
+    tension: 0.3, fill: true, pointRadius: 0, borderWidth: 2
+  }]);
+}
+
+function renderTRI_Hist() {
+  if (!TRI.alunos.length) return;
+  const bins = [-3,-2.5,-2,-1.5,-1,-0.5,0,0.5,1,1.5,2,2.5,3];
+  const contagem = bins.slice(0, -1).map(function(){ return 0; });
+  TRI.alunos.forEach(function(a) {
+    const t = a.theta;
+    for (let i = 0; i < bins.length - 1; i++) {
+      if (t >= bins[i] && t < bins[i + 1]) { contagem[i]++; break; }
+      if (i === bins.length - 2 && t >= bins[i+1]) contagem[i]++;
+    }
+  });
+  const labels = bins.slice(0, -1).map(function(b, i) { return b.toFixed(1) + ' a ' + bins[i+1].toFixed(1); });
+  renderChart('chartHistTheta', 'bar', labels, [{
+    label: 'Alunos', data: contagem, backgroundColor: '#06b6d4', borderRadius: 4
+  }]);
+}
+
+function renderTRI_Curvas() {
+  if (!TRI.params.length) return;
+  const thetas = [];
+  for (let t = -3; t <= 3; t += 0.2) thetas.push(t.toFixed(1));
+  const cores = ['#4f46e5','#10b981','#ef4444','#f59e0b','#06b6d4','#7c3aed','#ec4899','#84cc16','#f97316','#0ea5e9','#a855f7','#14b8a6','#eab308','#6366f1','#22c55e','#f43f5e','#8b5cf6','#0891b2','#65a30d','#dc2626','#7c2d12','#0369a1','#15803d','#a16207'];
+  const datasets = TRI.params.map(function(p, i) {
+    return {
+      label: 'Q' + (i + 1),
+      data: thetas.map(function(t){ return parseFloat(triP(parseFloat(t), p.a, p.b, p.c).toFixed(3)); }),
+      borderColor: cores[i % cores.length],
+      backgroundColor: 'transparent',
+      tension: 0.3, pointRadius: 0, borderWidth: 1.5
+    };
+  });
+  renderChart('chartCurvasItens', 'line', thetas, datasets, { yMax: 1 });
+}
+
+/* ============================================================
+   PDF HELPERS — cabeçalho colorido, filtros, data/hora
+   ============================================================ */
+function getPDFHeaderInfo() {
+  const f = filtrosAdmin;
+  const partes = [];
+  if (f.escola) partes.push(f.escola);
+  if (f.turma) partes.push('Turma ' + f.turma);
+  if (f.disciplina) partes.push(f.disciplina);
+  if (f.serie) partes.push(f.serie);
+  const isGeral = partes.length === 0;
+  const agora = new Date();
+  const dataHora = agora.toLocaleString('pt-BR');
+  const dtFile = agora.toISOString().slice(0, 10);
+  const slug = function(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]/g,'_').toLowerCase(); };
+  const nomeArquivo = isGeral ? 'relatorio_geral_' + dtFile : 'relatorio_' + partes.map(slug).join('_') + '_' + dtFile;
+  return { partes: partes, isGeral: isGeral, tituloFiltros: isGeral ? 'Relatório Geral · Todas as escolas/turmas/componentes' : partes.join(' · '), dataHora: dataHora, nomeArquivo: nomeArquivo };
+}
+
+function addPDFHeader(doc, titulo, subtitulo, dataHora) {
+  const W = doc.internal.pageSize.getWidth();
+  // Barra superior
+  doc.setFillColor(79, 70, 229);
+  doc.rect(0, 0, W, 16, 'F');
+  doc.setFillColor(124, 58, 237);
+  doc.rect(0, 16, W, 4, 'F');
+  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(14);
+  doc.setFont(undefined, 'bold');
+  doc.text('Sistema de Avaliação Educacional', 14, 11);
+
+  // Título
+  doc.setTextColor(30, 41, 59);
+  doc.setFontSize(15);
+  doc.setFont(undefined, 'bold');
+  doc.text(titulo, 14, 32);
+  doc.setFontSize(10);
+  doc.setFont(undefined, 'normal');
+  doc.setTextColor(100, 116, 139);
+  doc.text(subtitulo, 14, 39);
+  doc.setFontSize(9);
+  doc.text('Gerado em: ' + dataHora, 14, 45);
+
+  // Linha
+  doc.setDrawColor(226, 232, 240);
+  doc.setLineWidth(0.5);
+  doc.line(14, 48, W - 14, 48);
+  return 54;
+}
+
+function coloredTableOptions(startY, extra) {
+  return Object.assign({
+    startY: startY,
+    theme: 'grid',
+    headStyles: { fillColor: [79, 70, 229], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 9, halign: 'center', valign: 'middle' },
+    bodyStyles: { fontSize: 9, textColor: [30, 41, 59] },
+    alternateRowStyles: { fillColor: [248, 250, 252] },
+    didParseCell: function(data) {
+      if (data.section !== 'body') return;
+      const raw = String(data.cell.raw || '').trim();
+      // Colorir percentuais
+      const m = raw.match(/^(\d+(?:[.,]\d+)?)\s*%$/);
+      if (m) {
+        const pct = parseFloat(m[1].replace(',', '.'));
+        if (pct >= 70) { data.cell.styles.fillColor = [187, 247, 208]; data.cell.styles.textColor = [6, 78, 59]; data.cell.styles.fontStyle = 'bold'; }
+        else if (pct >= 50) { data.cell.styles.fillColor = [254, 243, 199]; data.cell.styles.textColor = [146, 64, 14]; data.cell.styles.fontStyle = 'bold'; }
+        else { data.cell.styles.fillColor = [254, 202, 202]; data.cell.styles.textColor = [127, 29, 29]; data.cell.styles.fontStyle = 'bold'; }
+      }
+      // Colorir badges de nível
+      if (raw === 'COMPLETO' || raw === 'Alta') { data.cell.styles.fillColor = [187, 247, 208]; data.cell.styles.textColor = [6, 78, 59]; data.cell.styles.fontStyle = 'bold'; }
+      if (raw === 'EM ANDAMENTO' || raw === 'Média') { data.cell.styles.fillColor = [254, 243, 199]; data.cell.styles.textColor = [146, 64, 14]; data.cell.styles.fontStyle = 'bold'; }
+      if (raw === 'Baixa' || raw === 'Muito Baixa') { data.cell.styles.fillColor = [254, 202, 202]; data.cell.styles.textColor = [127, 29, 29]; data.cell.styles.fontStyle = 'bold'; }
+    }
+  }, extra || {});
+}
+
+function addChartsToPDF(doc, chartIds, startY) {
+  const W = doc.internal.pageSize.getWidth();
+  const chartW = (W - 42) / 2;
+  const chartH = 70;
+  let y = startY;
+  let col = 0;
+  chartIds.forEach(function(id) {
+    const canvas = document.getElementById(id);
+    if (!canvas) return;
+    try {
+      const img = canvas.toDataURL('image/png', 1);
+      if (!img || img.length < 100) return;
+      if (col === 0) {
+        if (y + chartH > doc.internal.pageSize.getHeight() - 20) { doc.addPage(); y = 20; }
+      }
+      const x = 14 + col * (chartW + 8);
+      doc.addImage(img, 'PNG', x, y, chartW, chartH);
+      if (col === 1) { y += chartH + 8; col = 0; }
+      else col = 1;
+    } catch (e) { console.warn('Erro gráfico:', id, e); }
+  });
+  if (col === 1) y += chartH + 8;
+  return y;
+}
+
+/* ============================================================
+   PDFs COLORIDOS COM FILTROS
+   ============================================================ */
 function exportarPDFEscola() {
-  const dados = getDadosFiltradosAdmin(); if (!dados.length) { toastWarn('Sem dados.'); return; }
-  const jsPDF = window.jspdf.jsPDF; const doc = new jsPDF('landscape'); doc.setFontSize(16); doc.text('Relatório por Escola', 14, 20);
+  const dados = getDadosFiltradosAdmin();
+  if (!dados.length) { toastWarn('Sem dados.'); return; }
+  const info = getPDFHeaderInfo();
+  const jsPDF = window.jspdf.jsPDF;
+  const doc = new jsPDF('landscape');
+  let y = addPDFHeader(doc, 'Relatório por Escola', info.tituloFiltros, info.dataHora);
+
   const grupos = {};
-  dados.forEach(function(r) { const info = contarAcertosRegistro(r); if (!grupos[r.Escola]) grupos[r.Escola] = { turmas: new Set(), qtd: 0, acertos: 0, totalPossivel: 0 }; grupos[r.Escola].turmas.add(r.Turma + '|' + r.Serie); grupos[r.Escola].qtd++; grupos[r.Escola].acertos += info.acertosRegistro; grupos[r.Escola].totalPossivel += info.maxQ; });
-  const linhas = Object.entries(grupos).sort(function(a, b){ return a[0].localeCompare(b[0]); }).map(function(pair) { const escola = pair[0], g = pair[1]; const media = (g.acertos / g.qtd).toFixed(1); const pct = g.totalPossivel ? Math.round((g.acertos / g.totalPossivel) * 100) + '%' : '0%'; return [escola, g.turmas.size, g.qtd, g.acertos + '/' + g.totalPossivel, media, pct]; });
-  doc.autoTable({ head: [['Escola', 'Turmas', 'Alunos', 'Acertos/Itens', 'Média', '%']], body: linhas, startY: 32, theme: 'striped', headStyles: { fillColor: [79, 70, 229] } });
-  doc.save('relatorio_escola.pdf'); toastOk('PDF gerado!');
+  dados.forEach(function(r) {
+    const c = contarAcertosRegistro(r);
+    if (!grupos[r.Escola]) grupos[r.Escola] = { turmas: new Set(), qtd: 0, acertos: 0, total: 0 };
+    grupos[r.Escola].turmas.add(r.Turma + '|' + r.Serie);
+    grupos[r.Escola].qtd++;
+    grupos[r.Escola].acertos += c.acertosRegistro;
+    grupos[r.Escola].total += c.maxQ;
+  });
+  const body = Object.entries(grupos).sort(function(a,b){ return a[0].localeCompare(b[0]); }).map(function(pair) {
+    const e = pair[0], g = pair[1];
+    const pct = g.total ? Math.round((g.acertos / g.total) * 100) : 0;
+    return [e, g.turmas.size, g.qtd, g.acertos + '/' + g.total, (g.acertos/g.qtd).toFixed(1), pct + '%'];
+  });
+  doc.autoTable(Object.assign({ head: [['Escola','Turmas','Alunos','Acertos/Itens','Média','% Acerto']], body: body }, coloredTableOptions(y)));
+  doc.save(info.nomeArquivo + '_escolas.pdf');
+  toastOk('PDF gerado: ' + info.nomeArquivo + '_escolas.pdf');
 }
 
 function exportarPDFTurma() {
-  const dados = getDadosFiltradosAdmin(); if (!dados.length) { toastWarn('Sem dados.'); return; }
-  const jsPDF = window.jspdf.jsPDF; const doc = new jsPDF('landscape'); doc.setFontSize(16); doc.text('Relatório por Turma', 14, 20);
+  const dados = getDadosFiltradosAdmin();
+  if (!dados.length) { toastWarn('Sem dados.'); return; }
+  const info = getPDFHeaderInfo();
+  const jsPDF = window.jspdf.jsPDF;
+  const doc = new jsPDF('landscape');
+  let y = addPDFHeader(doc, 'Relatório por Turma', info.tituloFiltros, info.dataHora);
+
   const filtroEscLocal = document.getElementById('filtroTurmaEscola').value;
   let lista = (window._gruposTurmaCache || []).slice();
   if (filtroEscLocal) lista = lista.filter(function(g){ return g.escola === filtroEscLocal; });
@@ -1352,17 +1853,137 @@ function exportarPDFTurma() {
   if (filtrosAdmin.turma) lista = lista.filter(function(g){ return g.turma === filtrosAdmin.turma; });
   if (filtrosAdmin.serie) lista = lista.filter(function(g){ return g.serie === filtrosAdmin.serie; });
   if (filtrosAdmin.disciplina) lista = lista.filter(function(g){ return g.disciplina === filtrosAdmin.disciplina; });
-  const linhas = lista.map(function(g) { const media = (g.acertos / g.qtd).toFixed(1); const pct = g.totalPossivel ? Math.round((g.acertos / g.totalPossivel) * 100) + '%' : '0%'; return [g.escola, g.turma, g.serie, g.disciplina, g.qtd, g.acertos + '/' + g.totalPossivel, media, pct]; });
-  doc.autoTable({ head: [['Escola','Turma','Série','Disciplina','Alunos','Acertos/Itens','Média','%']], body: linhas, startY: 32, theme: 'striped', headStyles: { fillColor: [79, 70, 229] } });
-  doc.save('relatorio_turma.pdf'); toastOk('PDF gerado!');
+
+  const body = lista.map(function(g) {
+    const pct = g.totalPossivel ? Math.round((g.acertos / g.totalPossivel) * 100) : 0;
+    return [g.escola, g.turma, g.serie, g.disciplina, g.qtd, g.acertos + '/' + g.totalPossivel, (g.acertos/g.qtd).toFixed(1), pct + '%'];
+  });
+  doc.autoTable(Object.assign({ head: [['Escola','Turma','Série','Disciplina','Alunos','Acertos/Itens','Média','%']], body: body }, coloredTableOptions(y)));
+  doc.save(info.nomeArquivo + '_turmas.pdf');
+  toastOk('PDF gerado: ' + info.nomeArquivo + '_turmas.pdf');
 }
 
 function exportarPDFQuestoes() {
-  const lista = window._relatorioQuestoesExport || []; if (!lista.length) { toastWarn('Sem dados.'); return; }
-  const jsPDF = window.jspdf.jsPDF; const doc = new jsPDF('landscape', 'mm', 'a4'); doc.setFontSize(15); doc.text('Relatório por Questões com Descritores', 14, 18);
-  const linhas = lista.map(function(i) { return [i.questao, i.gab, i.descritor, (i.descricao || '').substring(0, 80) + ((i.descricao || '').length > 80 ? '…' : ''), i.total, i.ausentes, i.a, i.b, i.c, i.d, i.acerto]; });
-  doc.autoTable({ head: [['Questão', 'Gab.', 'Descritor', 'Descrição', 'Resp.', 'Aus.', 'A', 'B', 'C', 'D', '%']], body: linhas, startY: 30, theme: 'striped', headStyles: { fillColor: [79, 70, 229], fontSize: 8 }, bodyStyles: { fontSize: 8 }, columnStyles: { 3: { cellWidth: 60 } }, styles: { overflow: 'linebreak' } });
-  doc.save('relatorio_questoes.pdf'); toastOk('PDF gerado!');
+  const lista = window._relatorioQuestoesExport || [];
+  if (!lista.length) { toastWarn('Sem dados.'); return; }
+  const info = getPDFHeaderInfo();
+  const jsPDF = window.jspdf.jsPDF;
+  const doc = new jsPDF('landscape');
+  let y = addPDFHeader(doc, 'Relatório por Questões com Descritores', info.tituloFiltros, info.dataHora);
+
+  const body = lista.map(function(i) {
+    return [i.questao, i.gab, i.descritor, (i.descricao || '').substring(0, 55) + ((i.descricao || '').length > 55 ? '…' : ''), i.total, i.ausentes, i.a, i.b, i.c, i.d, i.acerto];
+  });
+  doc.autoTable(Object.assign({
+    head: [['Q','Gab','Descritor','Descrição','Resp.','Aus.','A','B','C','D','% Acerto']],
+    body: body,
+    columnStyles: { 3: { cellWidth: 62 } },
+    styles: { overflow: 'linebreak' }
+  }, coloredTableOptions(y)));
+  doc.save(info.nomeArquivo + '_questoes.pdf');
+  toastOk('PDF gerado: ' + info.nomeArquivo + '_questoes.pdf');
+}
+
+function exportarPDFGraficos() {
+  const dados = getDadosFiltradosAdmin();
+  if (!dados.length) { toastWarn('Sem dados.'); return; }
+  const info = getPDFHeaderInfo();
+  const jsPDF = window.jspdf.jsPDF;
+  const doc = new jsPDF('landscape');
+  let y = addPDFHeader(doc, 'Relatório de Gráficos', info.tituloFiltros, info.dataHora);
+
+  // KPIs
+  doc.setFontSize(10);
+  doc.setTextColor(30, 41, 59);
+  doc.setFont(undefined, 'bold');
+  doc.text('Indicadores gerais', 14, y);
+  y += 6;
+  doc.setFont(undefined, 'normal');
+
+  const escolas = new Set(dados.map(function(r){ return r.Escola; })).size;
+  const turmas = new Set(dados.map(function(r){ return r.Escola + '|' + r.Turma; })).size;
+  const total = dados.length;
+  let somaA = 0, somaQ = 0;
+  dados.forEach(function(r) { const c = contarAcertosRegistro(r); somaA += c.acertosRegistro; somaQ += c.maxQ; });
+  const pctG = somaQ ? Math.round((somaA/somaQ)*100) : 0;
+
+  doc.autoTable(Object.assign({
+    head: [['Escolas','Turmas','Alunos','% Geral']],
+    body: [[escolas, turmas, total, pctG + '%']]
+  }, coloredTableOptions(y)));
+  y = doc.lastAutoTable.finalY + 10;
+
+  // Gráficos
+  y = addChartsToPDF(doc, ['chartEscolas', 'chartPizza', 'chartDescritores', 'chartStacked', 'chartRespostasPorQuestao'], y);
+
+  doc.save(info.nomeArquivo + '_graficos.pdf');
+  toastOk('PDF gerado: ' + info.nomeArquivo + '_graficos.pdf');
+}
+
+function exportarPDFTRI() {
+  if (!TRI.params.length) { toastWarn('Rode o cálculo TRI primeiro.'); return; }
+  const info = getPDFHeaderInfo();
+  const jsPDF = window.jspdf.jsPDF;
+  const doc = new jsPDF('landscape');
+  let y = addPDFHeader(doc, 'Relatório TRI 3PL', info.tituloFiltros, info.dataHora);
+
+  // KPI linha
+  const aM = TRI.params.reduce(function(s,p){ return s+p.a; }, 0) / TRI.params.length;
+  const bM = TRI.params.reduce(function(s,p){ return s+p.b; }, 0) / TRI.params.length;
+  const tM = TRI.alunos.length ? TRI.alunos.reduce(function(s,a){ return s+a.theta; }, 0) / TRI.alunos.length : 0;
+
+  doc.autoTable(Object.assign({
+    head: [['Itens','a médio','b médio','θ médio']],
+    body: [[TRI.params.length, aM.toFixed(2), bM.toFixed(2), tM.toFixed(2)]]
+  }, coloredTableOptions(y)));
+  y = doc.lastAutoTable.finalY + 6;
+
+  // Parâmetros
+  doc.setFontSize(11);
+  doc.setFont(undefined, 'bold');
+  doc.text('Parâmetros estimados por item', 14, y); y += 5;
+  doc.setFont(undefined, 'normal');
+  const paramsBody = TRI.params.map(function(p, i) {
+    return ['Q' + (i+1), p.gab, p.descritor, p.a.toFixed(2), p.b.toFixed(2), p.c.toFixed(2), p.p.toFixed(3), p.n];
+  });
+  doc.autoTable(Object.assign({
+    head: [['Item','Gab','Descritor','a','b','c','p','N']],
+    body: paramsBody
+  }, coloredTableOptions(y)));
+  y = doc.lastAutoTable.finalY + 8;
+
+  // Curvas
+  y = addChartsToPDF(doc, ['chartCCI', 'chartCII', 'chartTIC', 'chartHistTheta'], y);
+
+  // Proficiências (nova página)
+  doc.addPage();
+  let y2 = addPDFHeader(doc, 'Proficiências por Aluno (EAP)', info.tituloFiltros, info.dataHora);
+  const profBody = TRI.alunos.map(function(a) {
+    const faixa = a.theta < -1 ? 'Muito Baixa' : a.theta < 0 ? 'Baixa' : a.theta < 1 ? 'Média' : 'Alta';
+    return [a.r.Aluno || ('Estudante ' + a.r.Estudante || '?'), a.r.Escola || '', a.r.Turma || '', a.total + '/' + TRI.maxQ, a.theta.toFixed(2), faixa];
+  });
+  doc.autoTable(Object.assign({
+    head: [['Aluno','Escola','Turma','Acertos','θ (EAP)','Faixa']],
+    body: profBody
+  }, coloredTableOptions(y2)));
+
+  doc.save(info.nomeArquivo + '_tri.pdf');
+  toastOk('PDF TRI gerado: ' + info.nomeArquivo + '_tri.pdf');
+}
+
+function exportarXLSX() {
+  const dados = getDadosFiltradosAdmin();
+  if (!dados.length) { toastWarn('Sem dados.'); return; }
+  const info = getPDFHeaderInfo();
+  const enriquecidos = dados.map(function(r) {
+    const c = contarAcertosRegistro(r);
+    return Object.assign({}, r, { Acertos: c.acertosRegistro, Total_Questoes: c.maxQ, Percentual: c.maxQ > 0 ? Math.round((c.acertosRegistro / c.maxQ) * 100) + '%' : '0%' });
+  });
+  const ws = XLSX.utils.json_to_sheet(enriquecidos);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Respostas');
+  XLSX.writeFile(wb, info.nomeArquivo + '.xlsx');
+  toastOk('XLSX gerado!');
 }
 </script>
 </body>
