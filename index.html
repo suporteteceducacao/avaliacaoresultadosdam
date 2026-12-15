@@ -25,14 +25,12 @@
   .skip-link { position:absolute; left:-999px; top:0; z-index:9999; background:var(--primary); color:#fff; padding:.75rem 1.25rem; border-radius:0 0 .5rem 0; font-weight:600; text-decoration:none; }
   .skip-link:focus { left:0; outline:3px solid var(--accent); }
 
-  /* ================== HOME ================== */
   #view-home { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100vh; padding:2rem; background:radial-gradient(circle at top right,#6366f1,#312e81 75%); }
   .home-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:1.75rem; max-width:960px; width:100%; }
   .home-card { background:var(--card-bg); color:var(--text); border-radius:1.25rem; padding:2.25rem 2rem; text-align:center; cursor:pointer; border:1px solid rgba(255,255,255,.15); box-shadow:0 15px 35px rgba(0,0,0,.18); transition:transform .2s ease,box-shadow .2s ease; }
   .home-card:hover { transform:translateY(-6px); box-shadow:0 24px 45px rgba(0,0,0,.28); }
   .home-card .icon-wrap { width:76px; height:76px; margin:0 auto 1.2rem; border-radius:1.25rem; display:flex; align-items:center; justify-content:center; font-size:2.1rem; color:#fff; box-shadow:0 8px 20px rgba(79,70,229,.3); }
 
-  /* ================== LOGIN MODERNO ================== */
   #view-login { display:none; min-height:100vh; align-items:center; justify-content:center; padding:2rem; position:relative; overflow:hidden; background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 40%,#4c1d95 100%); }
   #view-login.active { display:flex; }
   #view-login::before { content:''; position:absolute; width:600px; height:600px; border-radius:50%; background:radial-gradient(circle,rgba(99,102,241,.4),transparent 70%); top:-200px; right:-100px; animation:float 15s ease-in-out infinite; }
@@ -51,14 +49,12 @@
   .login-form-group .form-control:focus { background:var(--card-bg); border-color:var(--primary); box-shadow:0 0 0 4px rgba(79,70,229,.12); }
   .login-btn { width:100%; padding:.9rem 1rem; border-radius:.75rem; border:none; background:linear-gradient(135deg,#4f46e5,#7c3aed); color:#fff; font-size:1rem; font-weight:700; cursor:pointer; transition:all .2s; box-shadow:0 6px 20px rgba(79,70,229,.35); display:flex; align-items:center; justify-content:center; gap:.5rem; }
   .login-btn:hover { transform:translateY(-2px); box-shadow:0 10px 28px rgba(79,70,229,.45); }
-  .login-btn:active { transform:translateY(0); }
   .login-back { width:100%; padding:.75rem 1rem; margin-top:.75rem; border-radius:.75rem; border:1.5px solid var(--border); background:transparent; color:var(--muted); font-weight:600; cursor:pointer; transition:all .2s; }
   .login-back:hover { background:var(--bg); color:var(--text); }
   .login-features { display:flex; justify-content:center; gap:1.5rem; margin-top:1.5rem; padding-top:1.25rem; border-top:1px solid var(--border); }
   .login-features span { display:flex; flex-direction:column; align-items:center; gap:.3rem; font-size:.72rem; color:var(--muted); }
   .login-features i { font-size:1.1rem; color:var(--primary); }
 
-  /* ================== APP ================== */
   #view-app { display:none; flex:1; flex-direction:column; min-height:100vh; }
   #view-app.active { display:flex; }
   .app-main { display:flex; flex:1; width:100%; position:relative; align-items:flex-start; }
@@ -72,7 +68,6 @@
   .hamburger-btn { background:transparent; border:none; color:#fff; font-size:1.4rem; cursor:pointer; padding:.35rem .5rem; border-radius:.4rem; transition:background .2s; flex-shrink:0; }
   .hamburger-btn:hover { background:rgba(255,255,255,.1); }
 
-  /* Ícones colapsados */
   .sidebar-icons { display:none; flex-direction:column; gap:.5rem; align-items:center; margin-bottom:1rem; }
   .sidebar.collapsed .sidebar-icons { display:flex; }
   .sidebar-icon-btn { width:52px; height:52px; border-radius:.7rem; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); color:#cbd5e1; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; transition:all .2s; position:relative; font-size:1.15rem; }
@@ -213,7 +208,7 @@
     <button class="home-card" onclick="abrirSecao('insercao')">
       <div class="icon-wrap" style="background: linear-gradient(135deg, #4f46e5, #7c3aed)"><i class="bi bi-grid-3x3-gap-fill"></i></div>
       <h3 class="h4 fw-bold mb-2">Inserir Respostas</h3>
-      <p class="text-muted mb-0">1º Ano (10q) · 4º Ano (22q) · 8º Ano (24q) · 0 = ausente</p>
+      <p class="text-muted mb-0">1º Ano (5q LP / 10q Mat) · 4º Ano (22q) · 8º Ano (24q) · 0 = ausente</p>
     </button>
     <button class="home-card" onclick="solicitarLogin()">
       <div class="icon-wrap" style="background: linear-gradient(135deg, #f59e0b, #d97706)"><i class="bi bi-shield-lock-fill"></i></div>
@@ -389,7 +384,7 @@
               <div class="col-md-3"><label class="form-label small fw-bold mb-1">Escola</label><select class="form-select form-select-sm" id="admEscola" onchange="aplicarFiltrosAdmin()"><option value="">Todas</option></select></div>
               <div class="col-md-3"><label class="form-label small fw-bold mb-1">Turma</label><select class="form-select form-select-sm" id="admTurma" onchange="aplicarFiltrosAdmin()"><option value="">Todas</option></select></div>
               <div class="col-md-3"><label class="form-label small fw-bold mb-1">Série</label><select class="form-select form-select-sm" id="admSerie" onchange="aplicarFiltrosAdmin()"><option value="">Todas</option></select></div>
-              <div class="col-md-3"><label class="form-label small fw-bold mb-1">Disciplina</label><select class="form-select form-select-sm" id="admDisciplina" onchange="aplicarFiltrosAdmin()"><option value="">Todas</option></select></div>
+              <div class="col-md-3"><label class="form-label small fw-bold mb-1">Componente</label><select class="form-select form-select-sm" id="admDisciplina" onchange="aplicarFiltrosAdmin()"><option value="">Todas</option></select></div>
             </div>
             <div class="mt-2 small text-muted" id="admResumoFiltros"></div>
           </div>
@@ -411,7 +406,6 @@
           </ul>
 
           <div class="tab-content">
-            <!-- GRÁFICOS -->
             <div class="tab-pane fade show active" id="subtab-visao">
               <div class="d-flex justify-content-end mb-2">
                 <button class="btn btn-danger btn-sm fw-bold" onclick="exportarPDFGraficos()"><i class="bi bi-file-earmark-pdf"></i> PDF Gráficos</button>
@@ -455,7 +449,6 @@
               </div>
             </div>
 
-            <!-- POR ESCOLA -->
             <div class="tab-pane fade" id="subtab-escolas">
               <div class="card-modern p-3">
                 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
@@ -471,7 +464,6 @@
               </div>
             </div>
 
-            <!-- POR TURMA -->
             <div class="tab-pane fade" id="subtab-turmas">
               <div class="card-modern p-3">
                 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
@@ -490,7 +482,6 @@
               </div>
             </div>
 
-            <!-- POR QUESTÕES -->
             <div class="tab-pane fade" id="subtab-questoes">
               <div class="card-modern p-3">
                 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
@@ -501,7 +492,7 @@
                   <div class="col-md-3"><label class="form-label small fw-bold mb-1">Escola</label><select class="form-select form-select-sm" id="relQEscola" onchange="atualizarRelatorioQuestoes()"><option value="">Todas</option></select></div>
                   <div class="col-md-3"><label class="form-label small fw-bold mb-1">Turma</label><select class="form-select form-select-sm" id="relQTurma" onchange="atualizarRelatorioQuestoes()"><option value="">Todas</option></select></div>
                   <div class="col-md-3"><label class="form-label small fw-bold mb-1">Série</label><select class="form-select form-select-sm" id="relQSerie" onchange="atualizarRelatorioQuestoes()"><option value="">Todas</option></select></div>
-                  <div class="col-md-3"><label class="form-label small fw-bold mb-1">Disciplina</label><select class="form-select form-select-sm" id="relQDisciplina" onchange="atualizarRelatorioQuestoes()"><option value="">Todas</option></select></div>
+                  <div class="col-md-3"><label class="form-label small fw-bold mb-1">Componente</label><select class="form-select form-select-sm" id="relQDisciplina" onchange="atualizarRelatorioQuestoes()"><option value="">Todas</option></select></div>
                 </div>
                 <div class="d-flex gap-3 flex-wrap mb-3 small" id="resumoQuestoesInfo"></div>
                 <div class="table-responsive">
@@ -513,7 +504,6 @@
               </div>
             </div>
 
-            <!-- TRI 3PL -->
             <div class="tab-pane fade" id="subtab-tri">
               <div class="card-modern p-3 mb-3">
                 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
@@ -613,7 +603,6 @@
               </div>
             </div>
 
-            <!-- PARÂMETROS -->
             <div class="tab-pane fade" id="subtab-parametros">
               <div class="card-modern p-3 mb-3">
                 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
@@ -707,11 +696,20 @@ function codificarParaNumero(val) { const s = normalizarChave(val); if (['1','2'
 function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function thetaToProf(theta) { return Math.round(250 + 50 * theta); }
 
-function getTotalQuestoes(serieParam) {
-  let serie; if (serieParam !== undefined && serieParam !== null && serieParam !== '') serie = serieParam;
+/* ================== AJUSTE 1: 1º Ano LP=5q / Mat=10q ================== */
+function getTotalQuestoes(serieParam, disciplinaParam) {
+  let serie;
+  if (serieParam !== undefined && serieParam !== null && serieParam !== '') serie = serieParam;
   else { const el = document.getElementById('selSerie'); serie = el ? el.value : ''; }
+  let disciplina;
+  if (disciplinaParam !== undefined && disciplinaParam !== null && disciplinaParam !== '') disciplina = disciplinaParam;
+  else { const el = document.getElementById('selDisciplina'); disciplina = el ? el.value : ''; }
   const canon = normalizarEtapaCanon(serie);
-  if (canon === '1 ANO') return 10;
+  const discCanon = normalizarDisciplinaCanon(disciplina);
+  if (canon === '1 ANO') {
+    if (discCanon === 'PORTUGUES') return 5;
+    return 10;
+  }
   if (canon === '4 ANO') return 22;
   if (canon === '8 ANO') return 24;
   return 24;
@@ -756,6 +754,7 @@ function getDadosFiltradosAdmin() {
   });
 }
 
+/* ================== AJUSTE 2: filtros globais sincronizados com todas as abas ================== */
 function aplicarFiltrosAdmin() {
   const elEsc = document.getElementById('admEscola'), elTur = document.getElementById('admTurma'), elSer = document.getElementById('admSerie'), elDis = document.getElementById('admDisciplina');
   if (!elEsc) return;
@@ -766,13 +765,25 @@ function aplicarFiltrosAdmin() {
     if (filtrosAdmin.escola) partes.push('Escola: <strong>' + escapeHtml(filtrosAdmin.escola) + '</strong>');
     if (filtrosAdmin.turma) partes.push('Turma: <strong>' + escapeHtml(filtrosAdmin.turma) + '</strong>');
     if (filtrosAdmin.serie) partes.push('Série: <strong>' + escapeHtml(filtrosAdmin.serie) + '</strong>');
-    if (filtrosAdmin.disciplina) partes.push('Disciplina: <strong>' + escapeHtml(filtrosAdmin.disciplina) + '</strong>');
+    if (filtrosAdmin.disciplina) partes.push('Componente: <strong>' + escapeHtml(filtrosAdmin.disciplina) + '</strong>');
     if (partes.length === 0) resumo.innerHTML = '<i class="bi bi-info-circle"></i> Nenhum filtro aplicado.';
     else { const total = getDadosFiltradosAdmin().length; resumo.innerHTML = '<i class="bi bi-filter-circle-fill text-primary"></i> ' + partes.join(' · ') + ' <span class="badge bg-primary ms-1">' + total + ' registro(s)</span>'; }
   }
   atualizarGerenciamentoCompleto();
   if (document.querySelector('#subtab-tri.active')) atualizarTRI();
   if (document.querySelector('#subtab-parametros.active')) atualizarParametros();
+  syncRelQFilters();
+}
+
+function syncRelQFilters() {
+  const mapa = { relQEscola: filtrosAdmin.escola, relQTurma: filtrosAdmin.turma, relQSerie: filtrosAdmin.serie, relQDisciplina: filtrosAdmin.disciplina };
+  Object.keys(mapa).forEach(function (id) {
+    const el = document.getElementById(id);
+    if (el) el.value = mapa[id] || '';
+  });
+  if (document.querySelector('#subtab-questoes.active') && typeof atualizarRelatorioQuestoes === 'function') {
+    atualizarRelatorioQuestoes();
+  }
 }
 
 function limparFiltrosAdmin() { ['admEscola','admTurma','admSerie','admDisciplina'].forEach(function(id) { const el = document.getElementById(id); if (el) el.value = ''; }); aplicarFiltrosAdmin(); toastInfo('Filtros limpos.'); }
@@ -938,6 +949,18 @@ document.addEventListener('DOMContentLoaded', async function() {
 
   ['selEscola','selTurma','selDisciplina','selSerie'].forEach(function(id) {
     document.getElementById(id).addEventListener('change', aoMudarFiltro);
+  });
+
+  /* ============ AJUSTE 2: relQ * sincroniza com filtros globais do painel ============ */
+  ['relQEscola','relQTurma','relQSerie','relQDisciplina'].forEach(function (id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('change', function () {
+      const map = { relQEscola:'admEscola', relQTurma:'admTurma', relQSerie:'admSerie', relQDisciplina:'admDisciplina' };
+      const destino = document.getElementById(map[id]);
+      if (destino) destino.value = el.value;
+      aplicarFiltrosAdmin();
+    });
   });
 
   montarCabecalhoTabela();
@@ -1249,6 +1272,7 @@ function habilitarEdicao(rowIdx) {
   const firstCell = tr.querySelector('.cell-q'); if (firstCell) { firstCell.focus(); firstCell.select(); }
 }
 
+/* ================== RECONSTRUÇÃO: excluirLinha (final) ================== */
 async function excluirLinha(rowIdx) {
   const tr = document.querySelector('#tbodyRespostas tr[data-row-idx="' + rowIdx + '"]'); if (!tr) return; cancelarAutoSave(rowIdx);
   const id = tr.dataset.id;
@@ -1257,731 +1281,1070 @@ async function excluirLinha(rowIdx) {
   if (!conf.isConfirmed) return;
   setLoading(true, 'Excluindo...');
   try {
-    const resp = await api('delete', { id: id }); if (!resp.success) throw new Error(resp.message || 'Erro.');
-    delete tr.dataset.id; tr.classList.remove('row-saved','row-editing');
-    tr.querySelectorAll('.cell-q').forEach(function(c) { delete c.dataset.binarioSalvo; delete c.dataset.originalSalvo; c.value = ''; c.readOnly = false; c.classList.remove('val-0','val-1','val-neutro','val-ausente'); });
-    recalcularNotaLinha(rowIdx);
-    if (tr.lastElementChild) tr.lastElementChild.innerHTML = '<button class="btn btn-primary btn-xs py-1 px-2" onclick="salvarLinha(' + rowIdx + ', {})"><i class="bi bi-check-lg"></i> Salvar</button>';
-    sincronizarCacheLocal(); toastOk('Excluído.');
-  } catch (err) { toastErr('Erro: ' + err.message); } finally { setLoading(false); }
+    const resp = await api('delete', { id: id });
+    if (!resp.success) throw new Error(resp.message || 'Falha.');
+    // Reconstrói a linha vazia
+    const novaLinha = criarLinha(rowIdx, null);
+    tr.replaceWith(novaLinha);
+    sincronizarCacheLocal();
+    toastOk('Excluído!');
+    registrarOperacao('delete', 'Estudante ' + (rowIdx + 1), true, getFiltros());
+  } catch (err) {
+    toastErr('Erro: ' + err.message);
+    registrarOperacao('delete', 'Estudante ' + (rowIdx + 1) + ': ' + err.message, false, getFiltros());
+  } finally { setLoading(false); }
 }
 
-function limparNaoSalvos() { document.querySelectorAll('#tbodyRespostas tr:not(.row-saved)').forEach(function(tr) { cancelarAutoSave(Number(tr.dataset.rowIdx)); tr.querySelectorAll('.cell-q').forEach(function(c) { delete c.dataset.binarioSalvo; delete c.dataset.originalSalvo; c.value = ''; c.classList.remove('val-0','val-1','val-neutro','val-ausente'); }); recalcularNotaLinha(tr.dataset.rowIdx); }); toastOk('Não salvos limpos.'); }
-
-async function diagnosticoAbas() {
-  setLoading(true, 'Consultando...');
-  try {
-    const resp = await api('listSheetsDebug', {}); if (!resp.success) throw new Error(resp.message || 'Erro.');
-    const sheets = resp.sheets || []; const mapa = resp.mapeamento || {};
-    const linhasHtml = sheets.map(function(s) { const icone = s.isDataSheet ? '✅' : '⚠️'; const cor = s.isDataSheet ? 'success' : 'warning'; return '<tr><td><strong>' + escapeHtml(s.nomeOriginal) + '</strong></td><td>' + escapeHtml(s.nomeNormalizado) + '</td><td class="text-center">' + s.linhas + '</td><td class="text-center">' + s.colunas + '</td><td class="text-center"><span class="badge bg-' + cor + '">' + icone + '</span></td></tr>'; }).join('');
-    const mapeamentoHtml = Object.keys(mapa).map(function(k) { const v = mapa[k]; return '<tr><td>' + k + '</td><td>' + (v ? '<span class="badge bg-success">' + escapeHtml(v) + '</span>' : '<span class="badge bg-danger">NÃO ENCONTRADA</span>') + '</td></tr>'; }).join('');
-    Swal.fire({ icon:'info', title:'Diagnóstico', html:'<div style="text-align:left"><h6>Mapeamento:</h6><table class="table table-sm mb-3"><thead class="table-light"><tr><th>Série</th><th>Aba</th></tr></thead><tbody>' + mapeamentoHtml + '</tbody></table><h6>Abas:</h6><div style="max-height:280px;overflow:auto"><table class="table table-sm" style="font-size:.82rem"><thead class="table-light"><tr><th>Nome</th><th>Normalizado</th><th>Linhas</th><th>Colunas</th><th>Tipo</th></tr></thead><tbody>' + linhasHtml + '</tbody></table></div></div>', width:820, confirmButtonText:'Fechar' });
-  } catch (err) { Swal.fire({ icon:'error', title:'Falha', html:'<pre style="text-align:left;font-size:.8rem">' + escapeHtml(err.message || '') + '</pre>', confirmButtonText:'Fechar' }); }
-  finally { setLoading(false); }
-}
-
-async function verificarGravacaoBackend() {
-  if (!filtrosCompletos()) { toastWarn('Selecione os 4 filtros.'); return; }
-  const f = getFiltros(); setLoading(true, 'Consultando...');
-  try {
-    const resp = await api('list', f); if (!resp.success) throw new Error(resp.message || 'Recusado.');
-    const backend = Array.isArray(resp.data) ? resp.data : [];
-    const porEstudante = {}; backend.forEach(function (r) { const n = parseInt(r.Estudante, 10); if (n >= 1) porEstudante[n] = r; });
-    const linhas = [].slice.call(document.querySelectorAll('#tbodyRespostas tr')); let totalTela = 0, totalSalvos = 0; const detalhes = [];
-    linhas.forEach(function (tr, idx) { const num = idx + 1; const preenchidas = [].slice.call(tr.querySelectorAll('.cell-q')).filter(function (i) { return String(i.value).trim() !== ''; }).length; const temId = !!tr.dataset.id; const noBackend = !!porEstudante[num]; if (preenchidas > 0) totalTela++; if (temId) totalSalvos++; let status = '', cor = 'secondary'; if (temId && noBackend) { status = '✅ Gravado'; cor = 'success'; } else if (temId && !noBackend) { status = '⚠️ Sumiu'; cor = 'danger'; } else if (!temId && noBackend) { status = '⚠️ Sem ID'; cor = 'warning'; } else if (preenchidas === 0) { status = '— Vazio'; cor = 'light'; } else { status = '⏳ Pendente'; cor = 'warning'; } if (preenchidas > 0 || noBackend) detalhes.push({ num, status, cor }); });
-    Swal.fire({ icon:'info', title:'Verificação', html:'<div style="text-align:left"><p><strong>Aba:</strong> ' + escapeHtml(resp.source || '?') + '</p><div class="d-flex gap-3 mb-3 flex-wrap"><span class="badge bg-primary">Backend: ' + backend.length + '</span><span class="badge bg-success">Com ID: ' + totalSalvos + '</span><span class="badge bg-info text-dark">Preenchidos: ' + totalTela + '</span></div>' + (detalhes.length ? '<div style="max-height:280px;overflow:auto"><table class="table table-sm" style="font-size:.85rem"><thead class="table-light"><tr><th class="text-center">#</th><th class="text-center">Status</th></tr></thead><tbody>' + detalhes.slice(0,50).map(function(d){ return '<tr><td class="text-center">' + d.num + '</td><td class="text-center"><span class="badge bg-' + d.cor + '">' + d.status + '</span></td></tr>'; }).join('') + '</tbody></table></div>' : '') + '</div>', width:720, confirmButtonText:'Fechar' });
-  } catch (err) { Swal.fire({ icon:'error', title:'Falha', html:'<pre style="text-align:left;font-size:.8rem">' + escapeHtml(err.message || '') + '</pre>', confirmButtonText:'Fechar' }); }
-  finally { setLoading(false); }
+function limparNaoSalvos() {
+  document.querySelectorAll('#tbodyRespostas tr').forEach(function (tr) {
+    if (tr.classList.contains('row-saved')) return;
+    tr.querySelectorAll('.cell-q').forEach(function (c) {
+      delete c.dataset.binarioSalvo; delete c.dataset.originalSalvo;
+      c.value = ''; c.classList.remove('val-0','val-1','val-neutro','val-ausente');
+    });
+    recalcularNotaLinha(Number(tr.dataset.rowIdx));
+  });
+  toastOk('Linhas não salvas foram limpas.');
 }
 
 async function excluirTudo() {
-  if (!filtrosCompletos()) { toastWarn('Selecione os filtros.'); return; }
   const f = getFiltros();
-  const conf = await Swal.fire({ icon:'warning', title:'Excluir TODOS?', html:'<p>Apagar permanentemente:</p><p class="small"><strong>' + escapeHtml(f.escola) + '</strong><br>' + escapeHtml(f.turma) + ' · ' + escapeHtml(f.disciplina) + ' · ' + escapeHtml(f.serie) + '</p>', showCancelButton:true, confirmButtonText:'Sim', cancelButtonText:'Não', confirmButtonColor:'#ef4444' });
-  if (!conf.isConfirmed) return; cancelarTodosAutoSaves(); setLoading(true, 'Excluindo...');
+  if (!filtrosCompletos()) { toastWarn('Selecione os filtros.'); return; }
+  const conf = await Swal.fire({
+    icon:'warning', title:'Excluir TUDO?',
+    html:'Todos os registros do filtro atual serão removidos:<br><strong>' + escapeHtml(f.escola) + '</strong> · ' + escapeHtml(f.turma) + ' · ' + escapeHtml(f.disciplina) + ' · ' + escapeHtml(f.serie),
+    showCancelButton:true, confirmButtonText:'Sim, excluir', cancelButtonText:'Cancelar', confirmButtonColor:'#ef4444'
+  });
+  if (!conf.isConfirmed) return;
+  setLoading(true, 'Excluindo...');
   try {
-    const resp = await api('deleteAll', f); if (!resp.success) { const msg = resp.message || 'Erro.'; if (/acao invalida/i.test(msg)) throw new Error('Reimplante Apps Script.'); throw new Error(msg); }
-    delete cacheFiltros[getChaveFiltro(f)]; registrosAtuais = []; adminCarregado = false;
-    document.querySelectorAll('#tbodyRespostas tr').forEach(function(tr) { const rowIdx = Number(tr.dataset.rowIdx); delete tr.dataset.id; tr.classList.remove('row-saved','row-editing'); tr.querySelectorAll('.cell-q').forEach(function(c) { delete c.dataset.binarioSalvo; delete c.dataset.originalSalvo; c.value = ''; c.readOnly = false; c.classList.remove('val-0','val-1','val-neutro','val-ausente'); }); recalcularNotaLinha(rowIdx); if (tr.lastElementChild) tr.lastElementChild.innerHTML = '<button class="btn btn-primary btn-xs py-1 px-2" onclick="salvarLinha(' + rowIdx + ', {})"><i class="bi bi-check-lg"></i> Salvar</button>'; });
-    atualizarProgresso(0); toastOk((resp.deleted || 0) + ' excluído(s).');
-  } catch (err) { toastErr('Erro: ' + err.message); } finally { setLoading(false); }
+    const resp = await api('deleteAll', f);
+    if (!resp.success) throw new Error(resp.message || 'Falha.');
+    cacheFiltros[getChaveFiltro(f)] = []; registrosAtuais = [];
+    renderizarTabela([]); atualizarProgresso(0);
+    toastOk('Todos excluídos.');
+    registrarOperacao('deleteAll', JSON.stringify(f), true, f);
+  } catch (err) {
+    toastErr('Erro: ' + err.message);
+    registrarOperacao('deleteAll', err.message, false, f);
+  } finally { setLoading(false); }
 }
 
-function contarAcertosRegistro(r) {
-  const maxQ = getTotalQuestoes(r.Serie); let acertosRegistro = 0;
-  const vals = [];
-  for (let q = 1; q <= maxQ; q++) if (r['Q' + q] !== undefined && r['Q' + q] !== '') vals.push(String(r['Q' + q]).trim());
-  const ehBinario = vals.length > 0 && vals.every(function(v){ return v === '0' || v === '1'; });
-  for (let q = 1; q <= maxQ; q++) { const rawVal = r['Q' + q]; if (ehBinario) { if (String(rawVal).trim() === '1') acertosRegistro++; } else { const valNum = codificarParaNumero(rawVal); if (valNum) { const aval = avaliarRespostaItem(valNum, 'Q' + q, r.Serie, r.Disciplina); if (aval && aval.acertou === true) acertosRegistro++; } } }
-  return { acertosRegistro, maxQ };
+async function verificarGravacaoBackend() {
+  setLoading(true, 'Verificando...');
+  try {
+    const resp = await api('ping', {});
+    if (resp && resp.success) Swal.fire({ icon:'success', title:'Backend OK', html:'<p>Ping respondido com sucesso.</p>', confirmButtonText:'Fechar' });
+    else Swal.fire({ icon:'warning', title:'Resposta inesperada', text: JSON.stringify(resp).slice(0, 400), confirmButtonText:'Fechar' });
+  } catch (err) {
+    Swal.fire({ icon:'error', title:'Falha no ping', html:'<p style="text-align:left;font-size:.9rem">' + escapeHtml(err.message || '') + '</p>', confirmButtonText:'Fechar' });
+  } finally { setLoading(false); }
 }
 
-/* ========== Prof média por registros ========== */
-function calcularProfMediaGrupo(registros) {
-  if (!registros.length) return null;
-  if (!TRI.params.length) estimarTRI();
-  if (!TRI.params.length) {
-    // Fallback: baseado apenas em % acerto
-    let somaPct = 0;
-    registros.forEach(function(r){ const c = contarAcertosRegistro(r); somaPct += c.maxQ > 0 ? c.acertosRegistro / c.maxQ : 0; });
-    const pctMedio = somaPct / registros.length;
-    return Math.round(250 + 100 * (pctMedio - 0.5));
+/* ================== EXPORTAR XLSX ================== */
+function exportarXLSX() {
+  const dados = getDadosFiltradosAdmin();
+  if (!dados.length) { toastWarn('Sem dados para exportar.'); return; }
+  const ws = XLSX.utils.json_to_sheet(dados);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Dados');
+  const nome = 'relatorio_' + new Date().toISOString().slice(0, 10) + '.xlsx';
+  XLSX.writeFile(wb, nome);
+  toastOk('XLSX exportado.');
+}
+
+/* ================== HELPERS PDF (AJUSTE 4) ================== */
+function montarCabecalhoPDF(doc, titulo) {
+  const f = filtrosAdmin;
+  const partes = [];
+  if (f.escola) partes.push('Escola: ' + f.escola);
+  if (f.turma) partes.push('Turma: ' + f.turma);
+  if (f.serie) partes.push('Série: ' + f.serie);
+  if (f.disciplina) partes.push('Componente: ' + f.disciplina);
+  const filtroTxt = partes.length ? partes.join('  |  ') : 'Sem filtros aplicados';
+  const pageW = doc.internal.pageSize.getWidth();
+  doc.setFillColor(245, 247, 250);
+  doc.rect(0, 0, pageW, 26, 'F');
+  doc.setTextColor(30, 41, 59);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(13);
+  doc.text(titulo, 14, 11);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9);
+  doc.setTextColor(71, 85, 105);
+  doc.text(filtroTxt, 14, 18);
+  const agora = new Date().toLocaleString('pt-BR');
+  doc.setFontSize(8);
+  doc.text('Gerado em ' + agora, pageW - 14, 18, { align: 'right' });
+  doc.setDrawColor(203, 213, 225);
+  doc.setLineWidth(0.3);
+  doc.line(14, 26, pageW - 14, 26);
+  doc.setTextColor(0, 0, 0);
+  return 32;
+}
+
+function rodapePDF(doc) {
+  const total = doc.internal.getNumberOfPages();
+  const pageW = doc.internal.pageSize.getWidth();
+  const pageH = doc.internal.pageSize.getHeight();
+  for (let i = 1; i <= total; i++) {
+    doc.setPage(i);
+    doc.setFontSize(8);
+    doc.setTextColor(120, 120, 120);
+    doc.text('Sistema de Avaliação · Página ' + i + ' / ' + total, pageW / 2, pageH - 6, { align: 'center' });
   }
-  const gradeTheta = []; for (let t = -3; t <= 3; t += 0.2) gradeTheta.push(t);
-  const prior = gradeTheta.map(function(t){ return Math.exp(-0.5 * t * t); });
-  const thetas = [];
-  registros.forEach(function(r) {
-    const maxQ = Math.min(getTotalQuestoes(r.Serie), TRI.params.length);
-    let somaW = 0, somaWT = 0;
-    for (let k = 0; k < gradeTheta.length; k++) {
-      const t = gradeTheta[k]; let L = 1;
-      for (let q = 0; q < maxQ; q++) { const v = Number(r['Q'+(q+1)]); if (v !== 0 && v !== 1) continue; const P = triP(t, TRI.params[q].a, TRI.params[q].b, TRI.params[q].c); L *= v === 1 ? P : (1-P); if (L < 1e-300) { L = 1e-300; break; } }
-      const post = L * prior[k]; somaW += post; somaWT += t * post;
-    }
-    thetas.push(somaW > 0 ? somaWT / somaW : 0);
+}
+
+function destacarTop(rows, colIdx, maxPct) {
+  // Retorna array de booleanos indicando destaque
+  return rows.map(function (r) {
+    const txt = String(r[colIdx] || '').replace('%', '').replace(',', '.');
+    const n = parseFloat(txt);
+    return !isNaN(n) && n >= maxPct * 0.95;
   });
-  const mediaTheta = thetas.reduce(function(a,b){ return a+b; }, 0) / thetas.length;
-  return thetaToProf(mediaTheta);
 }
 
-function atualizarGerenciamentoCompleto() {
-  const listaValida = getDadosFiltradosAdmin();
-  document.getElementById('gerEscolas').textContent = new Set(listaValida.map(function(r){ return r.Escola; })).size;
-  document.getElementById('gerTurmas').textContent = new Set(listaValida.map(function(r){ return r.Escola + '|' + r.Turma + '|' + r.Serie; })).size;
-  document.getElementById('gerEnviados').textContent = listaValida.length;
-  const gruposEscola = {}, gruposTurma = {}; const porEscola = {}, porTurma = {};
-  listaValida.forEach(function(r) {
-    const info = contarAcertosRegistro(r);
-    if (!gruposEscola[r.Escola]) gruposEscola[r.Escola] = { turmas: new Set(), qtd: 0, acertos: 0, totalPossivel: 0 };
-    gruposEscola[r.Escola].turmas.add(r.Turma + '|' + r.Serie); gruposEscola[r.Escola].qtd++; gruposEscola[r.Escola].acertos += info.acertosRegistro; gruposEscola[r.Escola].totalPossivel += info.maxQ;
-    porEscola[r.Escola] = porEscola[r.Escola] || []; porEscola[r.Escola].push(r);
-    const chaveTurma = r.Escola + '|' + r.Turma + '|' + r.Serie + '|' + r.Disciplina;
-    if (!gruposTurma[chaveTurma]) gruposTurma[chaveTurma] = { escola: r.Escola, turma: r.Turma, serie: r.Serie, disciplina: r.Disciplina, qtd: 0, acertos: 0, totalPossivel: 0 };
-    gruposTurma[chaveTurma].qtd++; gruposTurma[chaveTurma].acertos += info.acertosRegistro; gruposTurma[chaveTurma].totalPossivel += info.maxQ;
-    porTurma[chaveTurma] = porTurma[chaveTurma] || []; porTurma[chaveTurma].push(r);
+function calcularMaxColuna(rows, colIdx) {
+  let max = 0;
+  rows.forEach(function (r) {
+    const txt = String(r[colIdx] || '').replace('%', '').replace(',', '.');
+    const n = parseFloat(txt);
+    if (!isNaN(n) && n > max) max = n;
   });
-  const tbodyEscola = document.querySelector('#tabelaRelatorioEscola tbody'); tbodyEscola.innerHTML = '';
-  let totalAcertosGeral = 0, totalQuestoesGeral = 0; const labelsEscolas = [], dadosPctEscolas = [];
-  Object.entries(gruposEscola).sort(function(a, b){ return a[0].localeCompare(b[0]); }).forEach(function(pair) { const escola = pair[0], g = pair[1]; const media = (g.acertos / g.qtd).toFixed(1); const pct = g.totalPossivel ? Math.round((g.acertos / g.totalPossivel) * 100) : 0; totalAcertosGeral += g.acertos; totalQuestoesGeral += g.totalPossivel; labelsEscolas.push(escola.length > 25 ? escola.substring(0, 25) + '…' : escola); dadosPctEscolas.push(pct); const prof = calcularProfMediaGrupo(porEscola[escola]); const profHtml = prof !== null ? '<span class="badge bg-info text-dark">' + prof + '</span>' : '—'; tbodyEscola.innerHTML += '<tr><td class="fw-semibold">' + escapeHtml(escola) + '</td><td class="text-center"><span class="badge bg-secondary">' + g.turmas.size + '</span></td><td class="text-center">' + g.qtd + '</td><td class="text-center">' + g.acertos + '/' + g.totalPossivel + '</td><td class="text-center">' + media + '</td><td class="text-center"><span class="badge ' + (pct >= 70 ? 'bg-success' : (pct >= 50 ? 'bg-warning text-dark' : 'bg-danger')) + '">' + pct + '%</span></td><td class="text-center">' + profHtml + '</td></tr>'; });
-  if (Object.keys(gruposEscola).length === 0) tbodyEscola.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-3">Nenhum registro.</td></tr>';
-  window._gruposTurmaCache = Object.values(gruposTurma).sort(function(a, b){ return a.escola.localeCompare(b.escola) || a.turma.localeCompare(b.turma); });
-  window._porTurmaCache = porTurma;
-  filtrarTabelaTurma();
-  const pctGlobal = totalQuestoesGeral ? Math.round((totalAcertosGeral / totalQuestoesGeral) * 100) : 0;
-  document.getElementById('gerMediaGlobal').textContent = pctGlobal + '%';
-  renderChart('chartEscolas', 'bar', labelsEscolas, [{ label: '% Médio', data: dadosPctEscolas, backgroundColor: '#6366f1', borderRadius: 6 }], { yMax: 100, ySuffix: '%' });
-  const errosGlobais = totalQuestoesGeral - totalAcertosGeral;
-  renderChart('chartPizza', 'doughnut', ['Acertos', 'Erros'], [{ data: [totalAcertosGeral, errosGlobais], backgroundColor: ['#10b981','#ef4444'] }]);
-  renderNovosGraficos(listaValida);
-  atualizarRelatorioQuestoes();
+  return max;
 }
 
-function renderNovosGraficos(listaValida) {
-  const totalQ = getTotalQuestoes();
-  const descritores = {};
-  listaValida.forEach(function(r) { const maxQ = getTotalQuestoes(r.Serie); const gab = (r.Serie && r.Disciplina) ? getGabaritoAtivo(r.Serie, r.Disciplina) : {}; for (let q = 1; q <= maxQ; q++) { const item = gab['Q' + q]; const chave = (item && item.descritor) ? item.descritor : 'Sem descritor'; if (!descritores[chave]) descritores[chave] = { total: 0, acertos: 0 }; const v = Number(r['Q' + q]) || 0; descritores[chave].total++; if (v === 1) descritores[chave].acertos++; } });
-  const descLabels = Object.keys(descritores).sort();
-  const descVals = descLabels.map(function(d) { const o = descritores[d]; return o.total > 0 ? parseFloat(((o.acertos / o.total) * 100).toFixed(1)) : 0; });
-  renderChart('chartDescritores', 'bar', descLabels, [{ label: '% Acerto', data: descVals, backgroundColor: descVals.map(function(v){ return v >= 70 ? '#10b981' : v >= 50 ? '#f59e0b' : '#ef4444'; }), borderRadius: 6 }], { yMax: 100, ySuffix: '%' });
-
-  const acertosQ = Array(totalQ).fill(0); const totalQ_resp = Array(totalQ).fill(0);
-  listaValida.forEach(function(r) { const maxQ = Math.min(getTotalQuestoes(r.Serie), totalQ); for (let q = 0; q < maxQ; q++) { const v = Number(r['Q' + (q+1)]); if (v === 0 || v === 1) { totalQ_resp[q]++; if (v === 1) acertosQ[q]++; } } });
-  const pctAcertos = acertosQ.map(function(a, i) { return totalQ_resp[i] > 0 ? parseFloat(((a / totalQ_resp[i]) * 100).toFixed(1)) : 0; });
-  const pctErros = pctAcertos.map(function(a) { return parseFloat((100 - a).toFixed(1)); });
-  const labelsQ = Array.from({ length: totalQ }, function(_, i) { return 'Q' + (i + 1); });
-  renderChart('chartStacked', 'bar', labelsQ, [
-    { label: '% Acerto', data: pctAcertos, backgroundColor: '#10b981', borderRadius: 2, stack: 'total' },
-    { label: '% Erro', data: pctErros, backgroundColor: '#94a3b8', borderRadius: 2, stack: 'total' }
-  ], { stacked: true, yMax: 100, ySuffix: '%' });
-
-  const contagem = Array.from({ length: totalQ }, function() { return { A: 0, B: 0, C: 0, D: 0 }; });
-  listaValida.forEach(function(r) { const maxQ = Math.min(getTotalQuestoes(r.Serie), totalQ); for (let q = 0; q < maxQ; q++) { const orig = parseInt(r['OriginalQ' + (q+1)], 10); if (orig >= 1 && orig <= 4) contagem[q][NUM_PARA_LETRA[String(orig)]]++; } });
-  const corLetras = { A: '#3b82f6', B: '#6366f1', C: '#f59e0b', D: '#f43f5e' };
-  const datasetsDistrib = ['A','B','C','D'].map(function(letra) { return { label: letra, data: contagem.map(function(c){ return c[letra]; }), backgroundColor: corLetras[letra], stack: 's', borderRadius: 2 }; });
-  renderChart('chartRespostasPorQuestao', 'bar', labelsQ, datasetsDistrib, { stacked: true });
+/* ================== PDF GRÁFICOS ================== */
+function exportarPDFGraficos() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation:'landscape', unit:'mm', format:'a4' });
+  let y = montarCabecalhoPDF(doc, 'Relatório de Gráficos');
+  const canvasIds = [
+    { id:'chartEscolas', label:'% Médio por Escola' },
+    { id:'chartPizza', label:'Acertos vs Erros' },
+    { id:'chartDescritores', label:'Desempenho por Descritor' },
+    { id:'chartStacked', label:'Acertos vs Erros por Questão' },
+    { id:'chartRespostasPorQuestao', label:'Distribuição de Respostas' }
+  ];
+  const pageW = doc.internal.pageSize.getWidth();
+  const margem = 14;
+  let col = 0, row = 0;
+  const maxCols = 2;
+  const chartW = (pageW - margem * 2 - 5) / 2;
+  const chartH = 70;
+  canvasIds.forEach(function (item) {
+    const canvas = document.getElementById(item.id);
+    if (!canvas) return;
+    try {
+      const img = canvas.toDataURL('image/png', 0.9);
+      if (col >= maxCols) { col = 0; row++; }
+      const x = margem + col * (chartW + 5);
+      const yPos = y + row * (chartH + 15);
+      if (yPos + chartH > doc.internal.pageSize.getHeight() - 15) {
+        doc.addPage();
+        y = 20; row = 0;
+      }
+      doc.setFontSize(9);
+      doc.setTextColor(60, 60, 60);
+      doc.text(item.label, x, yPos - 2);
+      doc.addImage(img, 'PNG', x, yPos, chartW, chartH);
+      col++;
+    } catch (e) { /* ignore */ }
+  });
+  rodapePDF(doc);
+  doc.save('graficos_' + new Date().toISOString().slice(0, 10) + '.pdf');
+  toastOk('PDF gerado.');
 }
 
-/* ========== renderChart com datalabels ========== */
-function renderChart(id, type, labels, datasets, opts) {
-  opts = opts || {};
-  if (charts[id]) { charts[id].destroy(); charts[id] = null; }
-  const ctx = document.getElementById(id);
-  if (!ctx) return;
-  const stacked = !!opts.stacked;
-  const suffix = opts.ySuffix || '';
-  const showLabels = opts.showLabels !== false;
+/* ================== CÁLCULO POR ESCOLA / TURMA ================== */
+function calcularPorEscola(dados) {
+  const mapa = {};
+  dados.forEach(function (r) {
+    const k = r.Escola || '—';
+    if (!mapa[k]) mapa[k] = { escola: k, turmas: new Set(), alunos: 0, acertos: 0, itens: 0 };
+    mapa[k].turmas.add(r.Turma || '—');
+    mapa[k].alunos++;
+    const acertos = parseInt(r.Acertos || r.Total_Acertos || 0, 10) || 0;
+    const totalQ = getTotalQuestoes(r.Serie, r.Disciplina);
+    mapa[k].acertos += acertos;
+    mapa[k].itens += totalQ;
+  });
+  const arr = Object.values(mapa).map(function (v) {
+    const media = v.alunos > 0 ? v.acertos / v.alunos : 0;
+    const pct = v.itens > 0 ? (v.acertos / v.itens) * 100 : 0;
+    // Proficiência aproximada: 250 + 50 * logit(pct/100)
+    let theta = 0;
+    if (pct > 0 && pct < 100) theta = Math.log((pct / 100) / (1 - pct / 100));
+    else if (pct >= 100) theta = 3;
+    else theta = -3;
+    return { escola: v.escola, turmas: v.turmas.size, alunos: v.alunos, acertos: v.acertos, itens: v.itens, media: media.toFixed(2), pct: pct.toFixed(1), prof: thetaToProf(theta) };
+  });
+  arr.sort(function (a, b) { return parseFloat(b.pct) - parseFloat(a.pct); });
+  return arr;
+}
 
-  const dsWithLabels = datasets.map(function(d, di) {
-    if (type === 'doughnut') {
-      return Object.assign({}, d, {
-        datalabels: {
-          display: showLabels,
-          color: '#fff',
-          font: { size: 12, weight: 'bold' },
-          formatter: function(v, ctx) {
-            const total = ctx.dataset.data.reduce(function(a,b){ return a+b; }, 0);
-            return total > 0 ? Math.round(v/total*100) + '%' : v;
-          }
+function calcularPorTurma(dados) {
+  const mapa = {};
+  dados.forEach(function (r) {
+    const k = (r.Escola || '—') + '|' + (r.Turma || '—') + '|' + (r.Serie || '—') + '|' + (r.Disciplina || '—');
+    if (!mapa[k]) mapa[k] = { escola: r.Escola, turma: r.Turma, serie: r.Serie, disciplina: r.Disciplina, alunos: 0, acertos: 0, itens: 0 };
+    mapa[k].alunos++;
+    const acertos = parseInt(r.Acertos || r.Total_Acertos || 0, 10) || 0;
+    const totalQ = getTotalQuestoes(r.Serie, r.Disciplina);
+    mapa[k].acertos += acertos;
+    mapa[k].itens += totalQ;
+  });
+  const arr = Object.values(mapa).map(function (v) {
+    const media = v.alunos > 0 ? v.acertos / v.alunos : 0;
+    const pct = v.itens > 0 ? (v.acertos / v.itens) * 100 : 0;
+    let theta = 0;
+    if (pct > 0 && pct < 100) theta = Math.log((pct / 100) / (1 - pct / 100));
+    else if (pct >= 100) theta = 3;
+    else theta = -3;
+    return { escola: v.escola, turma: v.turma, serie: v.serie, disciplina: v.disciplina, alunos: v.alunos, acertos: v.acertos, media: media.toFixed(2), pct: pct.toFixed(1), prof: thetaToProf(theta) };
+  });
+  arr.sort(function (a, b) { return parseFloat(b.pct) - parseFloat(a.pct); });
+  return arr;
+}
+
+/* ================== PDF ESCOLA ================== */
+function exportarPDFEscola() {
+  const dados = getDadosFiltradosAdmin();
+  if (!dados.length) { toastWarn('Sem dados.'); return; }
+  const rows = calcularPorEscola(dados);
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation:'landscape', unit:'mm', format:'a4' });
+  const y = montarCabecalhoPDF(doc, 'Relatório por Escola');
+  const body = rows.map(function (r) { return [r.escola, r.turmas, r.alunos, r.acertos + '/' + r.itens, r.media, r.pct + '%', r.prof]; });
+  const maxPct = calcularMaxColuna(body, 5);
+  doc.autoTable({
+    startY: y,
+    head: [['Escola','Turmas','Alunos','Acertos/Itens','Média','% Acerto','Proficiência']],
+    body: body,
+    styles: { fontSize: 8, cellPadding: 1.2, textColor: [30,41,59] },
+    headStyles: { fillColor: [71,85,105], textColor: 255, fontStyle: 'bold' },
+    alternateRowStyles: { fillColor: [248,250,252] },
+    didParseCell: function (data) {
+      if (data.section === 'body' && data.column.index === 5) {
+        const n = parseFloat(String(data.cell.raw).replace('%', ''));
+        if (!isNaN(n) && n >= maxPct * 0.95) {
+          data.cell.styles.fillColor = [220, 252, 231];
+          data.cell.styles.fontStyle = 'bold';
+          data.cell.styles.textColor = [6, 78, 59];
         }
-      });
+      }
     }
-    return Object.assign({}, d, {
-      datalabels: {
-        display: showLabels,
-        color: (stacked && d.backgroundColor === '#94a3b8') ? '#fff' : '#1e293b',
-        anchor: 'end',
-        align: 'end',
-        offset: 2,
-        font: { size: Math.max(9, Math.min(11, 600 / Math.max(labels.length, 8))), weight: 'bold' },
-        formatter: function(v) {
-          if (v === 0 || v === null || v === undefined) return '';
-          if (suffix === '%') return v + '%';
-          return v;
-        },
-        rotation: labels.length > 15 ? -45 : 0
+  });
+  rodapePDF(doc);
+  doc.save('relatorio_escolas_' + new Date().toISOString().slice(0, 10) + '.pdf');
+  toastOk('PDF escola gerado.');
+}
+
+/* ================== PDF TURMA ================== */
+function exportarPDFTurma() {
+  const dados = getDadosFiltradosAdmin();
+  if (!dados.length) { toastWarn('Sem dados.'); return; }
+  let rows = calcularPorTurma(dados);
+  const filtroEscola = document.getElementById('filtroTurmaEscola') ? document.getElementById('filtroTurmaEscola').value : '';
+  if (filtroEscola) rows = rows.filter(function (r) { return r.escola === filtroEscola; });
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation:'landscape', unit:'mm', format:'a4' });
+  const y = montarCabecalhoPDF(doc, 'Relatório por Turma');
+  const body = rows.map(function (r) { return [r.escola, r.turma, r.serie, r.disciplina, r.alunos, r.acertos, r.media, r.pct + '%', r.prof]; });
+  const maxPct = calcularMaxColuna(body, 7);
+  doc.autoTable({
+    startY: y,
+    head: [['Escola','Turma','Série','Disciplina','Qtd','Acertos','Média','%','Proficiência']],
+    body: body,
+    styles: { fontSize: 8, cellPadding: 1.2, textColor: [30,41,59] },
+    headStyles: { fillColor: [71,85,105], textColor: 255, fontStyle: 'bold' },
+    alternateRowStyles: { fillColor: [248,250,252] },
+    didParseCell: function (data) {
+      if (data.section === 'body' && data.column.index === 7) {
+        const n = parseFloat(String(data.cell.raw).replace('%', ''));
+        if (!isNaN(n) && n >= maxPct * 0.95) {
+          data.cell.styles.fillColor = [220, 252, 231];
+          data.cell.styles.fontStyle = 'bold';
+          data.cell.styles.textColor = [6, 78, 59];
+        }
+      }
+    }
+  });
+  rodapePDF(doc);
+  doc.save('relatorio_turmas_' + new Date().toISOString().slice(0, 10) + '.pdf');
+  toastOk('PDF turma gerado.');
+}
+
+/* ================== CÁLCULO POR QUESTÕES ================== */
+function calcularPorQuestao(dados, filtroQ) {
+  // filtroQ vem de relQ* (ou de filtrosAdmin sincronizados)
+  const filtros = filtroQ || filtrosAdmin;
+  const filtrados = dados.filter(function (r) {
+    if (filtros.escola && r.Escola !== filtros.escola) return false;
+    if (filtros.turma && r.Turma !== filtros.turma) return false;
+    if (filtros.serie && r.Serie !== filtros.serie) return false;
+    if (filtros.disciplina && r.Disciplina !== filtros.disciplina) return false;
+    return true;
+  });
+  // Determina quantidade de questões
+  let totalQ = 24;
+  if (filtros.serie) totalQ = getTotalQuestoes(filtros.serie, filtros.disciplina);
+  else {
+    const qtds = filtrados.map(function (r) { return getTotalQuestoes(r.Serie, r.Disciplina); });
+    if (qtds.length) totalQ = Math.max.apply(null, qtds);
+  }
+  const gabMap = filtros.serie && filtros.disciplina ? getGabaritoAtivo(filtros.serie, filtros.disciplina) : {};
+  const resultado = [];
+  for (let q = 1; q <= totalQ; q++) {
+    const qKey = 'Q' + q;
+    let respondidas = 0, ausentes = 0;
+    const contagem = { A:0, B:0, C:0, D:0 };
+    let acertos = 0;
+    filtrados.forEach(function (r) {
+      const orig = parseInt(r['OriginalQ' + q], 10);
+      if (!isNaN(orig) && orig >= 1 && orig <= 4) {
+        respondidas++;
+        const letra = NUM_PARA_LETRA[String(orig)];
+        if (letra) contagem[letra]++;
+        const aval = avaliarRespostaItem(String(orig), qKey, filtros.serie || r.Serie, filtros.disciplina || r.Disciplina);
+        if (aval && aval.acertou === true) acertos++;
+      } else {
+        ausentes++;
       }
     });
-  });
-
-  charts[id] = new Chart(ctx, {
-    type: type, data: { labels: labels, datasets: dsWithLabels },
-    options: {
-      responsive: true, maintainAspectRatio: false,
-      interaction: { mode: 'index', intersect: false },
-      layout: { padding: { top: 25, right: 10, left: 5, bottom: 10 } },
-      plugins: {
-        legend: { display: type === 'doughnut' || datasets.length > 1, position: 'bottom', labels: { font: { size: 12 }, padding: 12 } },
-        tooltip: { bodyFont: { size: 13 }, titleFont: { size: 13 }, callbacks: { label: function(c) { const v = c.parsed.y !== undefined ? c.parsed.y : c.parsed; return c.dataset.label + ': ' + v + suffix; } } }
-      },
-      scales: type === 'doughnut' ? {} : {
-        x: { stacked: stacked, ticks: { font: { size: 11 }, maxRotation: 60, minRotation: 0 } },
-        y: { stacked: stacked, beginAtZero: true, max: opts.yMax || undefined, ticks: { font: { size: 11 }, callback: function(v){ return v + suffix; } } }
-      }
-    }
-  });
-}
-
-function filtrarTabelaTurma() {
-  const filtroEscLocal = document.getElementById('filtroTurmaEscola').value;
-  const tbodyTurma = document.querySelector('#tabelaRelatorioTurma tbody'); tbodyTurma.innerHTML = '';
-  let lista = (window._gruposTurmaCache || []);
-  if (filtroEscLocal) lista = lista.filter(function(g){ return g.escola === filtroEscLocal; });
-  if (filtrosAdmin.escola) lista = lista.filter(function(g){ return g.escola === filtrosAdmin.escola; });
-  if (filtrosAdmin.turma) lista = lista.filter(function(g){ return g.turma === filtrosAdmin.turma; });
-  if (filtrosAdmin.serie) lista = lista.filter(function(g){ return g.serie === filtrosAdmin.serie; });
-  if (filtrosAdmin.disciplina) lista = lista.filter(function(g){ return g.disciplina === filtrosAdmin.disciplina; });
-  const porTurma = window._porTurmaCache || {};
-  lista.forEach(function(g) {
-    const media = (g.acertos / g.qtd).toFixed(1); const pct = g.totalPossivel ? Math.round((g.acertos / g.totalPossivel) * 100) : 0;
-    const chave = g.escola + '|' + g.turma + '|' + g.serie + '|' + g.disciplina;
-    const prof = porTurma[chave] ? calcularProfMediaGrupo(porTurma[chave]) : null;
-    const profHtml = prof !== null ? '<span class="badge bg-info text-dark">' + prof + '</span>' : '—';
-    tbodyTurma.innerHTML += '<tr><td class="fw-semibold">' + escapeHtml(g.escola) + '</td><td class="text-center"><strong>' + escapeHtml(g.turma) + '</strong></td><td class="text-center">' + escapeHtml(g.serie) + '</td><td class="text-center">' + escapeHtml(g.disciplina) + '</td><td class="text-center">' + g.qtd + '</td><td class="text-center">' + g.acertos + '/' + g.totalPossivel + '</td><td class="text-center">' + media + '</td><td class="text-center"><span class="badge ' + (pct >= 70 ? 'bg-success' : (pct >= 50 ? 'bg-warning text-dark' : 'bg-danger')) + '">' + pct + '%</span></td><td class="text-center">' + profHtml + '</td></tr>';
-  });
-  if (lista.length === 0) tbodyTurma.innerHTML = '<tr><td colspan="9" class="text-center text-muted py-3">Nenhum registro.</td></tr>';
-}
-
-function getDadosFiltradosQuestoes() {
-  const esc = document.getElementById('relQEscola').value, tur = document.getElementById('relQTurma').value, ser = document.getElementById('relQSerie').value, dis = document.getElementById('relQDisciplina').value;
-  return dadosGlobais.filter(function(r) { return (!esc || r.Escola === esc) && (!tur || r.Turma === tur) && (!ser || r.Serie === ser) && (!dis || r.Disciplina === dis); });
+    const gabItem = gabMap[qKey];
+    const pct = respondidas > 0 ? (acertos / respondidas) * 100 : 0;
+    resultado.push({
+      questao: qKey,
+      gabarito: gabItem ? gabItem.letra : '—',
+      descritor: gabItem ? (gabItem.descritor || '—') : '—',
+      descricao: gabItem ? (gabItem.descricao || '—') : '—',
+      respondidas: respondidas,
+      ausentes: ausentes,
+      A: contagem.A,
+      B: contagem.B,
+      C: contagem.C,
+      D: contagem.D,
+      pct: pct.toFixed(1),
+      acertos: acertos
+    });
+  }
+  return { totalQ, resultado, filtrados };
 }
 
 function atualizarRelatorioQuestoes() {
-  const filtrados = getDadosFiltradosQuestoes();
-  const serieSel = document.getElementById('relQSerie').value, discSel = document.getElementById('relQDisciplina').value;
-  const maxQuestoes = serieSel ? getTotalQuestoes(serieSel) : 24;
-  const gabMap = (serieSel && discSel) ? getGabaritoAtivo(serieSel, discSel) : {};
-  document.getElementById('resumoQuestoesInfo').innerHTML = '<span class="badge bg-primary">Alunos: ' + filtrados.length + '</span><span class="badge bg-secondary">Questões: ' + maxQuestoes + '</span>';
-  const tbody = document.querySelector('#tabelaRelatorioQuestoes tbody'); tbody.innerHTML = '';
-  if (filtrados.length === 0) { tbody.innerHTML = '<tr><td colspan="11" class="text-muted py-4">Nenhum registro.</td></tr>'; return; }
-  window._relatorioQuestoesExport = [];
-  for (let q = 1; q <= maxQuestoes; q++) {
-    const qKey = 'Q' + q; const contagem = { '1':0,'2':0,'3':0,'4':0 };
-    let totalRespondidas = 0, totalAcertos = 0, totalAusentes = 0;
-    filtrados.forEach(function(r) { const maxQAluno = getTotalQuestoes(r.Serie); if (q > maxQAluno) return; const origRaw = r['OriginalQ' + q]; const temOriginal = origRaw !== undefined && origRaw !== null && origRaw !== ''; const orig = temOriginal ? parseInt(origRaw, 10) : NaN; if (temOriginal && orig >= 1 && orig <= 4) { contagem[String(orig)]++; totalRespondidas++; const aval = avaliarRespostaItem(String(orig), qKey, r.Serie, r.Disciplina); if (aval && aval.acertou === true) totalAcertos++; } else if (temOriginal && orig === 0) totalAusentes++; else { const rawVal = r[qKey]; if (String(rawVal).trim() === '1') { totalAcertos++; totalRespondidas++; } else if (String(rawVal).trim() === '0') totalRespondidas++; } });
-    const pctA = totalRespondidas ? Math.round((contagem['1'] / totalRespondidas) * 100) : 0;
-    const pctB = totalRespondidas ? Math.round((contagem['2'] / totalRespondidas) * 100) : 0;
-    const pctC = totalRespondidas ? Math.round((contagem['3'] / totalRespondidas) * 100) : 0;
-    const pctD = totalRespondidas ? Math.round((contagem['4'] / totalRespondidas) * 100) : 0;
-    const pctAcerto = totalRespondidas ? Math.round((totalAcertos / totalRespondidas) * 100) : 0;
-    const itemGab = gabMap[qKey]; const gabLetra = itemGab ? (itemGab.letra + ' (' + itemGab.num + ')') : '-';
-    const descritor = itemGab && itemGab.descritor ? itemGab.descritor : '-';
-    const descricao = itemGab && itemGab.descricao ? itemGab.descricao : '';
-    window._relatorioQuestoesExport.push({ questao: qKey, gab: gabLetra, descritor, descricao, total: totalRespondidas, ausentes: totalAusentes, a: pctA + '%', b: pctB + '%', c: pctC + '%', d: pctD + '%', acerto: pctAcerto + '%' });
-    tbody.innerHTML += '<tr><td class="fw-bold">' + qKey + '</td><td><span class="badge bg-dark">' + escapeHtml(gabLetra) + '</span></td><td><span class="badge bg-info text-dark">' + escapeHtml(descritor) + '</span></td><td class="descritor-cell">' + escapeHtml(descricao || '(sem descrição)') + '</td><td>' + totalRespondidas + '</td><td><span class="badge bg-secondary">' + totalAusentes + '</span></td><td><span class="item-opt-badge ' + (itemGab && itemGab.num === '1' ? 'is-gabarito' : '') + '">' + pctA + '%</span></td><td><span class="item-opt-badge ' + (itemGab && itemGab.num === '2' ? 'is-gabarito' : '') + '">' + pctB + '%</span></td><td><span class="item-opt-badge ' + (itemGab && itemGab.num === '3' ? 'is-gabarito' : '') + '">' + pctC + '%</span></td><td><span class="item-opt-badge ' + (itemGab && itemGab.num === '4' ? 'is-gabarito' : '') + '">' + pctD + '%</span></td><td><span class="badge ' + (pctAcerto >= 70 ? 'bg-success' : (pctAcerto >= 50 ? 'bg-warning text-dark' : 'bg-danger')) + '">' + pctAcerto + '%</span></td></tr>';
-  }
-}
-
-/* ========== TRI 3PL — fórmulas fiéis à literatura ========== */
-function triP(theta, a, b, c) { return c + (1 - c) / (1 + Math.exp(-a * (theta - b))); }
-function triInfo(theta, a, b, c) { const P = triP(theta, a, b, c); const num = Math.pow(a, 2) * Math.pow(P - c, 2); const den = Math.pow(1 - c, 2) * P * (1 - P); return den < 1e-9 ? 0 : num / den; }
-
-function estimarTRI() {
-  const filtrados = getDadosFiltradosAdmin();
-  const serieSel = filtrosAdmin.serie || document.getElementById('admSerie').value;
-  const discSel = filtrosAdmin.disciplina || document.getElementById('admDisciplina').value;
-  const maxQ = serieSel ? getTotalQuestoes(serieSel) : 24;
-  const gabMap = (serieSel && discSel) ? getGabaritoAtivo(serieSel, discSel) : {};
-
-  const alunos = [];
-  filtrados.forEach(function(r) {
-    const maxQAluno = Math.min(getTotalQuestoes(r.Serie), maxQ);
-    const vetor = []; let total = 0;
-    for (let q = 1; q <= maxQ; q++) { if (q > maxQAluno) { vetor.push(null); continue; } const v = Number(r['Q' + q]); if (v === 0 || v === 1) { vetor.push(v); if (v === 1) total++; } else { vetor.push(null); } }
-    alunos.push({ r: r, vetor: vetor, total: total });
+  const tbody = document.querySelector('#tabelaRelatorioQuestoes tbody'); if (!tbody) return;
+  const filtroQ = {
+    escola: document.getElementById('relQEscola').value,
+    turma: document.getElementById('relQTurma').value,
+    serie: document.getElementById('relQSerie').value,
+    disciplina: document.getElementById('relQDisciplina').value
+  };
+  const { resultado, filtrados } = calcularPorQuestao(dadosGlobais, filtroQ);
+  const info = document.getElementById('resumoQuestoesInfo');
+  if (info) info.innerHTML = '<span class="badge bg-primary">' + filtrados.length + ' registro(s)</span> <span class="badge bg-secondary">' + resultado.length + ' questão(ões)</span>';
+  tbody.innerHTML = '';
+  resultado.forEach(function (r) {
+    const pctNum = parseFloat(r.pct);
+    const destaque = r.respondidas > 0 && pctNum >= 70 ? ' style="background:#dcfce7;font-weight:700;color:#065f46"' : '';
+    tbody.innerHTML += '<tr>' +
+      '<td><strong>' + escapeHtml(r.questao) + '</strong></td>' +
+      '<td><span class="item-opt-badge is-gabarito">' + escapeHtml(r.gabarito) + '</span></td>' +
+      '<td>' + escapeHtml(r.descritor) + '</td>' +
+      '<td class="descritor-cell">' + escapeHtml(r.descricao) + '</td>' +
+      '<td>' + r.respondidas + '</td>' +
+      '<td>' + r.ausentes + '</td>' +
+      '<td>' + r.A + '</td>' +
+      '<td>' + r.B + '</td>' +
+      '<td>' + r.C + '</td>' +
+      '<td>' + r.D + '</td>' +
+      '<td' + destaque + '>' + r.pct + '%</td>' +
+      '</tr>';
   });
-
-  const nAlunos = alunos.length;
-  // Média e desvio padrão do escore total (para correlação ponto-bisserial)
-  const totais = alunos.map(function(a){ return a.total; });
-  const mediaTotal = nAlunos ? totais.reduce(function(s,v){ return s+v; }, 0) / nAlunos : 0;
-  const varTotal = nAlunos ? totais.reduce(function(s,v){ return s + Math.pow(v - mediaTotal, 2); }, 0) / nAlunos : 0;
-  const sdTotal = Math.sqrt(varTotal);
-
-  const params = [];
-  for (let q = 0; q < maxQ; q++) {
-    const validos = alunos.filter(function(a) { return a.vetor[q] !== null; });
-    const nq = validos.length;
-    const p = nq > 0 ? validos.reduce(function(s,a){ return s + a.vetor[q]; }, 0) / nq : 0;
-
-    // b: logit (dificuldade em escala logit)
-    let b = p <= 0.001 ? 3 : p >= 0.999 ? -3 : -Math.log(p / (1 - p));
-    b = Math.max(-3, Math.min(3, b));
-
-    // a: point-biserial corrigido
-    // r_pb = (M1 - M0) / S_total * sqrt(p*(1-p))
-    // a = 1.702 * r_pb / sqrt(1 - r_pb^2) (aproximação logística normal)
-    let a = 0.5;
-    if (nq >= 5 && sdTotal > 0.01) {
-      const acertadores = validos.filter(function(a){ return a.vetor[q] === 1; });
-      const erradores = validos.filter(function(a){ return a.vetor[q] === 0; });
-      if (acertadores.length && erradores.length) {
-        const M1 = acertadores.reduce(function(s,a){ return s+a.total; }, 0) / acertadores.length;
-        const M0 = erradores.reduce(function(s,a){ return s+a.total; }, 0) / erradores.length;
-        const rpb = (M1 - M0) / sdTotal * Math.sqrt(p * (1 - p));
-        if (Math.abs(rpb) < 0.999) a = 1.702 * rpb / Math.sqrt(1 - rpb * rpb);
-        a = Math.max(0.2, Math.min(3.5, Math.abs(a)));
-      }
-    }
-
-    const c = 0.25; // 4 alternativas
-    const itemGab = gabMap['Q' + (q + 1)];
-    params.push({ questao: 'Q' + (q + 1), gab: itemGab ? itemGab.letra : '-', descritor: (itemGab && itemGab.descritor) ? itemGab.descritor : '-', descricao: (itemGab && itemGab.descricao) ? itemGab.descricao : '', a: a, b: b, c: c, p: p, n: nq });
-  }
-
-  // Proficiências EAP por aluno
-  const gradeTheta = []; for (let t = -3; t <= 3; t += 0.1) gradeTheta.push(t);
-  const prior = gradeTheta.map(function(t){ return Math.exp(-0.5 * t * t); });
-  alunos.forEach(function(aluno) {
-    let somaW = 0, somaWT = 0;
-    for (let k = 0; k < gradeTheta.length; k++) {
-      const t = gradeTheta[k]; let L = 1;
-      for (let q = 0; q < maxQ; q++) { if (aluno.vetor[q] === null) continue; const P = triP(t, params[q].a, params[q].b, params[q].c); L *= aluno.vetor[q] === 1 ? P : (1-P); if (L < 1e-300) { L = 1e-300; break; } }
-      const post = L * prior[k]; somaW += post; somaWT += t * post;
-    }
-    aluno.theta = somaW > 0 ? somaWT / somaW : 0;
-    aluno.prof = thetaToProf(aluno.theta);
-    let infoTot = 0; for (let q = 0; q < maxQ; q++) infoTot += triInfo(aluno.theta, params[q].a, params[q].b, params[q].c);
-    aluno.se = infoTot > 0 ? 1 / Math.sqrt(infoTot) : 1;
-  });
-
-  const thetas = alunos.map(function(a){ return a.theta; });
-  const mediaTheta = thetas.length ? thetas.reduce(function(s,v){ return s+v; }, 0) / thetas.length : 0;
-  const varTheta = thetas.length ? thetas.reduce(function(s,v){ return s + Math.pow(v - mediaTheta, 2); }, 0) / thetas.length : 0;
-  const mediaSE2 = alunos.length ? alunos.reduce(function(s,a){ return s + a.se * a.se; }, 0) / alunos.length : 0;
-  const reliability = varTheta > 0 ? Math.max(0, Math.min(1, 1 - mediaSE2 / varTheta)) : 0;
-  const meanSE = alunos.length ? alunos.reduce(function(s,a){ return s + a.se; }, 0) / alunos.length : 0;
-
-  let maxInfo = 0;
-  for (let t = -3; t <= 3; t += 0.1) { let soma = 0; params.forEach(function(p){ soma += triInfo(t, p.a, p.b, p.c); }); if (soma > maxInfo) maxInfo = soma; }
-
-  TRI = { params: params, alunos: alunos, maxQ: maxQ, gabMap: gabMap, reliability: reliability, meanSE: meanSE, maxInfo: maxInfo };
-  return TRI;
-}
-
-function atualizarTRI() {
-  estimarTRI();
-  const maxQ = TRI.maxQ;
-  const aMedia = TRI.params.length ? TRI.params.reduce(function(s,p){ return s+p.a; }, 0) / TRI.params.length : 0;
-  const bMedia = TRI.params.length ? TRI.params.reduce(function(s,p){ return s+p.b; }, 0) / TRI.params.length : 0;
-  const thetaMedia = TRI.alunos.length ? TRI.alunos.reduce(function(s,a){ return s+a.theta; }, 0) / TRI.alunos.length : 0;
-  const profMedia = thetaToProf(thetaMedia);
-
-  document.getElementById('triItens').textContent = maxQ;
-  document.getElementById('triAMedia').textContent = aMedia.toFixed(2);
-  document.getElementById('triBMedia').textContent = bMedia.toFixed(2);
-  document.getElementById('triThetaMedia').textContent = thetaMedia.toFixed(2);
-  document.getElementById('triProfMedia').textContent = profMedia + '/500';
-  document.getElementById('triMaxInfo').textContent = TRI.maxInfo.toFixed(2);
-  document.getElementById('triReliability').textContent = TRI.reliability.toFixed(2);
-  document.getElementById('triMSE').textContent = TRI.meanSE.toFixed(2);
-
-  const tbodyP = document.querySelector('#tabelaTRI tbody');
-  tbodyP.innerHTML = TRI.params.map(function(p, i) { return '<tr><td class="fw-bold">Q' + (i+1) + '</td><td><span class="badge bg-dark">' + escapeHtml(p.gab) + '</span></td><td><span class="badge bg-info text-dark">' + escapeHtml(p.descritor) + '</span></td><td>' + p.a.toFixed(2) + '</td><td>' + p.b.toFixed(2) + '</td><td>' + p.c.toFixed(2) + '</td><td>' + (p.p * 100).toFixed(1) + '%</td><td>' + p.n + '</td></tr>'; }).join('');
-
-  const tbodyProf = document.querySelector('#tabelaProficiencias tbody');
-  tbodyProf.innerHTML = TRI.alunos.map(function(a) { const faixa = a.theta < -1 ? 'Muito Baixa' : a.theta < 0 ? 'Baixa' : a.theta < 1 ? 'Média' : 'Alta'; const cor = a.theta < -1 ? 'danger' : a.theta < 0 ? 'warning' : a.theta < 1 ? 'info' : 'success'; return '<tr><td>' + escapeHtml(a.r.Aluno || ('Estudante ' + (a.r.Estudante || '?'))) + '</td><td>' + escapeHtml(a.r.Escola || '') + '</td><td>' + escapeHtml(a.r.Turma || '') + '</td><td>' + a.total + '/' + maxQ + '</td><td>' + a.theta.toFixed(2) + '</td><td><b>' + a.prof + '/500</b></td><td><span class="badge bg-' + cor + '">' + faixa + '</span></td></tr>'; }).join('');
-  if (!TRI.alunos.length) tbodyProf.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-3">Nenhum aluno.</td></tr>';
-
-  const selCCI = document.getElementById('triSelectItemCCI'), selCII = document.getElementById('triSelectItemCII');
-  if (selCCI && !selCCI.options.length) { for (let i = 0; i < maxQ; i++) { selCCI.appendChild(new Option('Q' + (i+1), i)); selCII.appendChild(new Option('Q' + (i+1), i)); } }
-
-  renderTRI_CCI(); renderTRI_CII(); renderTRI_TIC(); renderTRI_Hist(); renderTRI_Curvas();
-}
-
-function renderTRI_CCI() {
-  const idx = parseInt(document.getElementById('triSelectItemCCI').value) || 0; const p = TRI.params[idx]; if (!p) return;
-  const thetas = []; const probs = [];
-  for (let t = -3; t <= 3; t += 0.1) { thetas.push(t.toFixed(1)); probs.push(parseFloat(triP(t, p.a, p.b, p.c).toFixed(3))); }
-  renderChart('chartCCI', 'line', thetas, [{ label: 'Q' + (idx + 1) + ' (a=' + p.a.toFixed(2) + ', b=' + p.b.toFixed(2) + ', c=' + p.c.toFixed(2) + ')', data: probs, borderColor: '#4f46e5', backgroundColor: 'rgba(79,70,229,0.15)', tension: 0.3, fill: true, pointRadius: 0, borderWidth: 2 }], { yMax: 1, showLabels: true });
-}
-
-function renderTRI_CII() {
-  const idx = parseInt(document.getElementById('triSelectItemCII').value) || 0; const p = TRI.params[idx]; if (!p) return;
-  const thetas = []; const infos = [];
-  for (let t = -3; t <= 3; t += 0.1) { thetas.push(t.toFixed(1)); infos.push(parseFloat(triInfo(t, p.a, p.b, p.c).toFixed(4))); }
-  renderChart('chartCII', 'line', thetas, [{ label: 'Q' + (idx + 1) + ' — Info', data: infos, borderColor: '#7c3aed', backgroundColor: 'rgba(124,58,237,0.15)', tension: 0.3, fill: true, pointRadius: 0, borderWidth: 2 }]);
-}
-
-function renderTRI_TIC() {
-  if (!TRI.params.length) return;
-  const thetas = []; const infos = [];
-  for (let t = -3; t <= 3; t += 0.1) { let s = 0; TRI.params.forEach(function(p){ s += triInfo(t, p.a, p.b, p.c); }); thetas.push(t.toFixed(1)); infos.push(parseFloat(s.toFixed(3))); }
-  renderChart('chartTIC', 'line', thetas, [{ label: 'Informação Total', data: infos, borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.15)', tension: 0.3, fill: true, pointRadius: 0, borderWidth: 2 }]);
-}
-
-function renderTRI_Hist() {
-  if (!TRI.alunos.length) return;
-  const bins = [-3,-2.5,-2,-1.5,-1,-0.5,0,0.5,1,1.5,2,2.5,3];
-  const contagem = bins.slice(0, -1).map(function(){ return 0; });
-  TRI.alunos.forEach(function(a) { const t = a.theta; for (let i = 0; i < bins.length - 1; i++) { if (t >= bins[i] && t < bins[i + 1]) { contagem[i]++; break; } if (i === bins.length - 2 && t >= bins[i+1]) contagem[i]++; } });
-  const labels = bins.slice(0, -1).map(function(b, i) { return b.toFixed(1) + ' a ' + bins[i+1].toFixed(1); });
-  renderChart('chartHistTheta', 'bar', labels, [{ label: 'Alunos', data: contagem, backgroundColor: '#06b6d4', borderRadius: 4 }]);
-}
-
-function renderTRI_Curvas() {
-  if (!TRI.params.length) return;
-  const thetas = []; for (let t = -3; t <= 3; t += 0.2) thetas.push(t.toFixed(1));
-  const cores = ['#4f46e5','#10b981','#ef4444','#f59e0b','#06b6d4','#7c3aed','#ec4899','#84cc16','#f97316','#0ea5e9','#a855f7','#14b8a6','#eab308','#6366f1','#22c55e','#f43f5e','#8b5cf6','#0891b2','#65a30d','#dc2626','#7c2d12','#0369a1','#15803d','#a16207'];
-  const datasets = TRI.params.map(function(p, i) { return { label: 'Q' + (i + 1), data: thetas.map(function(t){ return parseFloat(triP(parseFloat(t), p.a, p.b, p.c).toFixed(3)); }), borderColor: cores[i % cores.length], backgroundColor: 'transparent', tension: 0.3, pointRadius: 0, borderWidth: 1.5, datalabels: { display: false } }; });
-  renderChart('chartCurvasItens', 'line', thetas, datasets, { yMax: 1, showLabels: false });
-}
-
-/* ========== PARÂMETROS ========== */
-function atualizarParametros() {
-  if (!TRI.params.length) estimarTRI();
-  if (!TRI.params.length) { toastWarn('Sem dados.'); return; }
-
-  const aMedia = TRI.params.reduce(function(s,p){ return s+p.a; }, 0) / TRI.params.length;
-  const bMedia = TRI.params.reduce(function(s,p){ return s+p.b; }, 0) / TRI.params.length;
-  const cMedia = TRI.params.reduce(function(s,p){ return s+p.c; }, 0) / TRI.params.length;
-
-  const kpiHtml = [
-    { label: 'Itens', valor: TRI.params.length, cor: '#6366f1', icon: 'bi-list-ol' },
-    { label: 'a médio', valor: aMedia.toFixed(2), cor: '#7c3aed', icon: 'bi-graph-up' },
-    { label: 'b médio', valor: bMedia.toFixed(2), cor: '#f59e0b', icon: 'bi-sliders' },
-    { label: 'c médio', valor: cMedia.toFixed(2), cor: '#ec4899', icon: 'bi-dice-3' },
-    { label: 'Info. Máx. TIC', valor: TRI.maxInfo.toFixed(2), cor: '#06b6d4', icon: 'bi-bullseye' },
-    { label: 'Confiabilidade', valor: TRI.reliability.toFixed(2), cor: '#10b981', icon: 'bi-shield-check' }
-  ].map(function(k){ return '<div class="stat-card" style="border-left-color:' + k.cor + '"><small><i class="bi ' + k.icon + '"></i> ' + k.label + '</small><h3>' + k.valor + '</h3></div>'; }).join('');
-  document.getElementById('kpiParametros').innerHTML = kpiHtml;
-
-  const grid = document.getElementById('gridCCI'); grid.innerHTML = '';
-  TRI.params.forEach(function(p, i) {
-    const cor = p.a >= 1.0 ? '#10b981' : p.a >= 0.5 ? '#f59e0b' : '#ef4444';
-    const card = document.createElement('div'); card.className = 'param-card';
-    card.innerHTML = '<div class="param-card-head"><span class="badge bg-dark">Q' + (i+1) + '</span><span class="badge" style="background:' + cor + ';color:#fff">a=' + p.a.toFixed(2) + '</span><div class="param-card-actions"><button class="param-mini-btn" onclick="baixarGrafico(\'miniCCI_' + i + '\',\'png\')" title="PNG"><i class="bi bi-filetype-png"></i></button><button class="param-mini-btn" onclick="ampliarCCIItem(' + i + ')" title="Ampliar"><i class="bi bi-search"></i></button></div></div>' +
-      '<div class="param-card-mini"><canvas id="miniCCI_' + i + '"></canvas></div>' +
-      '<button class="btn-tool w-100 mt-2" onclick="abrirModalParametro(' + i + ')" style="font-size:.75rem"><i class="bi bi-info-circle"></i> Comparar c/ literatura</button>';
-    grid.appendChild(card);
-
-    const thetas = []; const probs = [];
-    for (let t = -3; t <= 3; t += 0.2) { thetas.push(t.toFixed(1)); probs.push(parseFloat(triP(t, p.a, p.b, p.c).toFixed(3))); }
-    const ctx = document.getElementById('miniCCI_' + i).getContext('2d');
-    if (charts['miniCCI_' + i]) charts['miniCCI_' + i].destroy();
-    charts['miniCCI_' + i] = new Chart(ctx, { type: 'line', data: { labels: thetas, datasets: [{ data: probs, borderColor: '#4f46e5', backgroundColor: 'rgba(79,70,229,.12)', tension: 0.3, fill: true, pointRadius: 0, borderWidth: 1.8 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, datalabels: { display: false } }, scales: { x: { display: false }, y: { display: false, min: 0, max: 1 } } } });
-  });
-
-  const tbody = document.querySelector('#tabelaParametros tbody');
-  tbody.innerHTML = TRI.params.map(function(p, i) { return '<tr><td class="fw-bold">Q' + (i+1) + '</td><td><span class="badge bg-dark">' + escapeHtml(p.gab) + '</span></td><td><span class="badge bg-info text-dark">' + escapeHtml(p.descritor) + '</span></td><td>' + p.a.toFixed(2) + '</td><td>' + p.b.toFixed(2) + '</td><td>' + p.c.toFixed(2) + '</td><td>' + (p.p*100).toFixed(1) + '%</td><td>' + p.n + '</td><td><button class="btn-tool" onclick="abrirModalParametro(' + i + ')" style="font-size:.78rem"><i class="bi bi-info-circle"></i> Comparar</button></td></tr>'; }).join('');
-}
-
-function classificarParametros(p) {
-  let classA, corA, refA;
-  if (p.a < 0.5) { classA = 'Baixa discriminação'; corA = '#ef4444'; refA = 'Literatura: a ≥ 0,70 recomendável'; }
-  else if (p.a < 1.0) { classA = 'Moderada'; corA = '#f59e0b'; refA = 'Literatura: 0,70 ≤ a < 1,00'; }
-  else if (p.a < 1.5) { classA = 'Boa'; corA = '#10b981'; refA = 'Literatura: 1,00 ≤ a < 1,50 ideal'; }
-  else { classA = 'Muito alta'; corA = '#059669'; refA = 'Literatura: a ≥ 1,50 excelente'; }
-
-  let classB, corB, refB;
-  if (p.b < -1) { classB = 'Muito fácil'; corB = '#06b6d4'; refB = 'Literatura: b < −1,00'; }
-  else if (p.b < -0.3) { classB = 'Fácil'; corB = '#22c55e'; refB = 'Literatura: −1,00 ≤ b < −0,30'; }
-  else if (p.b <= 0.3) { classB = 'Média'; corB = '#f59e0b'; refB = 'Literatura: −0,30 ≤ b ≤ 0,30 ideal'; }
-  else if (p.b <= 1) { classB = 'Difícil'; corB = '#f97316'; refB = 'Literatura: 0,30 < b ≤ 1,00'; }
-  else { classB = 'Muito difícil'; corB = '#dc2626'; refB = 'Literatura: b > 1,00'; }
-
-  let classC, corC, refC;
-  if (p.c < 0.15) { classC = 'Baixa adivinhação'; corC = '#22c55e'; refC = 'Literatura: c < 0,15'; }
-  else if (p.c <= 0.25) { classC = 'Padrão (4 alt.)'; corC = '#10b981'; refC = 'Literatura: c ≈ 0,25 ideal'; }
-  else { classC = 'Alta — revisar item'; corC = '#ef4444'; refC = 'Literatura: c > 0,25 problemático'; }
-  return { classA, corA, refA, classB, corB, refB, classC, corC, refC };
-}
-
-function abrirModalParametro(idx) {
-  const p = TRI.params[idx]; if (!p) return;
-  const cls = classificarParametros(p);
-  const canvasId = 'modalCCI_' + Date.now();
-  Swal.fire({
-    title: 'Q' + (idx + 1) + ' — ' + escapeHtml(p.descritor),
-    html: '<div style="text-align:left">' +
-      '<p class="small text-muted mb-2">' + escapeHtml(p.descricao || '') + '</p>' +
-      '<div style="position:relative;height:200px;margin-bottom:12px"><canvas id="' + canvasId + '"></canvas></div>' +
-      '<div class="row g-2 mb-2">' +
-      '<div class="col-md-4"><div class="p-2 rounded" style="background:' + cls.corA + '22;border-left:4px solid ' + cls.corA + '"><small style="font-size:.75rem"><b>a</b> = ' + p.a.toFixed(2) + '</small><div style="font-size:.8rem;color:' + cls.corA + ';font-weight:700">' + cls.classA + '</div><div style="font-size:.7rem;color:#64748b">' + cls.refA + '</div></div></div>' +
-      '<div class="col-md-4"><div class="p-2 rounded" style="background:' + cls.corB + '22;border-left:4px solid ' + cls.corB + '"><small style="font-size:.75rem"><b>b</b> = ' + p.b.toFixed(2) + '</small><div style="font-size:.8rem;color:' + cls.corB + ';font-weight:700">' + cls.classB + '</div><div style="font-size:.7rem;color:#64748b">' + cls.refB + '</div></div></div>' +
-      '<div class="col-md-4"><div class="p-2 rounded" style="background:' + cls.corC + '22;border-left:4px solid ' + cls.corC + '"><small style="font-size:.75rem"><b>c</b> = ' + p.c.toFixed(2) + '</small><div style="font-size:.8rem;color:' + cls.corC + ';font-weight:700">' + cls.classC + '</div><div style="font-size:.7rem;color:#64748b">' + cls.refC + '</div></div></div>' +
-      '</div>' +
-      '<table class="table table-sm mt-2" style="font-size:.85rem"><tbody><tr><th style="text-align:left">Proporção de acerto (p)</th><td><b>' + (p.p*100).toFixed(1) + '%</b></td></tr><tr><th style="text-align:left">N válido</th><td>' + p.n + '</td></tr><tr><th style="text-align:left">Gabarito</th><td><b>' + escapeHtml(p.gab) + '</b></td></tr></tbody></table>' +
-      '</div>',
-    width: 680, confirmButtonText: 'Fechar',
-    didOpen: function() {
-      const ctx = document.getElementById(canvasId).getContext('2d');
-      const thetas = []; const probs = [];
-      for (let t = -3; t <= 3; t += 0.15) { thetas.push(t.toFixed(1)); probs.push(parseFloat(triP(t, p.a, p.b, p.c).toFixed(3))); }
-      new Chart(ctx, { type: 'line', data: { labels: thetas, datasets: [{ label: 'CCI', data: probs, borderColor: '#4f46e5', backgroundColor: 'rgba(79,70,229,.12)', tension: 0.3, fill: true, pointRadius: 0, borderWidth: 2, datalabels: { display: true, anchor: 'end', align: 'top', font: { size: 9 }, color: '#4f46e5', formatter: function(v, ctx) { return ctx.dataIndex % 5 === 0 ? v.toFixed(2) : ''; } } }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { font: { size: 10 }, maxTicksLimit: 8 } }, y: { min: 0, max: 1, ticks: { font: { size: 10 } } } } } });
-    }
-  });
-}
-
-function ampliarCCIItem(idx) {
-  const p = TRI.params[idx]; if (!p) return;
-  const canvasId = 'zoomCCI_' + Date.now();
-  Swal.fire({
-    title: 'Q' + (idx + 1) + ' — CCI ampliada',
-    html: '<div style="position:relative;height:420px"><canvas id="' + canvasId + '"></canvas></div><p class="small text-muted mt-2">a=' + p.a.toFixed(2) + ' · b=' + p.b.toFixed(2) + ' · c=' + p.c.toFixed(2) + ' · p=' + (p.p*100).toFixed(1) + '%</p>',
-    width: '85%', confirmButtonText: 'Fechar',
-    didOpen: function() {
-      const ctx = document.getElementById(canvasId).getContext('2d');
-      const thetas = []; const probs = [];
-      for (let t = -3; t <= 3; t += 0.1) { thetas.push(t.toFixed(1)); probs.push(parseFloat(triP(t, p.a, p.b, p.c).toFixed(3))); }
-      new Chart(ctx, { type: 'line', data: { labels: thetas, datasets: [{ label: 'CCI', data: probs, borderColor: '#4f46e5', backgroundColor: 'rgba(79,70,229,.12)', tension: 0.3, fill: true, pointRadius: 0, borderWidth: 2.5, datalabels: { display: true, anchor: 'end', align: 'top', font: { size: 10 }, color: '#4f46e5', formatter: function(v, ctx) { return ctx.dataIndex % 5 === 0 ? v.toFixed(2) : ''; } } }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { font: { size: 12 } } }, y: { min: 0, max: 1, ticks: { font: { size: 12 } } } } } });
-    }
-  });
-}
-
-/* ========== Download de gráficos (PNG/JPEG) ========== */
-function baixarGrafico(canvasId, formato) {
-  const canvas = document.getElementById(canvasId); if (!canvas) { toastWarn('Gráfico não encontrado: ' + canvasId); return; }
-  const mime = formato === 'jpeg' ? 'image/jpeg' : 'image/png';
-  const ext = formato === 'jpeg' ? 'jpg' : 'png';
-  try {
-    // Se for canvas do Chart.js, obter via toDataURL
-    const url = canvas.toDataURL(mime, 0.95);
-    if (!url || url.length < 100) { toastWarn('Gráfico ainda não renderizado.'); return; }
-    const a = document.createElement('a');
-    const info = getPDFHeaderInfo();
-    a.download = (info.nomeArquivo || 'grafico') + '_' + canvasId + '.' + ext;
-    a.href = url;
-    a.click();
-    toastOk('Download iniciado: ' + a.download);
-  } catch (e) {
-    toastErr('Erro ao baixar: ' + e.message);
-  }
-}
-
-function ampliarGrafico(canvasId) {
-  const canvas = document.getElementById(canvasId); if (!canvas) return;
-  const img = canvas.toDataURL('image/png', 1);
-  if (!img || img.length < 100) { toastWarn('Gráfico ainda não renderizado.'); return; }
-  Swal.fire({
-    title: 'Gráfico ampliado', imageUrl: img, imageWidth: '90%', imageHeight: 'auto', width: '90%',
-    showDenyButton: true, denyButtonText: '<i class="bi bi-download"></i> Baixar PNG', denyButtonColor: '#4f46e5',
-    confirmButtonText: 'Fechar',
-    preDeny: function() { baixarGrafico(canvasId, 'png'); return false; }
-  });
-}
-
-/* ========== PDFs ========== */
-function getPDFHeaderInfo() {
-  const f = filtrosAdmin;
-  const partes = [];
-  if (f.escola) partes.push(f.escola);
-  if (f.serie) partes.push(f.serie);
-  if (f.turma) partes.push('Turma ' + f.turma);
-  if (f.disciplina) partes.push(f.disciplina);
-  const isGeral = partes.length === 0;
-  const agora = new Date();
-  const dataHora = agora.toLocaleString('pt-BR');
-  const slug = function(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]/g,'_').toLowerCase(); };
-  const nomePartes = [];
-  if (f.escola) nomePartes.push(slug(f.escola));
-  if (f.serie) nomePartes.push(slug(f.serie));
-  if (f.turma) nomePartes.push(slug(f.turma));
-  if (f.disciplina) nomePartes.push(slug(f.disciplina));
-  return { partes, isGeral, tituloFiltros: isGeral ? 'Relatório Geral · Todas as escolas/turmas/componentes' : partes.join(' · '), dataHora, nomeArquivo: isGeral ? 'relatorio_geral' : nomePartes.join('_') };
-}
-
-function addPDFHeader(doc, titulo, subtitulo, dataHora) {
-  const W = doc.internal.pageSize.getWidth();
-  doc.setFillColor(241, 245, 249);
-  doc.rect(0, 0, W, 26, 'F');
-  doc.setDrawColor(203, 213, 225);
-  doc.setLineWidth(0.6);
-  doc.line(0, 26, W, 26);
-
-  doc.setTextColor(15, 23, 42);
-  doc.setFontSize(15);
-  doc.setFont(undefined, 'bold');
-  doc.text('Sistema de Avaliação Educacional', 14, 12);
-
-  doc.setFontSize(10);
-  doc.setFont(undefined, 'normal');
-  doc.setTextColor(51, 65, 85);
-  doc.text(subtitulo, 14, 20);
-
-  doc.setFontSize(17);
-  doc.setFont(undefined, 'bold');
-  doc.setTextColor(15, 23, 42);
-  doc.text(titulo, 14, 38);
-
-  doc.setFontSize(9);
-  doc.setFont(undefined, 'normal');
-  doc.setTextColor(71, 85, 105);
-  doc.text('Gerado em: ' + dataHora, 14, 45);
-
-  doc.setDrawColor(203, 213, 225);
-  doc.setLineWidth(0.5);
-  doc.line(14, 48, W - 14, 48);
-  return 54;
-}
-
-function coloredTableOptions(startY, extra) {
-  return Object.assign({
-    startY: startY,
-    theme: 'grid',
-    headStyles: { fillColor: [71, 85, 105], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 10, halign: 'center', valign: 'middle' },
-    bodyStyles: { fontSize: 10, textColor: [15, 23, 42] },
-    alternateRowStyles: { fillColor: [248, 250, 252] },
-    didParseCell: function(data) {
-      if (data.section !== 'body') return;
-      const raw = String(data.cell.raw || '').trim();
-      const m = raw.match(/^(\d+(?:[.,]\d+)?)\s*%$/);
-      if (m) {
-        const pct = parseFloat(m[1].replace(',', '.'));
-        if (pct >= 70) { data.cell.styles.fillColor = [187, 247, 208]; data.cell.styles.textColor = [6, 78, 59]; data.cell.styles.fontStyle = 'bold'; }
-        else if (pct >= 50) { data.cell.styles.fillColor = [254, 243, 199]; data.cell.styles.textColor = [146, 64, 14]; data.cell.styles.fontStyle = 'bold'; }
-        else { data.cell.styles.fillColor = [254, 202, 202]; data.cell.styles.textColor = [127, 29, 29]; data.cell.styles.fontStyle = 'bold'; }
-      }
-      if (raw === 'COMPLETO' || raw === 'Alta') { data.cell.styles.fillColor = [187, 247, 208]; data.cell.styles.textColor = [6, 78, 59]; data.cell.styles.fontStyle = 'bold'; }
-      if (raw === 'EM ANDAMENTO' || raw === 'Média') { data.cell.styles.fillColor = [254, 243, 199]; data.cell.styles.textColor = [146, 64, 14]; data.cell.styles.fontStyle = 'bold'; }
-      if (raw === 'Baixa' || raw === 'Muito Baixa') { data.cell.styles.fillColor = [254, 202, 202]; data.cell.styles.textColor = [127, 29, 29]; data.cell.styles.fontStyle = 'bold'; }
-    }
-  }, extra || {});
-}
-
-function addChartsToPDF(doc, chartIds, startY) {
-  const W = doc.internal.pageSize.getWidth();
-  const chartW = (W - 42) / 2; const chartH = 70;
-  let y = startY; let col = 0;
-  chartIds.forEach(function(id) {
-    const canvas = document.getElementById(id); if (!canvas) return;
-    try {
-      const img = canvas.toDataURL('image/png', 1);
-      if (!img || img.length < 100) return;
-      if (col === 0 && y + chartH > doc.internal.pageSize.getHeight() - 20) { doc.addPage(); y = 20; }
-      const x = 14 + col * (chartW + 8);
-      doc.addImage(img, 'PNG', x, y, chartW, chartH);
-      if (col === 1) { y += chartH + 8; col = 0; } else col = 1;
-    } catch (e) { console.warn('Erro gráfico:', id, e); }
-  });
-  if (col === 1) y += chartH + 8;
-  return y;
-}
-
-function exportarPDFEscola() {
-  const dados = getDadosFiltradosAdmin(); if (!dados.length) { toastWarn('Sem dados.'); return; }
-  const info = getPDFHeaderInfo(); const jsPDF = window.jspdf.jsPDF;
-  const doc = new jsPDF('landscape'); const y = addPDFHeader(doc, 'Relatório por Escola', info.tituloFiltros, info.dataHora);
-  const grupos = {}; const porEscola = {};
-  dados.forEach(function(r) { const c = contarAcertosRegistro(r); if (!grupos[r.Escola]) grupos[r.Escola] = { turmas: new Set(), qtd: 0, acertos: 0, total: 0 }; grupos[r.Escola].turmas.add(r.Turma + '|' + r.Serie); grupos[r.Escola].qtd++; grupos[r.Escola].acertos += c.acertosRegistro; grupos[r.Escola].total += c.maxQ; porEscola[r.Escola] = porEscola[r.Escola] || []; porEscola[r.Escola].push(r); });
-  const body = Object.entries(grupos).sort(function(a,b){ return a[0].localeCompare(b[0]); }).map(function(pair) { const e = pair[0], g = pair[1]; const pct = g.total ? Math.round((g.acertos / g.total) * 100) : 0; const prof = calcularProfMediaGrupo(porEscola[e]); return [e, g.turmas.size, g.qtd, g.acertos + '/' + g.total, (g.acertos/g.qtd).toFixed(1), pct + '%', prof !== null ? String(prof) : '—']; });
-  doc.autoTable(Object.assign({ head: [['Escola','Turmas','Alunos','Acertos/Itens','Média','% Acerto','Proficiência']], body: body }, coloredTableOptions(y)));
-  doc.save(info.nomeArquivo + '_escolas.pdf'); toastOk('PDF gerado: ' + info.nomeArquivo + '_escolas.pdf');
-}
-
-function exportarPDFTurma() {
-  const dados = getDadosFiltradosAdmin(); if (!dados.length) { toastWarn('Sem dados.'); return; }
-  const info = getPDFHeaderInfo(); const jsPDF = window.jspdf.jsPDF;
-  const doc = new jsPDF('landscape'); const y = addPDFHeader(doc, 'Relatório por Turma', info.tituloFiltros, info.dataHora);
-  const porTurma = window._porTurmaCache || {};
-  const filtroEscLocal = document.getElementById('filtroTurmaEscola').value;
-  let lista = (window._gruposTurmaCache || []).slice();
-  if (filtroEscLocal) lista = lista.filter(function(g){ return g.escola === filtroEscLocal; });
-  if (filtrosAdmin.escola) lista = lista.filter(function(g){ return g.escola === filtrosAdmin.escola; });
-  if (filtrosAdmin.turma) lista = lista.filter(function(g){ return g.turma === filtrosAdmin.turma; });
-  if (filtrosAdmin.serie) lista = lista.filter(function(g){ return g.serie === filtrosAdmin.serie; });
-  if (filtrosAdmin.disciplina) lista = lista.filter(function(g){ return g.disciplina === filtrosAdmin.disciplina; });
-  const body = lista.map(function(g) { const pct = g.totalPossivel ? Math.round((g.acertos / g.totalPossivel) * 100) : 0; const chave = g.escola + '|' + g.turma + '|' + g.serie + '|' + g.disciplina; const prof = porTurma[chave] ? calcularProfMediaGrupo(porTurma[chave]) : null; return [g.escola, g.turma, g.serie, g.disciplina, g.qtd, g.acertos + '/' + g.totalPossivel, (g.acertos/g.qtd).toFixed(1), pct + '%', prof !== null ? String(prof) : '—']; });
-  doc.autoTable(Object.assign({ head: [['Escola','Turma','Série','Disciplina','Alunos','Acertos/Itens','Média','%','Proficiência']], body: body }, coloredTableOptions(y)));
-  doc.save(info.nomeArquivo + '_turmas.pdf'); toastOk('PDF gerado!');
 }
 
 function exportarPDFQuestoes() {
-  const lista = window._relatorioQuestoesExport || []; if (!lista.length) { toastWarn('Sem dados.'); return; }
-  const info = getPDFHeaderInfo(); const jsPDF = window.jspdf.jsPDF;
-  const doc = new jsPDF('landscape'); const y = addPDFHeader(doc, 'Relatório por Questões', info.tituloFiltros, info.dataHora);
-  const body = lista.map(function(i) { return [i.questao, i.gab, i.descritor, i.descricao || '(sem descrição)', i.total, i.ausentes, i.a, i.b, i.c, i.d, i.acerto]; });
-  doc.autoTable(Object.assign({ head: [['Q','Gab','Descritor','Descrição completa','Resp.','Aus.','A','B','C','D','% Acerto']], body: body, columnStyles: { 3: { cellWidth: 85 } }, styles: { overflow: 'linebreak', fontSize: 9 } }, coloredTableOptions(y)));
-  doc.save(info.nomeArquivo + '_questoes.pdf'); toastOk('PDF gerado!');
+  const filtroQ = {
+    escola: document.getElementById('relQEscola').value,
+    turma: document.getElementById('relQTurma').value,
+    serie: document.getElementById('relQSerie').value,
+    disciplina: document.getElementById('relQDisciplina').value
+  };
+  const { resultado } = calcularPorQuestao(dadosGlobais, filtroQ);
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation:'landscape', unit:'mm', format:'a4' });
+  const y = montarCabecalhoPDF(doc, 'Relatório por Questões');
+  const body = resultado.map(function (r) {
+    return [r.questao, r.gabarito, r.descritor, (r.descricao || '').substring(0, 60), r.respondidas, r.ausentes, r.A, r.B, r.C, r.D, r.pct + '%'];
+  });
+  const maxPct = calcularMaxColuna(body, 10);
+  doc.autoTable({
+    startY: y,
+    head: [['Q','Gab','Descritor','Descrição','Resp','Aus','A','B','C','D','% Acerto']],
+    body: body,
+    styles: { fontSize: 7, cellPadding: 1, textColor: [30,41,59] },
+    headStyles: { fillColor: [71,85,105], textColor: 255, fontStyle: 'bold' },
+    alternateRowStyles: { fillColor: [248,250,252] },
+    columnStyles: { 3: { cellWidth: 70 } },
+    didParseCell: function (data) {
+      if (data.section === 'body' && data.column.index === 10) {
+        const n = parseFloat(String(data.cell.raw).replace('%', ''));
+        if (!isNaN(n) && n >= maxPct * 0.95) {
+          data.cell.styles.fillColor = [220, 252, 231];
+          data.cell.styles.fontStyle = 'bold';
+          data.cell.styles.textColor = [6, 78, 59];
+        }
+      }
+    }
+  });
+  rodapePDF(doc);
+  doc.save('relatorio_questoes_' + new Date().toISOString().slice(0, 10) + '.pdf');
+  toastOk('PDF questões gerado.');
 }
 
-function exportarPDFGraficos() {
-  const dados = getDadosFiltradosAdmin(); if (!dados.length) { toastWarn('Sem dados.'); return; }
-  const info = getPDFHeaderInfo(); const jsPDF = window.jspdf.jsPDF;
-  const doc = new jsPDF('landscape'); let y = addPDFHeader(doc, 'Relatório de Gráficos', info.tituloFiltros, info.dataHora);
-  doc.setFontSize(11); doc.setFont(undefined, 'bold'); doc.setTextColor(15, 23, 42);
-  doc.text('Indicadores gerais', 14, y); y += 6;
-  const escolas = new Set(dados.map(function(r){ return r.Escola; })).size;
-  const turmas = new Set(dados.map(function(r){ return r.Escola + '|' + r.Turma; })).size;
-  const total = dados.length;
-  let somaA = 0, somaQ = 0;
-  dados.forEach(function(r) { const c = contarAcertosRegistro(r); somaA += c.acertosRegistro; somaQ += c.maxQ; });
-  const pctG = somaQ ? Math.round((somaA/somaQ)*100) : 0;
-  doc.autoTable(Object.assign({ head: [['Escolas','Turmas','Alunos','% Geral']], body: [[escolas, turmas, total, pctG + '%']] }, coloredTableOptions(y)));
-  y = doc.lastAutoTable.finalY + 10;
-  y = addChartsToPDF(doc, ['chartEscolas', 'chartPizza', 'chartDescritores', 'chartStacked', 'chartRespostasPorQuestao'], y);
-  doc.save(info.nomeArquivo + '_graficos.pdf'); toastOk('PDF gerado!');
+/* ================== GRÁFICOS DO PAINEL ================== */
+function destruirChart(id) { if (charts[id]) { charts[id].destroy(); delete charts[id]; } }
+
+function atualizarGerenciamentoCompleto() {
+  const dados = getDadosFiltradosAdmin();
+  // KPIs
+  document.getElementById('gerEscolas').textContent = new Set(dados.map(function (r) { return r.Escola; }).filter(Boolean)).size;
+  document.getElementById('gerTurmas').textContent = new Set(dados.map(function (r) { return (r.Escola || '') + '|' + (r.Turma || ''); })).size;
+  document.getElementById('gerEnviados').textContent = dados.length;
+  const totalAcertos = dados.reduce(function (s, r) { return s + (parseInt(r.Acertos || r.Total_Acertos || 0, 10) || 0); }, 0);
+  const totalItens = dados.reduce(function (s, r) { return s + getTotalQuestoes(r.Serie, r.Disciplina); }, 0);
+  const pctGeral = totalItens > 0 ? (totalAcertos / totalItens) * 100 : 0;
+  document.getElementById('gerMediaGlobal').textContent = pctGeral.toFixed(1) + '%';
+
+  // Por Escola
+  const rowsEscola = calcularPorEscola(dados);
+  const tbEsc = document.querySelector('#tabelaRelatorioEscola tbody');
+  if (tbEsc) {
+    tbEsc.innerHTML = '';
+    rowsEscola.forEach(function (r) {
+      const pct = parseFloat(r.pct);
+      const cls = pct >= 70 ? 'style="background:#dcfce7;font-weight:700;color:#065f46"' : (pct < 50 ? 'style="background:#fee2e2;color:#7f1d1d"' : '');
+      tbEsc.innerHTML += '<tr><td>' + escapeHtml(r.escola) + '</td><td class="text-center">' + r.turmas + '</td><td class="text-center">' + r.alunos + '</td><td class="text-center">' + r.acertos + '/' + r.itens + '</td><td class="text-center">' + r.media + '</td><td class="text-center"' + cls + '>' + r.pct + '%</td><td class="text-center">' + r.prof + '</td></tr>';
+    });
+  }
+
+  // Por Turma
+  const rowsTurma = calcularPorTurma(dados);
+  window.__rowsTurma = rowsTurma;
+  filtrarTabelaTurma();
+
+  // Gráficos
+  renderChartEscolas(rowsEscola);
+  renderChartPizza(totalAcertos, totalItens - totalAcertos);
+  renderChartDescritores(dados);
+  renderChartStacked(dados);
+  renderChartRespostasPorQuestao(dados);
+}
+
+function filtrarTabelaTurma() {
+  const rows = window.__rowsTurma || [];
+  const filtro = document.getElementById('filtroTurmaEscola') ? document.getElementById('filtroTurmaEscola').value : '';
+  const filtradas = filtro ? rows.filter(function (r) { return r.escola === filtro; }) : rows;
+  const tb = document.querySelector('#tabelaRelatorioTurma tbody');
+  if (!tb) return;
+  tb.innerHTML = '';
+  filtradas.forEach(function (r) {
+    const pct = parseFloat(r.pct);
+    const cls = pct >= 70 ? 'style="background:#dcfce7;font-weight:700;color:#065f46"' : (pct < 50 ? 'style="background:#fee2e2;color:#7f1d1d"' : '');
+    tb.innerHTML += '<tr><td>' + escapeHtml(r.escola) + '</td><td class="text-center">' + escapeHtml(r.turma) + '</td><td class="text-center">' + escapeHtml(r.serie) + '</td><td class="text-center">' + escapeHtml(r.disciplina) + '</td><td class="text-center">' + r.alunos + '</td><td class="text-center">' + r.acertos + '</td><td class="text-center">' + r.media + '</td><td class="text-center"' + cls + '>' + r.pct + '%</td><td class="text-center">' + r.prof + '</td></tr>';
+  });
+}
+
+function renderChartEscolas(rows) {
+  destruirChart('chartEscolas');
+  const ctx = document.getElementById('chartEscolas'); if (!ctx) return;
+  const top = rows.slice(0, 12);
+  charts['chartEscolas'] = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: top.map(function (r) { return r.escola.length > 22 ? r.escola.substring(0, 22) + '…' : r.escola; }),
+      datasets: [{ label: '% acerto', data: top.map(function (r) { return parseFloat(r.pct); }), backgroundColor: '#4f46e5', borderRadius: 6 }]
+    },
+    options: { indexAxis:'y', responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false }, datalabels:{ anchor:'end', align:'end', formatter: function (v) { return v.toFixed(1) + '%'; }, font:{ size:11, weight:'bold' } } }, scales:{ x:{ beginAtZero:true, max:100 } } }
+  });
+}
+
+function renderChartPizza(acertos, erros) {
+  destruirChart('chartPizza');
+  const ctx = document.getElementById('chartPizza'); if (!ctx) return;
+  charts['chartPizza'] = new Chart(ctx, {
+    type: 'doughnut',
+    data: { labels:['Acertos','Erros'], datasets:[{ data:[acertos, Math.max(0, erros)], backgroundColor:['#10b981','#ef4444'], borderWidth:2, borderColor:'#fff' }] },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom' }, datalabels:{ color:'#fff', font:{ weight:'bold', size:12 }, formatter: function (v, c) { const t = c.dataset.data.reduce(function (s, n) { return s + n; }, 0); return t ? Math.round(v/t*100) + '%' : '0%'; } } } }
+  });
+}
+
+function renderChartDescritores(dados) {
+  destruirChart('chartDescritores');
+  const ctx = document.getElementById('chartDescritores'); if (!ctx) return;
+  const mapa = {};
+  dados.forEach(function (r) {
+    const totalQ = getTotalQuestoes(r.Serie, r.Disciplina);
+    for (let q = 1; q <= totalQ; q++) {
+      const orig = parseInt(r['OriginalQ' + q], 10);
+      if (isNaN(orig) || orig < 1) continue;
+      const aval = avaliarRespostaItem(String(orig), 'Q' + q, r.Serie, r.Disciplina);
+      const gabMap = getGabaritoAtivo(r.Serie, r.Disciplina);
+      const desc = gabMap['Q' + q] ? (gabMap['Q' + q].descritor || '—') : '—';
+      if (!mapa[desc]) mapa[desc] = { ok: 0, total: 0 };
+      mapa[desc].total++;
+      if (aval && aval.acertou) mapa[desc].ok++;
+    }
+  });
+  const labels = Object.keys(mapa);
+  const valores = labels.map(function (k) { return mapa[k].total ? (mapa[k].ok / mapa[k].total) * 100 : 0; });
+  charts['chartDescritores'] = new Chart(ctx, {
+    type:'bar',
+    data:{ labels: labels, datasets:[{ label:'% acerto', data: valores, backgroundColor:'#06b6d4', borderRadius:6 }] },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false }, datalabels:{ anchor:'end', align:'top', formatter: function (v) { return v.toFixed(1) + '%'; }, font:{ size:10 } } }, scales:{ y:{ beginAtZero:true, max:100 } } }
+  });
+}
+
+function renderChartStacked(dados) {
+  destruirChart('chartStacked');
+  const ctx = document.getElementById('chartStacked'); if (!ctx) return;
+  const qtdPorSerie = {};
+  dados.forEach(function (r) { const k = (r.Serie || '') + '|' + (r.Disciplina || ''); qtdPorSerie[k] = getTotalQuestoes(r.Serie, r.Disciplina); });
+  const maxQ = Math.max.apply(null, Object.values(qtdPorSerie).concat([0])) || 0;
+  const labels = [], acertos = [], erros = [];
+  for (let q = 1; q <= maxQ; q++) {
+    let a = 0, e = 0;
+    dados.forEach(function (r) {
+      const totalQ = getTotalQuestoes(r.Serie, r.Disciplina);
+      if (q > totalQ) return;
+      const orig = parseInt(r['OriginalQ' + q], 10);
+      if (isNaN(orig) || orig < 1) return;
+      const aval = avaliarRespostaItem(String(orig), 'Q' + q, r.Serie, r.Disciplina);
+      if (aval && aval.acertou) a++; else e++;
+    });
+    const tot = a + e;
+    labels.push('Q' + q);
+    acertos.push(tot ? (a / tot) * 100 : 0);
+    erros.push(tot ? (e / tot) * 100 : 0);
+  }
+  charts['chartStacked'] = new Chart(ctx, {
+    type:'bar',
+    data:{ labels: labels, datasets:[{ label:'Acertos %', data: acertos, backgroundColor:'#10b981' }, { label:'Erros %', data: erros, backgroundColor:'#ef4444' }] },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom' }, datalabels:{ display:false } }, scales:{ x:{ stacked:true }, y:{ stacked:true, beginAtZero:true, max:100 } } }
+  });
+}
+
+function renderChartRespostasPorQuestao(dados) {
+  destruirChart('chartRespostasPorQuestao');
+  const ctx = document.getElementById('chartRespostasPorQuestao'); if (!ctx) return;
+  const qtdPorSerie = {};
+  dados.forEach(function (r) { const k = (r.Serie || '') + '|' + (r.Disciplina || ''); qtdPorSerie[k] = getTotalQuestoes(r.Serie, r.Disciplina); });
+  const maxQ = Math.max.apply(null, Object.values(qtdPorSerie).concat([0])) || 0;
+  const labels = [], A = [], B = [], C = [], D = [];
+  for (let q = 1; q <= maxQ; q++) {
+    let a = 0, b = 0, c = 0, d = 0;
+    dados.forEach(function (r) {
+      const totalQ = getTotalQuestoes(r.Serie, r.Disciplina);
+      if (q > totalQ) return;
+      const orig = parseInt(r['OriginalQ' + q], 10);
+      if (isNaN(orig) || orig < 1 || orig > 4) return;
+      if (orig === 1) a++; else if (orig === 2) b++; else if (orig === 3) c++; else if (orig === 4) d++;
+    });
+    labels.push('Q' + q);
+    A.push(a); B.push(b); C.push(c); D.push(d);
+  }
+  charts['chartRespostasPorQuestao'] = new Chart(ctx, {
+    type:'bar',
+    data:{ labels: labels, datasets:[
+      { label:'A', data:A, backgroundColor:'#4f46e5' },
+      { label:'B', data:B, backgroundColor:'#06b6d4' },
+      { label:'C', data:C, backgroundColor:'#f59e0b' },
+      { label:'D', data:D, backgroundColor:'#8b5cf6' }
+    ] },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom' }, datalabels:{ display:false } }, scales:{ x:{ stacked:true }, y:{ stacked:true, beginAtZero:true } } }
+  });
+}
+
+/* ================== TRI 3PL ================== */
+function prob3PL(p, theta) {
+  // P(θ) = c + (1-c) / (1 + exp(-a(θ-b)))
+  const expo = -p.a * (theta - p.b);
+  const e = expo > 30 ? Math.exp(30) : (expo < -30 ? Math.exp(-30) : Math.exp(expo));
+  return p.c + (1 - p.c) / (1 + e);
+}
+
+function infoItem3PL(p, theta) {
+  const P = prob3PL(p, theta);
+  if (P <= p.c + 1e-9) return 0;
+  const ratio = (P - p.c) / (1 - p.c);
+  return (p.a * p.a) * ((1 - P) / P) * ratio * ratio;
+}
+
+function estimarParametrosItem(matriz) {
+  const nAlunos = matriz.length;
+  const nItens = nAlunos > 0 ? matriz[0].length : 0;
+  if (nAlunos === 0 || nItens === 0) return [];
+  const total = matriz.map(function (r) { return r.reduce(function (a, b) { return a + b; }, 0); });
+  const params = [];
+  for (let j = 0; j < nItens; j++) {
+    let corretos = 0;
+    for (let i = 0; i < nAlunos; i++) corretos += matriz[i][j];
+    const p = nAlunos > 0 ? corretos / nAlunos : 0.5;
+    const pAdj = Math.max(0.01, Math.min(0.99, p));
+    // b: logit da proporção (ajustado por c)
+    const c = 0.2;
+    const pSemC = Math.max(0.01, Math.min(0.99, (pAdj - c) / (1 - c)));
+    const b = -Math.log(pSemC / (1 - pSemC));
+    // a: correlação bisserial (rest score)
+    let sumXY = 0, sumX = 0, sumY = 0, sumX2 = 0, sumY2 = 0;
+    for (let i = 0; i < nAlunos; i++) {
+      const x = matriz[i][j];
+      const y = total[i] - x;
+      sumXY += x * y; sumX += x; sumY += y; sumX2 += x * x; sumY2 += y * y;
+    }
+    const n = nAlunos;
+    const num = n * sumXY - sumX * sumY;
+    const den = Math.sqrt(Math.max(1e-12, (n * sumX2 - sumX * sumX) * (n * sumY2 - sumY * sumY)));
+    const r = den > 0 ? num / den : 0;
+    const a = Math.max(0.4, Math.min(3.5, 0.5 + r * 2.5));
+    params.push({ a: a, b: b, c: c, p: p, n: nAlunos });
+  }
+  return params;
+}
+
+function estimarThetaEAP(respostas, params) {
+  const grid = [];
+  for (let t = -4; t <= 4.0001; t += 0.1) grid.push(t);
+  const L = grid.map(function (t) {
+    let logL = 0;
+    for (let j = 0; j < respostas.length; j++) {
+      const P = prob3PL(params[j], t);
+      logL += respostas[j] ? Math.log(Math.max(1e-10, P)) : Math.log(Math.max(1e-10, 1 - P));
+    }
+    logL += -0.5 * t * t; // prior N(0,1)
+    return Math.exp(logL);
+  });
+  const sumL = L.reduce(function (a, b) { return a + b; }, 0);
+  if (sumL === 0) return { theta: 0, se: 1 };
+  const eap = L.reduce(function (s, l, i) { return s + l * grid[i]; }, 0) / sumL;
+  const varEap = L.reduce(function (s, l, i) { return s + l * Math.pow(grid[i] - eap, 2); }, 0) / sumL;
+  return { theta: eap, se: Math.sqrt(varEap) };
+}
+
+function calcularTRI(dadosFiltrados) {
+  const f = filtrosAdmin;
+  // Determina o totalQ do filtro (se todos têm mesmo serie/disciplina)
+  const serieDeterminada = f.serie || (dadosFiltrados.length > 0 ? dadosFiltrados[0].Serie : '');
+  const discDeterminada = f.disciplina || (dadosFiltrados.length > 0 ? dadosFiltrados[0].Disciplina : '');
+  const totalQ = getTotalQuestoes(serieDeterminada, discDeterminada);
+  const gabMap = getGabaritoAtivo(serieDeterminada, discDeterminada);
+  if (!dadosFiltrados.length) return { params: [], alunos: [], maxQ: totalQ, gabMap: gabMap, reliability: 0, meanSE: 0, maxInfo: 0 };
+  // Matriz de respostas binárias
+  const matriz = [];
+  dadosFiltrados.forEach(function (r) {
+    const linha = [];
+    for (let q = 1; q <= totalQ; q++) {
+      const orig = parseInt(r['OriginalQ' + q], 10);
+      if (!isNaN(orig) && orig >= 1 && orig <= 4) {
+        const aval = avaliarRespostaItem(String(orig), 'Q' + q, serieDeterminada, discDeterminada);
+        linha.push(aval && aval.acertou ? 1 : 0);
+      } else {
+        linha.push(0);
+      }
+    }
+    matriz.push(linha);
+  });
+  const params = estimarParametrosItem(matriz);
+  const alunos = [];
+  const thetas = [];
+  for (let i = 0; i < matriz.length; i++) {
+    const eap = estimarThetaEAP(matriz[i], params);
+    thetas.push(eap.theta);
+    const acertos = matriz[i].reduce(function (a, b) { return a + b; }, 0);
+    const prof = thetaToProf(eap.theta);
+    let faixa = 'Baixo';
+    if (prof >= 325) faixa = 'Avançado';
+    else if (prof >= 275) faixa = 'Adequado';
+    else if (prof >= 225) faixa = 'Básico';
+    alunos.push({ aluno: r_nome(dadosFiltrados[i], i), escola: dadosFiltrados[i].Escola, turma: dadosFiltrados[i].Turma, acertos: acertos, theta: eap.theta, se: eap.se, prof: prof, faixa: faixa, respostas: matriz[i] });
+  }
+  // Max info
+  let maxInfo = 0;
+  for (let t = -4; t <= 4.0001; t += 0.1) {
+    let info = 0;
+    params.forEach(function (p) { info += infoItem3PL(p, t); });
+    if (info > maxInfo) maxInfo = info;
+  }
+  // Reliability = 1 - mean(SE²)/var(theta)
+  const meanSE2 = alunos.reduce(function (s, a) { return s + a.se * a.se; }, 0) / alunos.length;
+  const meanTheta = thetas.reduce(function (a, b) { return a + b; }, 0) / thetas.length;
+  const varTheta = thetas.reduce(function (s, t) { return s + Math.pow(t - meanTheta, 2); }, 0) / thetas.length;
+  const reliability = varTheta > 0 ? Math.max(0, 1 - meanSE2 / varTheta) : 0;
+  const meanSE = Math.sqrt(meanSE2);
+  return { params: params, alunos: alunos, maxQ: totalQ, gabMap: gabMap, reliability: reliability, meanSE: meanSE, maxInfo: maxInfo, thetas: thetas, meanTheta: meanTheta };
+}
+
+function r_nome(r, i) { return 'Estudante ' + (parseInt(r.Estudante, 10) || (i + 1)); }
+
+function atualizarTRI() {
+  const dados = getDadosFiltradosAdmin();
+  TRI = calcularTRI(dados);
+  document.getElementById('triItens').textContent = TRI.params.length;
+  if (TRI.params.length === 0) {
+    ['triAMedia','triBMedia','triThetaMedia','triProfMedia','triMaxInfo','triReliability','triMSE'].forEach(function (id) { const el = document.getElementById(id); if (el) el.textContent = '—'; });
+    ['tabelaTRI','tabelaProficiencias'].forEach(function (tid) { const tb = document.querySelector('#' + tid + ' tbody'); if (tb) tb.innerHTML = '<tr><td colspan="10" class="text-center text-muted py-3">Sem dados para o filtro.</td></tr>'; });
+    renderTRI_charts();
+    return;
+  }
+  const meanA = TRI.params.reduce(function (s, p) { return s + p.a; }, 0) / TRI.params.length;
+  const meanB = TRI.params.reduce(function (s, p) { return s + p.b; }, 0) / TRI.params.length;
+  const meanTheta = TRI.thetas.reduce(function (a, b) { return a + b; }, 0) / TRI.thetas.length;
+  const meanProf = thetaToProf(meanTheta);
+  document.getElementById('triAMedia').textContent = meanA.toFixed(2);
+  document.getElementById('triBMedia').textContent = meanB.toFixed(2);
+  document.getElementById('triThetaMedia').textContent = meanTheta.toFixed(2);
+  document.getElementById('triProfMedia').textContent = meanProf;
+  document.getElementById('triMaxInfo').textContent = TRI.maxInfo.toFixed(2);
+  document.getElementById('triReliability').textContent = (TRI.reliability * 100).toFixed(1) + '%';
+  document.getElementById('triMSE').textContent = TRI.meanSE.toFixed(2);
+
+  // Tabela TRI
+  const tb = document.querySelector('#tabelaTRI tbody');
+  if (tb) {
+    tb.innerHTML = '';
+    TRI.params.forEach(function (p, idx) {
+      const gab = TRI.gabMap['Q' + (idx + 1)];
+      tb.innerHTML += '<tr><td>Q' + (idx + 1) + '</td><td>' + (gab ? gab.letra : '—') + '</td><td class="descritor-cell">' + (gab ? escapeHtml(gab.descritor || '—') : '—') + '</td><td>' + p.a.toFixed(2) + '</td><td>' + p.b.toFixed(2) + '</td><td>' + p.c.toFixed(2) + '</td><td>' + (p.p * 100).toFixed(1) + '</td><td>' + p.n + '</td></tr>';
+    });
+  }
+
+  // Tabela Proficiências
+  const tbP = document.querySelector('#tabelaProficiencias tbody');
+  if (tbP) {
+    tbP.innerHTML = '';
+    TRI.alunos.slice().sort(function (a, b) { return b.theta - a.theta; }).forEach(function (a) {
+      tbP.innerHTML += '<tr><td>' + escapeHtml(a.aluno) + '</td><td>' + escapeHtml(a.escola || '') + '</td><td>' + escapeHtml(a.turma || '') + '</td><td>' + a.acertos + '</td><td>' + a.theta.toFixed(2) + '</td><td><strong>' + a.prof + '</strong></td><td>' + a.faixa + '</td></tr>';
+    });
+  }
+
+  // Selects de item (CCI / CII)
+  const selCCI = document.getElementById('triSelectItemCCI'), selCII = document.getElementById('triSelectItemCII');
+  if (selCCI && selCII) {
+    const opts = TRI.params.map(function (_, i) { return '<option value="' + i + '">Q' + (i + 1) + '</option>'; }).join('');
+    const oldCCI = selCCI.value, oldCII = selCII.value;
+    selCCI.innerHTML = opts; selCII.innerHTML = opts;
+    if (oldCCI && parseInt(oldCCI) < TRI.params.length) selCCI.value = oldCCI;
+    if (oldCII && parseInt(oldCII) < TRI.params.length) selCII.value = oldCII;
+  }
+  renderTRI_CCI();
+  renderTRI_CII();
+  renderTRI_charts();
+}
+
+function renderTRI_CCI() {
+  const sel = document.getElementById('triSelectItemCCI'); if (!sel) return;
+  const idx = parseInt(sel.value, 10) || 0;
+  const p = TRI.params[idx]; if (!p) return;
+  destruirChart('chartCCI');
+  const ctx = document.getElementById('chartCCI'); if (!ctx) return;
+  const xs = [], ys = [];
+  for (let t = -4; t <= 4.0001; t += 0.1) { xs.push(t); ys.push(prob3PL(p, t)); }
+  charts['chartCCI'] = new Chart(ctx, {
+    type:'line',
+    data:{ labels: xs.map(function (x) { return x.toFixed(1); }), datasets:[{ label:'P(θ)', data: ys, borderColor:'#4f46e5', backgroundColor:'rgba(79,70,229,.1)', fill:true, tension:.35, pointRadius:0 }] },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom' }, datalabels:{ display:false }, title:{ display:true, text:'Item Q' + (idx + 1) + ' · a=' + p.a.toFixed(2) + ' b=' + p.b.toFixed(2) + ' c=' + p.c.toFixed(2) } }, scales:{ x:{ title:{ display:true, text:'θ' } }, y:{ min:0, max:1, title:{ display:true, text:'P(θ)' } } } }
+  });
+}
+
+function renderTRI_CII() {
+  const sel = document.getElementById('triSelectItemCII'); if (!sel) return;
+  const idx = parseInt(sel.value, 10) || 0;
+  const p = TRI.params[idx]; if (!p) return;
+  destruirChart('chartCII');
+  const ctx = document.getElementById('chartCII'); if (!ctx) return;
+  const xs = [], ys = [];
+  for (let t = -4; t <= 4.0001; t += 0.1) { xs.push(t); ys.push(infoItem3PL(p, t)); }
+  charts['chartCII'] = new Chart(ctx, {
+    type:'line',
+    data:{ labels: xs.map(function (x) { return x.toFixed(1); }), datasets:[{ label:'I(θ)', data: ys, borderColor:'#06b6d4', backgroundColor:'rgba(6,182,212,.15)', fill:true, tension:.35, pointRadius:0 }] },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom' }, datalabels:{ display:false }, title:{ display:true, text:'Item Q' + (idx + 1) + ' · a=' + p.a.toFixed(2) + ' b=' + p.b.toFixed(2) + ' c=' + p.c.toFixed(2) } }, scales:{ x:{ title:{ display:true, text:'θ' } }, y:{ beginAtZero:true, title:{ display:true, text:'I(θ)' } } } }
+  });
+}
+
+function renderTRI_charts() {
+  // TIC
+  destruirChart('chartTIC');
+  const ctxT = document.getElementById('chartTIC');
+  if (ctxT && TRI.params.length) {
+    const xs = [], ys = [];
+    for (let t = -4; t <= 4.0001; t += 0.1) {
+      xs.push(t);
+      let info = 0;
+      TRI.params.forEach(function (p) { info += infoItem3PL(p, t); });
+      ys.push(info);
+    }
+    charts['chartTIC'] = new Chart(ctxT, {
+      type:'line',
+      data:{ labels: xs.map(function (x) { return x.toFixed(1); }), datasets:[{ label:'TIC(θ)', data: ys, borderColor:'#10b981', backgroundColor:'rgba(16,185,129,.15)', fill:true, tension:.35, pointRadius:0 }] },
+      options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom' }, datalabels:{ display:false } }, scales:{ x:{ title:{ display:true, text:'θ' } }, y:{ beginAtZero:true } } }
+    });
+  }
+
+  // Histograma de theta
+  destruirChart('chartHistTheta');
+  const ctxH = document.getElementById('chartHistTheta');
+  if (ctxH && TRI.thetas && TRI.thetas.length) {
+    const bins = 15;
+    const minT = -4, maxT = 4;
+    const step = (maxT - minT) / bins;
+    const counts = new Array(bins).fill(0);
+    TRI.thetas.forEach(function (t) {
+      let b = Math.floor((t - minT) / step);
+      if (b < 0) b = 0; if (b >= bins) b = bins - 1;
+      counts[b]++;
+    });
+    const labels = [];
+    for (let i = 0; i < bins; i++) labels.push((minT + i * step).toFixed(1) + ' a ' + (minT + (i + 1) * step).toFixed(1));
+    charts['chartHistTheta'] = new Chart(ctxH, {
+      type:'bar',
+      data:{ labels: labels, datasets:[{ label:'Alunos', data: counts, backgroundColor:'#8b5cf6', borderRadius:4 }] },
+      options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false }, datalabels:{ anchor:'end', align:'top', font:{ size:10 } } }, scales:{ x:{ ticks:{ maxRotation:45, minRotation:45, font:{ size:8 } } }, y:{ beginAtZero:true } } }
+    });
+  }
+
+  // Curvas sobrepostas
+  destruirChart('chartCurvasItens');
+  const ctxS = document.getElementById('chartCurvasItens');
+  if (ctxS && TRI.params.length) {
+    const xs = [];
+    for (let t = -4; t <= 4.0001; t += 0.2) xs.push(t);
+    const paleta = ['#4f46e5','#06b6d4','#f59e0b','#10b981','#ef4444','#8b5cf6','#ec4899','#14b8a6','#f97316','#6366f1'];
+    const datasets = TRI.params.map(function (p, i) {
+      return { label:'Q' + (i + 1), data: xs.map(function (t) { return prob3PL(p, t); }), borderColor: paleta[i % paleta.length], backgroundColor: 'transparent', tension:.35, pointRadius:0, borderWidth:1.5 };
+    });
+    charts['chartCurvasItens'] = new Chart(ctxS, {
+      type:'line',
+      data:{ labels: xs.map(function (x) { return x.toFixed(1); }), datasets: datasets },
+      options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ boxWidth:12, font:{ size:10 } } }, datalabels:{ display:false } }, scales:{ x:{ title:{ display:true, text:'θ' } }, y:{ min:0, max:1 } } }
+    });
+  }
 }
 
 function exportarPDFTRI() {
-  if (!TRI.params.length) { toastWarn('Rode TRI primeiro.'); return; }
-  const info = getPDFHeaderInfo(); const jsPDF = window.jspdf.jsPDF;
-  const doc = new jsPDF('landscape'); let y = addPDFHeader(doc, 'Relatório TRI 3PL', info.tituloFiltros, info.dataHora);
-  const aM = TRI.params.reduce(function(s,p){ return s+p.a; }, 0) / TRI.params.length;
-  const bM = TRI.params.reduce(function(s,p){ return s+p.b; }, 0) / TRI.params.length;
-  const tM = TRI.alunos.length ? TRI.alunos.reduce(function(s,a){ return s+a.theta; }, 0) / TRI.alunos.length : 0;
-  const pM = thetaToProf(tM);
-  doc.autoTable(Object.assign({ head: [['Itens','a médio','b médio','θ médio','Prof. média','Confiabilidade']], body: [[TRI.params.length, aM.toFixed(2), bM.toFixed(2), tM.toFixed(2), pM + '/500', TRI.reliability.toFixed(2)]] }, coloredTableOptions(y)));
-  y = doc.lastAutoTable.finalY + 8;
-  doc.setFontSize(11); doc.setFont(undefined, 'bold'); doc.setTextColor(15, 23, 42); doc.text('Parâmetros por item', 14, y); y += 5;
-  const paramsBody = TRI.params.map(function(p, i) { return ['Q' + (i+1), p.gab, p.descritor, p.a.toFixed(2), p.b.toFixed(2), p.c.toFixed(2), (p.p*100).toFixed(1) + '%', p.n]; });
-  doc.autoTable(Object.assign({ head: [['Item','Gab','Descritor','a','b','c','p','N']], body: paramsBody }, coloredTableOptions(y)));
-  y = doc.lastAutoTable.finalY + 8;
-  y = addChartsToPDF(doc, ['chartCCI', 'chartCII', 'chartTIC', 'chartHistTheta'], y);
+  const dados = getDadosFiltradosAdmin();
+  TRI = calcularTRI(dados);
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation:'landscape', unit:'mm', format:'a4' });
+  const y = montarCabecalhoPDF(doc, 'Relatório TRI 3PL');
+  // KPIs
+  const meanA = TRI.params.length ? TRI.params.reduce(function (s, p) { return s + p.a; }, 0) / TRI.params.length : 0;
+  const meanB = TRI.params.length ? TRI.params.reduce(function (s, p) { return s + p.b; }, 0) / TRI.params.length : 0;
+  const meanTheta = TRI.thetas && TRI.thetas.length ? TRI.thetas.reduce(function (a, b) { return a + b; }, 0) / TRI.thetas.length : 0;
+  doc.setFontSize(9);
+  doc.setTextColor(50, 50, 50);
+  doc.text('Itens: ' + TRI.params.length + ' | a médio: ' + meanA.toFixed(2) + ' | b médio: ' + meanB.toFixed(2) + ' | θ médio: ' + meanTheta.toFixed(2) + ' | Prof. média: ' + thetaToProf(meanTheta) + ' | Confiabilidade: ' + (TRI.reliability * 100).toFixed(1) + '%', 14, y);
+  // Tabela de parâmetros
+  const bodyP = TRI.params.map(function (p, i) {
+    const gab = TRI.gabMap['Q' + (i + 1)];
+    return ['Q' + (i + 1), gab ? gab.letra : '—', (gab ? gab.descritor : '—') || '—', p.a.toFixed(2), p.b.toFixed(2), p.c.toFixed(2), (p.p * 100).toFixed(1) + '%', p.n];
+  });
+  doc.autoTable({
+    startY: y + 5,
+    head: [['Item','Gab','Descritor','a','b','c','p','N']],
+    body: bodyP,
+    styles: { fontSize: 7, cellPadding: 1, textColor: [30,41,59] },
+    headStyles: { fillColor: [71,85,105], textColor: 255, fontStyle: 'bold' },
+    alternateRowStyles: { fillColor: [248,250,252] }
+  });
+  // Tabela de proficiências (nova página)
   doc.addPage();
-  let y2 = addPDFHeader(doc, 'Proficiências por Aluno (EAP)', info.tituloFiltros, info.dataHora);
-  const profBody = TRI.alunos.map(function(a) { const faixa = a.theta < -1 ? 'Muito Baixa' : a.theta < 0 ? 'Baixa' : a.theta < 1 ? 'Média' : 'Alta'; return [a.r.Aluno || ('Estudante ' + a.r.Estudante || '?'), a.r.Escola || '', a.r.Turma || '', a.total + '/' + TRI.maxQ, a.theta.toFixed(2), a.prof + '/500', faixa]; });
-  doc.autoTable(Object.assign({ head: [['Aluno','Escola','Turma','Acertos','θ (logit)','Prof.','Faixa']], body: profBody }, coloredTableOptions(y2)));
-  doc.save(info.nomeArquivo + '_tri.pdf'); toastOk('PDF gerado!');
+  const y2 = montarCabecalhoPDF(doc, 'Proficiências por Aluno (EAP)');
+  const bodyA = TRI.alunos.slice().sort(function (a, b) { return b.theta - a.theta; }).map(function (a) {
+    return [a.aluno, (a.escola || '').substring(0, 30), a.turma, a.acertos, a.theta.toFixed(2), a.prof, a.faixa];
+  });
+  doc.autoTable({
+    startY: y2,
+    head: [['Aluno','Escola','Turma','Acertos','θ','Prof. SAEB','Faixa']],
+    body: bodyA,
+    styles: { fontSize: 7, cellPadding: 1, textColor: [30,41,59] },
+    headStyles: { fillColor: [71,85,105], textColor: 255, fontStyle: 'bold' },
+    alternateRowStyles: { fillColor: [248,250,252] },
+    didParseCell: function (data) {
+      if (data.section === 'body' && data.column.index === 5) {
+        const n = parseFloat(String(data.cell.raw));
+        if (!isNaN(n) && n >= 325) { data.cell.styles.fillColor = [220, 252, 231]; data.cell.styles.fontStyle = 'bold'; data.cell.styles.textColor = [6,78,59]; }
+      }
+    }
+  });
+  rodapePDF(doc);
+  doc.save('relatorio_tri_' + new Date().toISOString().slice(0, 10) + '.pdf');
+  toastOk('PDF TRI gerado.');
 }
 
-function exportarXLSX() {
-  const dados = getDadosFiltradosAdmin(); if (!dados.length) { toastWarn('Sem dados.'); return; }
-  const info = getPDFHeaderInfo();
-  const enriquecidos = dados.map(function(r) { const c = contarAcertosRegistro(r); return Object.assign({}, r, { Acertos: c.acertosRegistro, Total_Questoes: c.maxQ, Percentual: c.maxQ > 0 ? Math.round((c.acertosRegistro / c.maxQ) * 100) + '%' : '0%' }); });
-  const ws = XLSX.utils.json_to_sheet(enriquecidos); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Respostas');
-  XLSX.writeFile(wb, info.nomeArquivo + '.xlsx'); toastOk('XLSX gerado!');
+/* ================== PARÂMETROS (grid de CCIs) ================== */
+function classificarParametros(p) {
+  // Classificação simples baseada em literatura psicométrica
+  const classA = p.a >= 1.7 ? 'Muito Alta' : (p.a >= 1.2 ? 'Alta' : (p.a >= 0.7 ? 'Moderada' : 'Baixa'));
+  const classB = p.b <= -1 ? 'Fácil' : (p.b <= 0 ? 'Moderadamente Fácil' : (p.b <= 1 ? 'Moderadamente Difícil' : 'Difícil'));
+  const classC = p.c <= 0.15 ? 'Baixo' : (p.c <= 0.25 ? 'Moderado' : 'Alto');
+  return { a: classA, b: classB, c: classC };
 }
+
+function atualizarParametros() {
+  const dados = getDadosFiltradosAdmin();
+  TRI = calcularTRI(dados);
+  // KPIs
+  const kpi = document.getElementById('kpiParametros');
+  if (kpi) {
+    if (!TRI.params.length) {
+      kpi.innerHTML = '<div class="alert alert-light border m-0">Sem dados para o filtro.</div>';
+    } else {
+      const meanA = TRI.params.reduce(function (s, p) { return s + p.a; }, 0) / TRI.params.length;
+      const meanB = TRI.params.reduce(function (s, p) { return s + p.b; }, 0) / TRI.params.length;
+      const meanC = TRI.params.reduce(function (s, p) { return s + p.c; }, 0) / TRI.params.length;
+      const meanP = TRI.params.reduce(function (s, p) { return s + p.p; }, 0) / TRI.params.length;
+      kpi.innerHTML = '' +
+        '<div class="stat-card" style="border-left-color:#6366f1"><small>Itens</small><h3>' + TRI.params.length + '</h3></div>' +
+        '<div class="stat-card" style="border-left-color:#7c3aed"><small>a médio</small><h3>' + meanA.toFixed(2) + '</h3></div>' +
+        '<div class="stat-card" style="border-left-color:#f59e0b"><small>b médio</small><h3>' + meanB.toFixed(2) + '</h3></div>' +
+        '<div class="stat-card" style="border-left-color:#10b981"><small>c médio</small><h3>' + meanC.toFixed(2) + '</h3></div>' +
+        '<div class="stat-card" style="border-left-color:#06b6d4"><small>p médio</small><h3>' + (meanP * 100).toFixed(1) + '%</h3></div>' +
+        '<div class="stat-card" style="border-left-color:#ec4899"><small>Confiabilidade</small><h3>' + (TRI.reliability * 100).toFixed(1) + '%</h3></div>';
+    }
+  }
+  // Grid CCI
+  const grid = document.getElementById('gridCCI');
+  if (grid) {
+    grid.innerHTML = '';
+    TRI.params.forEach(function (p, idx) {
+      const card = document.createElement('div');
+      card.className = 'param-card';
+      const cls = classificarParametros(p);
+      const gab = TRI.gabMap['Q' + (idx + 1)];
+      card.innerHTML = '' +
+        '<div class="param-card-head">' +
+          '<span class="badge bg-primary">Q' + (idx + 1) + '</span>' +
+          '<span class="badge bg-secondary" title="Gabarito">' + (gab ? gab.letra : '—') + '</span>' +
+          '<div class="param-card-actions">' +
+            '<button class="param-mini-btn" onclick="ampliarParam(' + idx + ')" title="Ampliar"><i class="bi bi-search"></i></button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="small text-muted mb-2">a=' + p.a.toFixed(2) + ' (' + cls.a + ') · b=' + p.b.toFixed(2) + ' (' + cls.b + ') · c=' + p.c.toFixed(2) + ' (' + cls.c + ') · p=' + (p.p * 100).toFixed(1) + '%</div>' +
+        '<div class="param-card-mini"><canvas id="cci-mini-' + idx + '"></canvas></div>';
+      grid.appendChild(card);
+    });
+    // Desenhar CCIs mini
+    setTimeout(function () {
+      TRI.params.forEach(function (p, idx) {
+        const c = document.getElementById('cci-mini-' + idx);
+        if (!c) return;
+        const xs = [], ys = [];
+        for (let t = -4; t <= 4.0001; t += 0.2) { xs.push(t); ys.push(prob3PL(p, t)); }
+        new Chart(c, {
+          type:'line',
+          data:{ labels: xs.map(function (x) { return x.toFixed(1); }), datasets:[{ data: ys, borderColor:'#4f46e5', backgroundColor:'rgba(79,70,229,.1)', fill:true, tension:.35, pointRadius:0, borderWidth:2 }] },
+          options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false }, datalabels:{ display:false } }, scales:{ x:{ display:false }, y:{ min:0, max:1, ticks:{ font:{ size:8 } } } } }
+        });
+      });
+    }, 50);
+  }
+  // Tabela completa
+  const tb = document.querySelector('#tabelaParametros tbody');
+  if (tb) {
+    tb.innerHTML = '';
+    if (!TRI.params.length) {
+      tb.innerHTML = '<tr><td colspan="9" class="text-center text-muted py-3">Sem dados.</td></tr>';
+    } else {
+      TRI.params.forEach(function (p, idx) {
+        const gab = TRI.gabMap['Q' + (idx + 1)];
+        const cls = classificarParametros(p);
+        tb.innerHTML += '<tr>' +
+          '<td>Q' + (idx + 1) + '</td>' +
+          '<td>' + (gab ? gab.letra : '—') + '</td>' +
+          '<td class="descritor-cell">' + (gab ? escapeHtml(gab.descritor || '—') : '—') + '</td>' +
+          '<td>' + p.a.toFixed(2) + ' <small class="text-muted">(' + cls.a + ')</small></td>' +
+          '<td>' + p.b.toFixed(2) + ' <small class="text-muted">(' + cls.b + ')</small></td>' +
+          '<td>' + p.c.toFixed(2) + ' <small class="text-muted">(' + cls.c + ')</small></td>' +
+          '<td>' + (p.p * 100).toFixed(1) + '%</td>' +
+          '<td>' + p.n + '</td>' +
+          '<td><button class="param-mini-btn" onclick="ampliarParam(' + idx + ')" title="Ampliar"><i class="bi bi-search"></i></button></td>' +
+          '</tr>';
+      });
+    }
+  }
+}
+
+function ampliarParam(idx) {
+  const p = TRI.params[idx]; if (!p) return;
+  const gab = TRI.gabMap['Q' + (idx + 1)];
+  const xs = [], ys = [], ysI = [];
+  for (let t = -4; t <= 4.0001; t += 0.1) { xs.push(t); ys.push(prob3PL(p, t)); ysI.push(infoItem3PL(p, t)); }
+  const canvasId = 'paramModalChart_' + Date.now();
+  Swal.fire({
+    title: 'Item Q' + (idx + 1) + ' — CCI & CII',
+    html: '<div style="text-align:left;font-size:.85rem;margin-bottom:.5rem">' +
+      '<strong>Gabarito:</strong> ' + (gab ? gab.letra : '—') + ' · ' +
+      '<strong>a</strong>=' + p.a.toFixed(2) + ' · <strong>b</strong>=' + p.b.toFixed(2) + ' · <strong>c</strong>=' + p.c.toFixed(2) + ' · <strong>p</strong>=' + (p.p * 100).toFixed(1) + '% · <strong>N</strong>=' + p.n +
+      '</div><div style="position:relative;height:320px"><canvas id="' + canvasId + '"></canvas></div>',
+    width: 720,
+    didOpen: function () {
+      const ctx = document.getElementById(canvasId);
+      if (!ctx) return;
+      new Chart(ctx, {
+        type:'line',
+        data:{ labels: xs.map(function (x) { return x.toFixed(1); }), datasets:[
+          { label:'P(θ)', data: ys, borderColor:'#4f46e5', backgroundColor:'rgba(79,70,229,.1)', fill:true, tension:.35, pointRadius:0, yAxisID:'y' },
+          { label:'I(θ)', data: ysI, borderColor:'#06b6d4', backgroundColor:'rgba(6,182,212,.15)', fill:true, tension:.35, pointRadius:0, yAxisID:'y1' }
+        ] },
+        options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom' }, datalabels:{ display:false } }, scales:{ x:{ title:{ display:true, text:'θ' } }, y:{ min:0, max:1, position:'left', title:{ display:true, text:'P(θ)' } }, y1:{ beginAtZero:true, position:'right', grid:{ drawOnChartArea:false }, title:{ display:true, text:'I(θ)' } } } }
+      });
+    }
+  });
+}
+
+/* ================== BAIXAR / AMPLIAR GRÁFICOS ================== */
+function baixarGrafico(canvasId, formato) {
+  const canvas = document.getElementById(canvasId); if (!canvas) { toastWarn('Gráfico não encontrado.'); return; }
+  const mime = formato === 'jpeg' ? 'image/jpeg' : 'image/png';
+  const ext = formato === 'jpeg' ? 'jpg' : 'png';
+  const url = canvas.toDataURL(mime, 0.92);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = canvasId + '_' + new Date().toISOString().slice(0, 10) + '.' + ext;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  toastOk('Baixado ' + ext.toUpperCase());
+}
+
+function ampliarGrafico(canvasId) {
+  const canvas = document.getElementById(canvasId); if (!canvas) { toastWarn('Gráfico não encontrado.'); return; }
+  const url = canvas.toDataURL('image/png', 0.95);
+  Swal.fire({
+    title: 'Visualizar Gráfico',
+    html: '<img src="' + url + '" style="max-width:100%;height:auto;border-radius:.5rem" />',
+    width: 900,
+    showConfirmButton: true,
+    confirmButtonText: 'Fechar'
+  });
+}
+
+/* ================== DIAGNÓSTICO ABAS ================== */
+function diagnosticoAbas() {
+  const el = document.querySelector('#subtab-tri.active');
+  const info = {
+    conexao: statusConexao,
+    autenticado: autenticado,
+    totalRegistrosGlobais: dadosGlobais.length,
+    totalFiltrados: getDadosFiltradosAdmin().length,
+    filtrosAdmin: filtrosAdmin,
+    adminCarregado: adminCarregado,
+    gabaritosCarregados: Object.keys(GABARITOS).length,
+    triParams: TRI.params.length,
+    triAlunos: TRI.alunos.length
+  };
+  Swal.fire({ icon:'info', title:'Diagnóstico', html:'<pre style="text-align:left;font-size:.8rem;max-height:400px;overflow:auto">' + escapeHtml(JSON.stringify(info, null, 2)) + '</pre>', width: 640, confirmButtonText:'Fechar' });
+}
+
+/* FIM */
 </script>
 </body>
 </html>
