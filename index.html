@@ -187,7 +187,7 @@
   .param-mini-btn:hover { background:var(--primary); color:#fff; }
   .kpi-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:.75rem; margin-bottom:1rem; }
 
-  /* ======== VIEW DASHBOARD PÚBLICO ======== */
+  /* ======== DASHBOARD PÚBLICO ======== */
   #view-dashboard { display:none; min-height:100vh; background:linear-gradient(160deg,#eef2ff 0%,#e0f2fe 100%); }
   #view-dashboard.active { display:block; }
   body.theme-dark #view-dashboard { background:linear-gradient(160deg,#0b1120 0%,#1e293b 100%); }
@@ -209,15 +209,12 @@
   body.theme-dark .dash-kpi small { color:#cbd5e1; }
   .dash-kpi h3 { margin:0; font-weight:800; font-size:1.9rem; color:#0f172a; }
   body.theme-dark .dash-kpi h3 { color:#f8fafc; }
-  .dash-tabs { margin-bottom:1rem; }
-  .dash-tabs .nav-link { color:#334155; font-weight:700; font-size:1rem; padding:.65rem 1.15rem; border-radius:.6rem; }
-  .dash-tabs .nav-link.active { background:#4f46e5; color:#fff; }
   .dash-card { background:#fff; border-radius:1rem; padding:1.25rem 1.4rem; box-shadow:0 3px 14px rgba(0,0,0,.08); border:1px solid #cbd5e1; position:relative; }
   body.theme-dark .dash-card { background:#1e293b; border-color:#334155; }
   .dash-card h5 { color:#0f172a; font-weight:800; margin-bottom:1rem; }
   body.theme-dark .dash-card h5 { color:#f8fafc; }
   .dash-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(420px,1fr)); gap:1.25rem; }
-  .dash-chart { position:relative; height:400px; }
+  .dash-chart { position:relative; height:420px; }
   .dash-chart-sm { position:relative; height:340px; }
 
   /* ======== MODAL DE GRÁFICO EXPANDIDO ======== */
@@ -602,14 +599,14 @@
             <div class="tab-pane fade" id="subtab-questoes">
               <div class="card-modern p-3">
                 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-                  <div><h5 class="fw-bold m-0"><i class="bi bi-list-check"></i> Relatório por Questões com Descritores</h5><small class="text-muted">1=A, 2=B, 3=C, 4=D · Ausentes não contam · Percentuais em bordas verdes/vermelhas</small></div>
+                  <div><h5 class="fw-bold m-0"><i class="bi bi-list-check"></i> Relatório por Questões com Descritores</h5><small class="text-muted">1=A, 2=B, 3=C, 4=D · Ausentes não contam · Percentuais em bordas verde/vermelha</small></div>
                   <button class="btn btn-danger btn-sm fw-bold" onclick="exportarPDFQuestoes()"><i class="bi bi-file-earmark-pdf"></i> PDF</button>
                 </div>
                 <div class="row g-2 mb-3 p-2 rounded border bg-light bg-opacity-50">
-                  <div class="col-md-3"><label class="form-label small fw-bold mb-1">Escola</label><select class="form-select form-select-sm" id="relQEscola" onchange="sincronizarRelQComAdmin()"><option value="">Todas</option></select></div>
-                  <div class="col-md-3"><label class="form-label small fw-bold mb-1">Turma</label><select class="form-select form-select-sm" id="relQTurma" onchange="sincronizarRelQComAdmin()"><option value="">Todas</option></select></div>
-                  <div class="col-md-3"><label class="form-label small fw-bold mb-1">Série</label><select class="form-select form-select-sm" id="relQSerie" onchange="sincronizarRelQComAdmin()"><option value="">Todas</option></select></div>
-                  <div class="col-md-3"><label class="form-label small fw-bold mb-1">Componente</label><select class="form-select form-select-sm" id="relQDisciplina" onchange="sincronizarRelQComAdmin()"><option value="">Todas</option></select></div>
+                  <div class="col-md-3"><label class="form-label small fw-bold mb-1">Escola</label><select class="form-select form-select-sm" id="relQEscola" onchange="atualizarRelatorioQuestoes()"><option value="">Todas</option></select></div>
+                  <div class="col-md-3"><label class="form-label small fw-bold mb-1">Turma</label><select class="form-select form-select-sm" id="relQTurma" onchange="atualizarRelatorioQuestoes()"><option value="">Todas</option></select></div>
+                  <div class="col-md-3"><label class="form-label small fw-bold mb-1">Série</label><select class="form-select form-select-sm" id="relQSerie" onchange="atualizarRelatorioQuestoes()"><option value="">Todas</option></select></div>
+                  <div class="col-md-3"><label class="form-label small fw-bold mb-1">Componente</label><select class="form-select form-select-sm" id="relQDisciplina" onchange="atualizarRelatorioQuestoes()"><option value="">Todas</option></select></div>
                 </div>
                 <div class="d-flex gap-3 flex-wrap mb-3 small" id="resumoQuestoesInfo"></div>
                 <div class="table-responsive">
@@ -773,7 +770,7 @@ Chart.defaults.plugins.legend.labels.boxWidth = 14;
 Chart.defaults.plugins.legend.labels.padding = 14;
 
 const CONFIG = {
-  API_URL: 'https://script.google.com/macros/s/AKfycbxCZf4Vq_cGcPcREKX1PhhXLAspFr-ZysJQT07P-5ibKkRWsoSRAoBMO-05xMghTRnpiw/exec',',
+  API_URL: 'https://script.google.com/macros/s/AKfycbxCZf4Vq_cGcPcREKX1PhhXLAspFr-ZysJQT07P-5ibKkRWsoSRAoBMO-05xMghTRnpiw/exec',
   LINHAS_PADRAO: 35, LINHAS_MAX: 50, LINHAS_MIN: 1,
   MAX_TENTATIVAS_API: 3, TIMEOUT_API_MS: 45000, AUTOSAVE_DELAY_MS: 1500,
   ESCOLAS: [
@@ -822,6 +819,7 @@ function codificarParaNumero(val) { const s = normalizarChave(val); if (['1','2'
 function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function thetaToProf(theta) { return Math.round(250 + 50 * theta); }
 
+/* ================== AJUSTE 1: 1º Ano LP=5q / Mat=10q ================== */
 function getTotalQuestoes(serieParam, disciplinaParam) {
   let serie;
   if (serieParam !== undefined && serieParam !== null && serieParam !== '') serie = serieParam;
@@ -887,6 +885,7 @@ function getDadosFiltradosDashboard() {
   });
 }
 
+/* ================== AJUSTE 2: filtros globais sincronizados com todas as abas ================== */
 function aplicarFiltrosAdmin() {
   const elEsc = document.getElementById('admEscola'), elTur = document.getElementById('admTurma'), elSer = document.getElementById('admSerie'), elDis = document.getElementById('admDisciplina');
   if (!elEsc) return;
@@ -911,15 +910,6 @@ function syncRelQFilters() {
   const mapa = { relQEscola: filtrosAdmin.escola, relQTurma: filtrosAdmin.turma, relQSerie: filtrosAdmin.serie, relQDisciplina: filtrosAdmin.disciplina };
   Object.keys(mapa).forEach(function (id) { const el = document.getElementById(id); if (el) el.value = mapa[id] || ''; });
   if (document.querySelector('#subtab-questoes.active') && typeof atualizarRelatorioQuestoes === 'function') atualizarRelatorioQuestoes();
-}
-
-function sincronizarRelQComAdmin() {
-  const map = { relQEscola:'admEscola', relQTurma:'admTurma', relQSerie:'admSerie', relQDisciplina:'admDisciplina' };
-  Object.keys(map).forEach(function (relId) {
-    const el = document.getElementById(relId); const admEl = document.getElementById(map[relId]);
-    if (el && admEl) admEl.value = el.value;
-  });
-  aplicarFiltrosAdmin();
 }
 
 function limparFiltrosAdmin() { ['admEscola','admTurma','admSerie','admDisciplina'].forEach(function(id) { const el = document.getElementById(id); if (el) el.value = ''; }); aplicarFiltrosAdmin(); toastInfo('Filtros limpos.'); }
@@ -955,8 +945,10 @@ function verHistorico() {
 }
 
 function setConexao(estado, texto) { statusConexao = estado; const dot = document.getElementById('connDot'), txt = document.getElementById('connText'); if (dot) dot.className = 'conn-dot ' + estado; if (txt) txt.textContent = texto || (estado === 'online' ? 'Online' : estado === 'offline' ? 'Offline' : 'Verificando...'); }
+
 async function pingServidor() { setConexao('testing','Verificando...'); try { const r = await apiOnce('ping', {}); if (r && r.success) { setConexao('online','Online'); return true; } setConexao('offline','Resposta inválida'); return false; } catch (e) { setConexao('offline','Offline'); return false; } }
 
+/* ============ API (preservada do seu arquivo) ============ */
 async function apiOnce(action, payload) {
   const body = JSON.stringify({ action, ...payload });
   const controller = new AbortController();
@@ -1071,15 +1063,29 @@ document.addEventListener('DOMContentLoaded', async function() {
   atualizarBotaoAutoAdvance();
   atualizarLabelLinhas();
 
-  ['selEscola','selTurma','selDisciplina','selSerie'].forEach(function(id) { document.getElementById(id).addEventListener('change', aoMudarFiltro); });
+  ['selEscola','selTurma','selDisciplina','selSerie'].forEach(function(id) {
+    document.getElementById(id).addEventListener('change', aoMudarFiltro);
+  });
 
-  /* Detecta abas principais para ativar modo ADMIN (esconde sidebar + inserção) */
+  /* Ajuste 1: listener das tabs principais para ativar modo ADMIN */
   document.querySelectorAll('#view-app > .app-main > .content > .admin-header [data-bs-toggle="tab"]').forEach(function (btn) {
     btn.addEventListener('shown.bs.tab', function (e) {
       const target = e.target.getAttribute('data-bs-target');
       const isAdmin = target === '#tab-gerenciamento';
       document.getElementById('view-app').classList.toggle('admin-active', isAdmin);
       document.getElementById('admTitle').classList.toggle('d-none', !isAdmin);
+    });
+  });
+
+  /* Ajuste 2: relQ * sincroniza com filtros globais do painel */
+  ['relQEscola','relQTurma','relQSerie','relQDisciplina'].forEach(function (id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('change', function () {
+      const map = { relQEscola:'admEscola', relQTurma:'admTurma', relQSerie:'admSerie', relQDisciplina:'admDisciplina' };
+      const destino = document.getElementById(map[id]);
+      if (destino) destino.value = el.value;
+      aplicarFiltrosAdmin();
     });
   });
 
@@ -1400,6 +1406,7 @@ function habilitarEdicao(rowIdx) {
   const firstCell = tr.querySelector('.cell-q'); if (firstCell) { firstCell.focus(); firstCell.select(); }
 }
 
+/* ============ FUNÇÕES RECONSTRUÍDAS (após truncamento) ============ */
 async function excluirLinha(rowIdx) {
   const tr = document.querySelector('#tbodyRespostas tr[data-row-idx="' + rowIdx + '"]'); if (!tr) return; cancelarAutoSave(rowIdx);
   const id = tr.dataset.id;
@@ -2180,7 +2187,7 @@ function atualizarParametros() {
             '<button class="param-mini-btn" onclick="ampliarParam(' + idx + ')" title="Ampliar"><i class="bi bi-search"></i></button>' +
           '</div>' +
         '</div>' +
-        '<div class="small text-muted mb-2" style="font-weight:600;color:#0f172a"><strong>a</strong>=' + p.a.toFixed(2) + ' (' + cls.a + ') · <strong>b</strong>=' + p.b.toFixed(2) + ' (' + cls.b + ') · <strong>c</strong>=' + p.c.toFixed(2) + ' (' + cls.c + ') · <strong>p</strong>=' + (p.p * 100).toFixed(1) + '%</div>' +
+        '<div class="small mb-2" style="font-weight:600;color:#0f172a"><strong>a</strong>=' + p.a.toFixed(2) + ' (' + cls.a + ') · <strong>b</strong>=' + p.b.toFixed(2) + ' (' + cls.b + ') · <strong>c</strong>=' + p.c.toFixed(2) + ' (' + cls.c + ') · <strong>p</strong>=' + (p.p * 100).toFixed(1) + '%</div>' +
         '<div class="param-card-mini"><canvas id="cci-mini-' + idx + '"></canvas></div>';
       grid.appendChild(card);
     });
@@ -2295,7 +2302,6 @@ function baixarGrafico(canvasId, formato) {
 }
 
 function ampliarGrafico(canvasId, titulo) {
-  const srcCanvas = document.getElementById(canvasId); if (!srcCanvas) { toastWarn('Gráfico não encontrado.'); return; }
   const chart = charts[canvasId];
   if (!chart) { toastWarn('Sem gráfico para ampliar.'); return; }
   modalCanvasId = canvasId;
@@ -2304,7 +2310,6 @@ function ampliarGrafico(canvasId, titulo) {
   setTimeout(function () {
     const ctx = document.getElementById('chartModalCanvas');
     if (modalChart) { modalChart.destroy(); modalChart = null; }
-    const isPie = chart.config.type === 'doughnut' || chart.config.type === 'pie';
     const cloneConfig = JSON.parse(JSON.stringify({
       type: chart.config.type,
       data: chart.config.data,
@@ -2315,8 +2320,7 @@ function ampliarGrafico(canvasId, titulo) {
           datalabels: chart.options.plugins?.datalabels?.display === false ? { display: false } : {
             color: '#0f172a', font:{ size:14, weight:'bold' },
             anchor: chart.options.plugins?.datalabels?.anchor || 'end',
-            align: chart.options.plugins?.datalabels?.align || 'end',
-            formatter: chart.options.plugins?.datalabels?.formatter ? undefined : function (v) { return v; }
+            align: chart.options.plugins?.datalabels?.align || 'end'
           },
           title: { display: true, text: titulo || '', font:{ size:18, weight:'bold', color:'#0f172a' } }
         },
@@ -2324,7 +2328,6 @@ function ampliarGrafico(canvasId, titulo) {
         indexAxis: chart.options.indexAxis
       }
     }));
-    // Ajusta fontes dos scales para maior
     if (cloneConfig.options.scales) {
       Object.keys(cloneConfig.options.scales).forEach(function (k) {
         if (!cloneConfig.options.scales[k].ticks) cloneConfig.options.scales[k].ticks = {};
@@ -2379,7 +2382,6 @@ function limparFiltrosDashboard() {
 
 function atualizarDashboardCompleto() {
   const dados = getDadosFiltradosDashboard();
-  // KPIs
   document.getElementById('dashKpiEscolas').textContent = new Set(dados.map(function (r) { return r.Escola; }).filter(Boolean)).size;
   document.getElementById('dashKpiTurmas').textContent = new Set(dados.map(function (r) { return (r.Escola || '') + '|' + (r.Turma || ''); })).size;
   document.getElementById('dashKpiEnvios').textContent = dados.length;
@@ -2387,7 +2389,6 @@ function atualizarDashboardCompleto() {
   const totalItens = dados.reduce(function (s, r) { return s + getTotalQuestoes(r.Serie, r.Disciplina); }, 0);
   document.getElementById('dashKpiPct').textContent = (totalItens > 0 ? (totalAcertos / totalItens) * 100 : 0).toFixed(1) + '%';
 
-  // Gráficos
   const rowsEscola = calcularPorEscola(dados);
   const rowsTurma = calcularPorTurma(dados);
   const rowsComp = calcularPorComponente(dados);
@@ -2468,7 +2469,6 @@ function renderDashChartDistribuicao(dados) {
 function renderDashChartEscolaComp(dados) {
   destruirChart('dashChartEscolaComp');
   const ctx = document.getElementById('dashChartEscolaComp'); if (!ctx) return;
-  // Agrupa por escola+disciplina
   const mapa = {};
   dados.forEach(function (r) {
     const k = (r.Escola || '—') + '|' + (r.Disciplina || '—');
@@ -2500,7 +2500,6 @@ function diagnosticoAbas() {
   Swal.fire({ icon:'info', title:'Diagnóstico', html:'<pre style="text-align:left;font-size:.8rem;max-height:400px;overflow:auto">' + escapeHtml(JSON.stringify(info, null, 2)) + '</pre>', width: 640, confirmButtonText:'Fechar' });
 }
 
-/* Fecha modal com ESC */
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.getElementById('chartModal').classList.contains('active')) fecharChartModal(); });
 
 /* FIM */
