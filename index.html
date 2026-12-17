@@ -25,14 +25,12 @@
   .skip-link { position:absolute; left:-999px; top:0; z-index:9999; background:var(--primary); color:#fff; padding:.75rem 1.25rem; border-radius:0 0 .5rem 0; font-weight:600; text-decoration:none; }
   .skip-link:focus { left:0; outline:3px solid var(--accent); }
 
-  /* HOME */
   #view-home { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100vh; padding:2rem; background:radial-gradient(circle at top right,#6366f1,#312e81 75%); }
   .home-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1.75rem; max-width:1100px; width:100%; }
   .home-card { background:var(--card-bg); color:var(--text); border-radius:1.25rem; padding:2rem 1.5rem; text-align:center; cursor:pointer; border:1px solid rgba(255,255,255,.15); box-shadow:0 15px 35px rgba(0,0,0,.18); transition:transform .2s ease,box-shadow .2s ease; }
   .home-card:hover { transform:translateY(-6px); box-shadow:0 24px 45px rgba(0,0,0,.28); }
   .home-card .icon-wrap { width:76px; height:76px; margin:0 auto 1.2rem; border-radius:1.25rem; display:flex; align-items:center; justify-content:center; font-size:2.1rem; color:#fff; box-shadow:0 8px 20px rgba(79,70,229,.3); }
 
-  /* LOGIN */
   #view-login { display:none; min-height:100vh; align-items:center; justify-content:center; padding:2rem; position:relative; overflow:hidden; background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 40%,#4c1d95 100%); }
   #view-login.active { display:flex; }
   #view-login::before { content:''; position:absolute; width:600px; height:600px; border-radius:50%; background:radial-gradient(circle,rgba(99,102,241,.4),transparent 70%); top:-200px; right:-100px; animation:float 15s ease-in-out infinite; }
@@ -54,7 +52,6 @@
   .login-features span { display:flex; flex-direction:column; align-items:center; gap:.3rem; font-size:.72rem; color:var(--muted); }
   .login-features i { font-size:1.1rem; color:var(--primary); }
 
-  /* APP */
   #view-app { display:none; flex:1; flex-direction:column; min-height:100vh; }
   #view-app.active { display:flex; }
   .app-main { display:flex; flex:1; width:100%; position:relative; align-items:flex-start; }
@@ -83,7 +80,7 @@
 
   .content { flex:1; padding:1.5rem 2rem; min-width:0; overflow-x:auto; font-size:1.05rem; }
 
-  /* ======== MODO ADMIN — esconde sidebar e ocupa toda a tela ======== */
+  /* ======== MODO ADMIN ======== */
   #view-app.admin-active .sidebar { display:none !important; }
   #view-app.admin-active .mobile-menu-btn { display:none !important; }
   #view-app.admin-active .content { padding:1.5rem 2.5rem; max-width:100%; }
@@ -97,19 +94,18 @@
   .admin-header .adm-title { display:flex; align-items:center; gap:.75rem; font-weight:800; font-size:1.4rem; color:var(--text); }
 
   .card-modern { background:var(--card-bg); color:var(--text); border-radius:.9rem; box-shadow:0 2px 10px rgba(0,0,0,.06); border:1px solid var(--border); }
-  .stat-card { background:var(--card-bg); color:var(--text); border-radius:.9rem; padding:1.35rem 1.4rem; border-left:5px solid var(--primary); box-shadow:0 3px 12px rgba(0,0,0,.06); border-top:1px solid var(--border); border-right:1px solid var(--border); border-bottom:1px solid var(--border); transition:transform .15s ease; }
+  .stat-card { background:var(--card-bg); color:var(--text); border-radius:.9rem; padding:1.35rem 1.4rem; border-left:5px solid var(--primary); box-shadow:0 3px 12px rgba(0,0,0,.06); border-top:1px solid var(--border); border-right:1px solid var(--border); border-bottom:1px solid var(--border); }
   .stat-card:hover { transform:translateY(-2px); }
   .stat-card h3 { margin:.35rem 0 0; font-weight:800; font-size:2rem; line-height:1; color:var(--text); }
   .stat-card small { color:var(--muted); text-transform:uppercase; font-size:.85rem; font-weight:700; letter-spacing:.03em; }
 
-  /* ======== GRÁFICOS MAIORES ======== */
   .chart-box { position:relative; height:380px; }
-  .chart-box-lg { position:relative; height:500px; }
+  .chart-box-lg { position:relative; height:520px; }
   .chart-box-sm { position:relative; height:220px; }
   .chart-actions { position:absolute; top:8px; right:8px; z-index:5; display:flex; gap:4px; }
   .chart-action-btn { background:#fff; border:1px solid var(--border); border-radius:.4rem; width:34px; height:34px; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:.95rem; color:#0f172a; font-weight:700; }
   body.theme-dark .chart-action-btn { background:#334155; color:#f8fafc; }
-  .chart-action-btn:hover { background:var(--primary); color:#fff; transform:scale(1.08); }
+  .chart-action-btn:hover { background:var(--primary); color:#fff; }
 
   .nav-pills-modern { background:var(--card-bg); padding:.45rem; border-radius:.75rem; border:1px solid var(--border); display:inline-flex; flex-wrap:wrap; gap:.35rem; }
   .nav-pills-modern .nav-link { color:#334155; font-weight:700; border-radius:.55rem; padding:.65rem 1.25rem; font-size:1.02rem; }
@@ -140,7 +136,21 @@
   .item-opt-badge { display:inline-block; min-width:60px; padding:.28rem .5rem; border-radius:.35rem; font-weight:700; font-size:.92rem; background:rgba(100,116,139,.12); color:var(--text); }
   .item-opt-badge.is-gabarito { background:#d1fae5; color:#065f46; border:1.5px solid #10b981; }
 
-  /* ======== BADGE DE PERCENTUAL (Por Questões) ======== */
+  /* ======== CORREÇÃO #1: cabeçalhos table-dark visíveis ======== */
+  .table thead th, .table tbody td { font-size:.98rem; color:var(--text); font-weight:600; }
+  .table-dark th, .table-dark thead th, thead.table-dark th { color:#fff !important; background-color:#475569; }
+  .table-dark td { color:var(--text); }
+  .table-dark th { font-size:.82rem; text-transform:uppercase; letter-spacing:.03em; font-weight:800; }
+
+  /* ======== CORREÇÃO #3: badges de percentual A/B/C/D ======== */
+  .opt-pct { display:inline-flex; align-items:center; justify-content:center; min-width:64px; padding:.22rem .55rem; border-radius:.35rem; font-weight:800; font-size:.94rem; background:#fff; border:2.5px solid #94a3b8; color:#0f172a; }
+  .opt-pct.is-correct { border-color:#059669; color:#065f46; background:#ecfdf5; }
+  .opt-pct.is-wrong { border-color:#dc2626; color:#7f1d1d; background:#fef2f2; }
+  .opt-pct.is-zero { opacity:.55; }
+  .media-badge { display:inline-flex; align-items:center; justify-content:center; min-width:58px; padding:.22rem .55rem; border-radius:.35rem; font-weight:800; font-size:.94rem; background:#eef2ff; border:2px solid #4f46e5; color:#312e81; }
+  .media-badge.alta { background:#ecfdf5; border-color:#059669; color:#065f46; }
+  .media-badge.media { background:#fffbeb; border-color:#d97706; color:#78350f; }
+  .media-badge.baixa { background:#fef2f2; border-color:#dc2626; color:#7f1d1d; }
   .pct-badge { display:inline-flex; align-items:center; justify-content:center; min-width:78px; padding:.28rem .6rem; border-radius:.35rem; font-weight:800; font-size:.98rem; border:2.5px solid; background:#fff; }
   .pct-badge.pct-high { border-color:#059669; color:#065f46; background:#ecfdf5; }
   .pct-badge.pct-mid  { border-color:#d97706; color:#78350f; background:#fffbeb; }
@@ -170,8 +180,6 @@
   .autosave-badge.off { background:#64748b; color:#fff; }
   .btn-tool { font-size:.92rem; padding:.42rem .8rem; border-radius:.4rem; border:1px solid var(--border); background:var(--card-bg); color:var(--text); font-weight:700; cursor:pointer; }
   .btn-tool:hover { background:var(--primary); color:#fff; border-color:var(--primary); }
-  .table thead th, .table tbody td { font-size:.98rem; color:var(--text); font-weight:600; }
-  .table-dark th { font-size:.82rem; text-transform:uppercase; letter-spacing:.03em; font-weight:800; }
   .tri-table td { font-variant-numeric: tabular-nums; font-size:.95rem; font-weight:600; }
   .descritor-cell { text-align:left !important; max-width:360px; word-break:break-word; line-height:1.45; font-size:.92rem; }
 
@@ -194,7 +202,6 @@
   .dash-topbar { background:linear-gradient(135deg,#4f46e5,#7c3aed); color:#fff; padding:1rem 2rem; display:flex; justify-content:space-between; align-items:center; gap:1rem; box-shadow:0 4px 12px rgba(0,0,0,.12); }
   .dash-topbar h1 { margin:0; font-weight:800; font-size:1.5rem; display:flex; align-items:center; gap:.6rem; }
   .dash-topbar .dash-actions { display:flex; gap:.6rem; }
-  .dash-topbar .btn { font-weight:700; font-size:.95rem; }
   .dash-wrap { padding:1.5rem 2rem; max-width:1600px; margin:0 auto; }
   .dash-filters { background:#fff; border-radius:1rem; padding:1rem 1.25rem; margin-bottom:1.5rem; border:1px solid #cbd5e1; box-shadow:0 2px 10px rgba(0,0,0,.05); display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:1rem; align-items:end; }
   body.theme-dark .dash-filters { background:#1e293b; border-color:#334155; }
@@ -214,8 +221,8 @@
   .dash-card h5 { color:#0f172a; font-weight:800; margin-bottom:1rem; }
   body.theme-dark .dash-card h5 { color:#f8fafc; }
   .dash-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(420px,1fr)); gap:1.25rem; }
-  .dash-chart { position:relative; height:420px; }
-  .dash-chart-sm { position:relative; height:340px; }
+  .dash-chart { position:relative; height:440px; }
+  .dash-chart-sm { position:relative; height:360px; }
 
   /* ======== MODAL DE GRÁFICO EXPANDIDO ======== */
   .chart-modal { position:fixed; inset:0; background:rgba(15,23,42,.85); display:none; align-items:center; justify-content:center; z-index:6000; padding:2rem; backdrop-filter:blur(4px); }
@@ -239,7 +246,7 @@
     .content { padding:1rem; padding-top:3.5rem; }
     .param-grid { grid-template-columns:1fr; }
     .dash-grid { grid-template-columns:1fr; }
-    .chart-box, .chart-box-lg, .dash-chart { height:300px; }
+    .chart-box, .chart-box-lg, .dash-chart { height:320px; }
   }
 </style>
 </head>
@@ -262,7 +269,6 @@
   </div>
 </div>
 
-<!-- Modal de gráfico expandido -->
 <div class="chart-modal" id="chartModal">
   <div class="chart-modal-inner">
     <div class="chart-modal-header">
@@ -276,7 +282,6 @@
   </div>
 </div>
 
-<!-- HOME -->
 <section id="view-home">
   <div class="text-center text-white mb-5">
     <span class="badge bg-white bg-opacity-10 text-white px-3 py-2 rounded-pill mb-3 fw-semibold">
@@ -304,7 +309,6 @@
   </div>
 </section>
 
-<!-- LOGIN -->
 <section id="view-login">
   <div class="login-card">
     <div class="login-logo"><i class="bi bi-shield-lock-fill"></i></div>
@@ -330,7 +334,6 @@
   </div>
 </section>
 
-<!-- DASHBOARD PÚBLICO -->
 <section id="view-dashboard">
   <div class="dash-topbar">
     <h1><i class="bi bi-speedometer2"></i> Dashboard Público</h1>
@@ -348,46 +351,29 @@
       <div><label for="dashDisciplina"><i class="bi bi-book-fill"></i> Componente</label><select class="form-select form-select-sm" id="dashDisciplina" onchange="aplicarFiltrosDashboard()"><option value="">Todas</option></select></div>
       <div><button class="btn btn-outline-secondary btn-sm fw-bold w-100" onclick="limparFiltrosDashboard()"><i class="bi bi-x-circle"></i> Limpar</button></div>
     </div>
-
     <div class="dash-kpis">
       <div class="dash-kpi" style="border-left-color:#4f46e5"><small><i class="bi bi-building"></i> Escolas</small><h3 id="dashKpiEscolas">0</h3></div>
       <div class="dash-kpi" style="border-left-color:#7c3aed"><small><i class="bi bi-diagram-3"></i> Turmas</small><h3 id="dashKpiTurmas">0</h3></div>
       <div class="dash-kpi" style="border-left-color:#06b6d4"><small><i class="bi bi-people"></i> Envios</small><h3 id="dashKpiEnvios">0</h3></div>
       <div class="dash-kpi" style="border-left-color:#10b981"><small><i class="bi bi-trophy"></i> % Acerto</small><h3 id="dashKpiPct">0%</h3></div>
     </div>
-
     <div class="dash-card mb-3">
       <h5 class="mb-3"><i class="bi bi-pie-chart-fill"></i> Visão Geral</h5>
       <div class="dash-grid">
-        <div>
-          <h6 class="fw-bold mb-2" style="color:var(--text)">% Médio por Escola</h6>
-          <div class="dash-chart-sm"><canvas id="dashChartEscolas"></canvas></div>
-        </div>
-        <div>
-          <h6 class="fw-bold mb-2" style="color:var(--text)">% Médio por Turma</h6>
-          <div class="dash-chart-sm"><canvas id="dashChartTurmas"></canvas></div>
-        </div>
-        <div>
-          <h6 class="fw-bold mb-2" style="color:var(--text)">% Médio por Componente</h6>
-          <div class="dash-chart-sm"><canvas id="dashChartComponentes"></canvas></div>
-        </div>
-        <div>
-          <h6 class="fw-bold mb-2" style="color:var(--text)">Acertos vs Erros</h6>
-          <div class="dash-chart-sm"><canvas id="dashChartPizza"></canvas></div>
-        </div>
+        <div><h6 class="fw-bold mb-2" style="color:var(--text)">% Médio por Escola</h6><div class="dash-chart-sm"><canvas id="dashChartEscolas"></canvas></div></div>
+        <div><h6 class="fw-bold mb-2" style="color:var(--text)">% Médio por Turma</h6><div class="dash-chart-sm"><canvas id="dashChartTurmas"></canvas></div></div>
+        <div><h6 class="fw-bold mb-2" style="color:var(--text)">% Médio por Componente</h6><div class="dash-chart-sm"><canvas id="dashChartComponentes"></canvas></div></div>
+        <div><h6 class="fw-bold mb-2" style="color:var(--text)">Acertos vs Erros</h6><div class="dash-chart-sm"><canvas id="dashChartPizza"></canvas></div></div>
       </div>
     </div>
-
     <div class="dash-card mb-3">
       <h5 class="mb-3"><i class="bi bi-list-check"></i> Distribuição de Respostas (A/B/C/D) — 100% Empilhado</h5>
       <div class="dash-chart"><canvas id="dashChartDistribuicao"></canvas></div>
     </div>
-
     <div class="dash-card mb-3">
       <h5 class="mb-3"><i class="bi bi-graph-up"></i> Percentual por Questão (acertos vs erros — 100%)</h5>
       <div class="dash-chart"><canvas id="dashChartStacked"></canvas></div>
     </div>
-
     <div class="dash-card">
       <h5 class="mb-3"><i class="bi bi-bar-chart-fill"></i> % por Escola × Componente</h5>
       <div class="dash-chart"><canvas id="dashChartEscolaComp"></canvas></div>
@@ -395,7 +381,6 @@
   </div>
 </section>
 
-<!-- APP -->
 <div id="view-app">
   <button class="mobile-menu-btn" onclick="toggleSidebar()"><i class="bi bi-list"></i></button>
   <div class="app-main">
@@ -599,7 +584,7 @@
             <div class="tab-pane fade" id="subtab-questoes">
               <div class="card-modern p-3">
                 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-                  <div><h5 class="fw-bold m-0"><i class="bi bi-list-check"></i> Relatório por Questões com Descritores</h5><small class="text-muted">1=A, 2=B, 3=C, 4=D · Ausentes não contam · Percentuais em bordas verde/vermelha</small></div>
+                  <div><h5 class="fw-bold m-0"><i class="bi bi-list-check"></i> Relatório por Questões com Descritores</h5><small class="text-muted">1=A, 2=B, 3=C, 4=D · A/B/C/D em percentual · borda verde = gabarito · borda vermelha = erro · MÉDIA escala 0–10</small></div>
                   <button class="btn btn-danger btn-sm fw-bold" onclick="exportarPDFQuestoes()"><i class="bi bi-file-earmark-pdf"></i> PDF</button>
                 </div>
                 <div class="row g-2 mb-3 p-2 rounded border bg-light bg-opacity-50">
@@ -611,7 +596,12 @@
                 <div class="d-flex gap-3 flex-wrap mb-3 small" id="resumoQuestoesInfo"></div>
                 <div class="table-responsive">
                   <table class="table table-sm table-hover align-middle text-center mb-0" id="tabelaRelatorioQuestoes">
-                    <thead class="table-dark"><tr><th>Questão</th><th>Gabarito</th><th>Descritor</th><th>Descrição completa</th><th>Respondidas</th><th>Ausentes</th><th>A</th><th>B</th><th>C</th><th>D</th><th>% Acerto</th></tr></thead>
+                    <thead class="table-dark"><tr>
+                      <th>Questão</th><th>Gabarito</th><th>Descritor</th><th>Descrição completa</th>
+                      <th>Respondidas</th><th>Ausentes</th>
+                      <th>A</th><th>B</th><th>C</th><th>D</th>
+                      <th>% Acerto</th><th>MÉDIA</th>
+                    </tr></thead>
                     <tbody></tbody>
                   </table>
                 </div>
@@ -717,7 +707,7 @@
                 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                   <div>
                     <h5 class="fw-bold m-0"><i class="bi bi-sliders2"></i> Parâmetros TRI 3PL por Item</h5>
-                    <small class="text-muted">Grid de CCIs · classificação por literatura psicométrica · recalculado por filtro</small>
+                    <small class="text-muted">Grid de CCIs · classificação psicométrica · recalculado por filtro</small>
                   </div>
                   <div class="d-flex gap-2">
                     <button class="btn btn-primary btn-sm fw-bold" onclick="atualizarParametros()"><i class="bi bi-arrow-repeat"></i> Recalcular</button>
@@ -760,7 +750,6 @@
 <script>
 Chart.register(ChartDataLabels);
 
-/* ======== FONTE GLOBAL DOS GRÁFICOS ======== */
 Chart.defaults.font.family = "'Inter', system-ui, -apple-system, sans-serif";
 Chart.defaults.font.size = 13;
 Chart.defaults.color = '#0f172a';
@@ -819,7 +808,6 @@ function codificarParaNumero(val) { const s = normalizarChave(val); if (['1','2'
 function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function thetaToProf(theta) { return Math.round(250 + 50 * theta); }
 
-/* ================== AJUSTE 1: 1º Ano LP=5q / Mat=10q ================== */
 function getTotalQuestoes(serieParam, disciplinaParam) {
   let serie;
   if (serieParam !== undefined && serieParam !== null && serieParam !== '') serie = serieParam;
@@ -885,7 +873,6 @@ function getDadosFiltradosDashboard() {
   });
 }
 
-/* ================== AJUSTE 2: filtros globais sincronizados com todas as abas ================== */
 function aplicarFiltrosAdmin() {
   const elEsc = document.getElementById('admEscola'), elTur = document.getElementById('admTurma'), elSer = document.getElementById('admSerie'), elDis = document.getElementById('admDisciplina');
   if (!elEsc) return;
@@ -945,10 +932,8 @@ function verHistorico() {
 }
 
 function setConexao(estado, texto) { statusConexao = estado; const dot = document.getElementById('connDot'), txt = document.getElementById('connText'); if (dot) dot.className = 'conn-dot ' + estado; if (txt) txt.textContent = texto || (estado === 'online' ? 'Online' : estado === 'offline' ? 'Offline' : 'Verificando...'); }
-
 async function pingServidor() { setConexao('testing','Verificando...'); try { const r = await apiOnce('ping', {}); if (r && r.success) { setConexao('online','Online'); return true; } setConexao('offline','Resposta inválida'); return false; } catch (e) { setConexao('offline','Offline'); return false; } }
 
-/* ============ API (preservada do seu arquivo) ============ */
 async function apiOnce(action, payload) {
   const body = JSON.stringify({ action, ...payload });
   const controller = new AbortController();
@@ -1063,11 +1048,8 @@ document.addEventListener('DOMContentLoaded', async function() {
   atualizarBotaoAutoAdvance();
   atualizarLabelLinhas();
 
-  ['selEscola','selTurma','selDisciplina','selSerie'].forEach(function(id) {
-    document.getElementById(id).addEventListener('change', aoMudarFiltro);
-  });
+  ['selEscola','selTurma','selDisciplina','selSerie'].forEach(function(id) { document.getElementById(id).addEventListener('change', aoMudarFiltro); });
 
-  /* Ajuste 1: listener das tabs principais para ativar modo ADMIN */
   document.querySelectorAll('#view-app > .app-main > .content > .admin-header [data-bs-toggle="tab"]').forEach(function (btn) {
     btn.addEventListener('shown.bs.tab', function (e) {
       const target = e.target.getAttribute('data-bs-target');
@@ -1077,10 +1059,8 @@ document.addEventListener('DOMContentLoaded', async function() {
     });
   });
 
-  /* Ajuste 2: relQ * sincroniza com filtros globais do painel */
   ['relQEscola','relQTurma','relQSerie','relQDisciplina'].forEach(function (id) {
-    const el = document.getElementById(id);
-    if (!el) return;
+    const el = document.getElementById(id); if (!el) return;
     el.addEventListener('change', function () {
       const map = { relQEscola:'admEscola', relQTurma:'admTurma', relQSerie:'admSerie', relQDisciplina:'admDisciplina' };
       const destino = document.getElementById(map[id]);
@@ -1113,18 +1093,12 @@ function showView(name) {
   document.getElementById('view-dashboard').classList.toggle('active', name === 'dashboard');
   if (name !== 'app') document.getElementById('view-app').classList.remove('admin-active');
 }
-
 function abrirSecao(secao) {
   if (secao === 'acompanhar' && !autenticado) { solicitarLogin(); return; }
   showView('app');
   document.getElementById('tabAdmItem').classList.toggle('d-none', !autenticado);
-  setTimeout(function() {
-    const target = secao === 'acompanhar' ? '#tab-gerenciamento' : '#tab-insercao';
-    const btn = document.querySelector('[data-bs-target="' + target + '"]');
-    if (btn) btn.click();
-  }, 30);
+  setTimeout(function() { const target = secao === 'acompanhar' ? '#tab-gerenciamento' : '#tab-insercao'; const btn = document.querySelector('[data-bs-target="' + target + '"]'); if (btn) btn.click(); }, 30);
 }
-
 function voltarHome() { showView('home'); document.getElementById('sidebar').classList.remove('mobile-open'); }
 function solicitarLogin() { if (autenticado) { abrirSecao('acompanhar'); return; } showView('login'); setTimeout(function(){ document.getElementById('loginUser').focus(); }, 100); }
 function fazerLogin(e) {
@@ -1134,7 +1108,6 @@ function fazerLogin(e) {
   else Swal.fire({ icon:'error', title:'Acesso negado', text:'Usuário ou senha incorretos.' });
 }
 function logout() { autenticado = false; document.getElementById('tabAdmItem').classList.add('d-none'); voltarHome(); }
-
 function alternarTema(tema) { document.body.classList.remove('theme-dark','theme-highcontrast'); if (tema === 'dark') document.body.classList.add('theme-dark'); if (tema === 'highcontrast') document.body.classList.add('theme-highcontrast'); }
 function alternarFonte() { document.body.classList.toggle('font-dyslexia'); }
 function atualizarLabelLinhas() { const lbl = document.getElementById('totalLinhasLabel'); if (lbl) lbl.textContent = totalLinhasAtual + ' linha' + (totalLinhasAtual !== 1 ? 's' : ''); document.querySelectorAll('.row-controls button').forEach(function (btn, i) { btn.disabled = (i === 0) ? totalLinhasAtual <= CONFIG.LINHAS_MIN : totalLinhasAtual >= CONFIG.LINHAS_MAX; }); }
@@ -1406,7 +1379,6 @@ function habilitarEdicao(rowIdx) {
   const firstCell = tr.querySelector('.cell-q'); if (firstCell) { firstCell.focus(); firstCell.select(); }
 }
 
-/* ============ FUNÇÕES RECONSTRUÍDAS (após truncamento) ============ */
 async function excluirLinha(rowIdx) {
   const tr = document.querySelector('#tbodyRespostas tr[data-row-idx="' + rowIdx + '"]'); if (!tr) return; cancelarAutoSave(rowIdx);
   const id = tr.dataset.id;
@@ -1482,34 +1454,53 @@ function exportarXLSXDashboard() {
   toastOk('XLSX exportado.');
 }
 
-/* ================== HELPERS PDF ================== */
+/* ================== CABEÇALHO PDF — CORREÇÃO #2 e #4 ================== */
 function montarCabecalhoPDF(doc, titulo, filtros) {
   const f = filtros || filtrosAdmin;
+  const pageW = doc.internal.pageSize.getWidth();
+
+  // Fundo do cabeçalho
+  doc.setFillColor(241, 245, 249);
+  doc.rect(0, 0, pageW, 40, 'F');
+  // Barra accent superior
+  doc.setFillColor(79, 70, 229);
+  doc.rect(0, 0, pageW, 3, 'F');
+
+  // Título
+  doc.setTextColor(15, 23, 42);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(17);
+  doc.text(titulo, 14, 16);
+
+  // Data e hora (topo direito)
+  const agora = new Date();
+  const dataStr = agora.toLocaleDateString('pt-BR');
+  const horaStr = agora.toLocaleTimeString('pt-BR');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(10);
+  doc.setTextColor(51, 65, 85);
+  doc.text('Gerado em ' + dataStr + ' · ' + horaStr, pageW - 14, 16, { align: 'right' });
+
+  // Filtros
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(10);
+  doc.setTextColor(15, 23, 42);
   const partes = [];
   if (f.escola) partes.push('Escola: ' + f.escola);
   if (f.turma) partes.push('Turma: ' + f.turma);
   if (f.serie) partes.push('Série: ' + f.serie);
   if (f.disciplina) partes.push('Componente: ' + f.disciplina);
-  const filtroTxt = partes.length ? partes.join('  |  ') : 'Sem filtros aplicados';
-  const pageW = doc.internal.pageSize.getWidth();
-  doc.setFillColor(245, 247, 250);
-  doc.rect(0, 0, pageW, 26, 'F');
-  doc.setTextColor(15, 23, 42);
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(14);
-  doc.text(titulo, 14, 11);
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(10);
-  doc.setTextColor(71, 85, 105);
-  doc.text(filtroTxt, 14, 18);
-  const agora = new Date().toLocaleString('pt-BR');
-  doc.setFontSize(8);
-  doc.text('Gerado em ' + agora, pageW - 14, 18, { align: 'right' });
+  const filtroTxt = partes.length ? 'Filtros aplicados → ' + partes.join('   |   ') : 'Sem filtros aplicados';
+  const lines = doc.splitTextToSize(filtroTxt, pageW - 28);
+  let y = 26;
+  lines.forEach(function(line) { doc.text(line, 14, y); y += 5; });
+
+  // Linha inferior
   doc.setDrawColor(203, 213, 225);
-  doc.setLineWidth(0.3);
-  doc.line(14, 26, pageW - 14, 26);
+  doc.setLineWidth(0.5);
+  doc.line(14, 38, pageW - 14, 38);
   doc.setTextColor(15, 23, 42);
-  return 32;
+  return 44;
 }
 
 function rodapePDF(doc) {
@@ -1530,7 +1521,6 @@ function calcularMaxColuna(rows, colIdx) {
   return max;
 }
 
-/* ================== PDF GRÁFICOS ================== */
 function exportarPDFGraficos() {
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ orientation:'landscape', unit:'mm', format:'a4' });
@@ -1543,9 +1533,7 @@ function exportarPDFGraficos() {
     { id:'chartRespostasPorQuestao', label:'Distribuição de Respostas' }
   ];
   const pageW = doc.internal.pageSize.getWidth();
-  const margem = 14;
-  const chartW = (pageW - margem * 2 - 5) / 2;
-  const chartH = 75;
+  const margem = 14; const chartW = (pageW - margem * 2 - 5) / 2; const chartH = 75;
   let col = 0, row = 0;
   items.forEach(function (item) {
     const canvas = document.getElementById(item.id); if (!canvas) return;
@@ -1555,7 +1543,7 @@ function exportarPDFGraficos() {
       const x = margem + col * (chartW + 5);
       const yPos = y + row * (chartH + 15);
       if (yPos + chartH > doc.internal.pageSize.getHeight() - 15) { doc.addPage(); y = 20; row = 0; }
-      doc.setFontSize(10); doc.setTextColor(15, 23, 42); doc.setFont('helvetica','bold');
+      doc.setFontSize(11); doc.setTextColor(15, 23, 42); doc.setFont('helvetica','bold');
       doc.text(item.label, x, yPos - 2);
       doc.addImage(img, 'PNG', x, yPos, chartW, chartH);
       col++;
@@ -1566,14 +1554,12 @@ function exportarPDFGraficos() {
   toastOk('PDF gerado.');
 }
 
-/* ================== CÁLCULOS ================== */
 function calcularPorEscola(dados) {
   const mapa = {};
   dados.forEach(function (r) {
     const k = r.Escola || '—';
     if (!mapa[k]) mapa[k] = { escola: k, turmas: new Set(), alunos: 0, acertos: 0, itens: 0 };
-    mapa[k].turmas.add(r.Turma || '—');
-    mapa[k].alunos++;
+    mapa[k].turmas.add(r.Turma || '—'); mapa[k].alunos++;
     const acertos = parseInt(r.Acertos || r.Total_Acertos || 0, 10) || 0;
     const totalQ = getTotalQuestoes(r.Serie, r.Disciplina);
     mapa[k].acertos += acertos; mapa[k].itens += totalQ;
@@ -1623,7 +1609,6 @@ function calcularPorComponente(dados) {
   }).sort(function (a, b) { return parseFloat(b.pct) - parseFloat(a.pct); });
 }
 
-/* ================== PDF ESCOLA / TURMA / QUESTÕES ================== */
 function exportarPDFEscola() {
   const dados = getDadosFiltradosAdmin();
   if (!dados.length) { toastWarn('Sem dados.'); return; }
@@ -1637,8 +1622,8 @@ function exportarPDFEscola() {
     startY: y,
     head: [['Escola','Turmas','Alunos','Acertos/Itens','Média','% Acerto','Proficiência']],
     body: body,
-    styles: { fontSize: 9, cellPadding: 1.4, textColor: [15,23,42], fontStyle: 'bold' },
-    headStyles: { fillColor: [71,85,105], textColor: 255, fontStyle: 'bold', fontSize: 9 },
+    styles: { fontSize: 9.5, cellPadding: 1.5, textColor: [15,23,42], fontStyle: 'bold' },
+    headStyles: { fillColor: [71,85,105], textColor: 255, fontStyle: 'bold', fontSize: 9.5 },
     alternateRowStyles: { fillColor: [248,250,252] },
     didParseCell: function (data) {
       if (data.section === 'body' && data.column.index === 5) {
@@ -1667,7 +1652,7 @@ function exportarPDFTurma() {
     startY: y,
     head: [['Escola','Turma','Série','Disciplina','Qtd','Acertos','Média','%','Proficiência']],
     body: body,
-    styles: { fontSize: 9, cellPadding: 1.4, textColor: [15,23,42], fontStyle: 'bold' },
+    styles: { fontSize: 9.5, cellPadding: 1.5, textColor: [15,23,42], fontStyle: 'bold' },
     headStyles: { fillColor: [71,85,105], textColor: 255, fontStyle: 'bold' },
     alternateRowStyles: { fillColor: [248,250,252] },
     didParseCell: function (data) {
@@ -1682,6 +1667,7 @@ function exportarPDFTurma() {
   toastOk('PDF turma gerado.');
 }
 
+/* ============ CORREÇÃO #3: Por Questões com percentuais A/B/C/D ============ */
 function calcularPorQuestao(dados, filtroQ) {
   const filtros = filtroQ || filtrosAdmin;
   const filtrados = dados.filter(function (r) {
@@ -1709,28 +1695,50 @@ function calcularPorQuestao(dados, filtroQ) {
       } else ausentes++;
     });
     const gabItem = gabMap[qKey];
-    const pct = respondidas > 0 ? (acertos / respondidas) * 100 : 0;
-    resultado.push({ questao: qKey, gabarito: gabItem ? gabItem.letra : '—', descritor: gabItem ? (gabItem.descritor || '—') : '—', descricao: gabItem ? (gabItem.descricao || '—') : '—', respondidas: respondidas, ausentes: ausentes, A: contagem.A, B: contagem.B, C: contagem.C, D: contagem.D, pct: pct.toFixed(1), acertos: acertos });
+    const pctCorreto = respondidas > 0 ? (acertos / respondidas) * 100 : 0;
+    const pctA = respondidas > 0 ? (contagem.A / respondidas) * 100 : 0;
+    const pctB = respondidas > 0 ? (contagem.B / respondidas) * 100 : 0;
+    const pctC = respondidas > 0 ? (contagem.C / respondidas) * 100 : 0;
+    const pctD = respondidas > 0 ? (contagem.D / respondidas) * 100 : 0;
+    const pctTotal = pctA + pctB + pctC + pctD;
+    const media = pctCorreto / 10;
+    resultado.push({
+      questao: qKey, gabarito: gabItem ? gabItem.letra : '—',
+      descritor: gabItem ? (gabItem.descritor || '—') : '—',
+      descricao: gabItem ? (gabItem.descricao || '—') : '—',
+      respondidas: respondidas, ausentes: ausentes,
+      A: contagem.A, B: contagem.B, C: contagem.C, D: contagem.D,
+      pctA: pctA.toFixed(1), pctB: pctB.toFixed(1), pctC: pctC.toFixed(1), pctD: pctD.toFixed(1),
+      pctTotal: pctTotal.toFixed(1),
+      pct: pctCorreto.toFixed(1), media: media.toFixed(1), acertos: acertos
+    });
   }
   return { totalQ, resultado, filtrados };
 }
 
-/* ======== AJUSTE 5: percentuais com borda colorida verde/vermelha ======== */
-function badgePctHtml(pctStr, respondidas) {
-  const pctNum = parseFloat(pctStr);
-  let cls = 'pct-mid';
-  if (respondidas > 0) { if (pctNum >= 70) cls = 'pct-high'; else if (pctNum < 50) cls = 'pct-low'; }
-  return '<span class="pct-badge ' + cls + '">' + pctStr + '%</span>';
+function optPctBadge(val, isGabarito) {
+  const n = parseFloat(val);
+  const cls = isGabarito ? 'is-correct' : (n < 0.1 ? 'is-wrong is-zero' : 'is-wrong');
+  return '<span class="opt-pct ' + cls + '">' + val + '%</span>';
 }
+function pctCls(v) { const n = parseFloat(v); return n >= 70 ? 'pct-high' : n >= 50 ? 'pct-mid' : 'pct-low'; }
+function mediaCls(v) { const n = parseFloat(v); return n >= 7 ? 'alta' : n >= 5 ? 'media' : 'baixa'; }
 
 function atualizarRelatorioQuestoes() {
   const tbody = document.querySelector('#tabelaRelatorioQuestoes tbody'); if (!tbody) return;
   const filtroQ = { escola: document.getElementById('relQEscola').value, turma: document.getElementById('relQTurma').value, serie: document.getElementById('relQSerie').value, disciplina: document.getElementById('relQDisciplina').value };
   const { resultado, filtrados } = calcularPorQuestao(dadosGlobais, filtroQ);
   const info = document.getElementById('resumoQuestoesInfo');
-  if (info) info.innerHTML = '<span class="badge bg-primary">' + filtrados.length + ' registro(s)</span> <span class="badge bg-secondary">' + resultado.length + ' questão(ões)</span> <span class="badge bg-success">Borda verde = ≥70%</span> <span class="badge bg-danger">Borda vermelha = &lt;50%</span>';
+  if (info) info.innerHTML =
+    '<span class="badge bg-primary">' + filtrados.length + ' registro(s)</span> ' +
+    '<span class="badge bg-secondary">' + resultado.length + ' questão(ões)</span> ' +
+    '<span class="badge bg-success">Contorno verde = gabarito</span> ' +
+    '<span class="badge bg-danger">Contorno vermelho = erro</span> ' +
+    '<span class="badge bg-info text-dark">MÉDIA em escala 0–10</span>';
   tbody.innerHTML = '';
+  let somaTotalMedia = 0, countMedia = 0;
   resultado.forEach(function (r) {
+    const gab = r.gabarito;
     tbody.innerHTML += '<tr>' +
       '<td><strong>' + escapeHtml(r.questao) + '</strong></td>' +
       '<td><span class="item-opt-badge is-gabarito">' + escapeHtml(r.gabarito) + '</span></td>' +
@@ -1738,13 +1746,34 @@ function atualizarRelatorioQuestoes() {
       '<td class="descritor-cell">' + escapeHtml(r.descricao) + '</td>' +
       '<td>' + r.respondidas + '</td>' +
       '<td>' + r.ausentes + '</td>' +
-      '<td>' + r.A + '</td>' +
-      '<td>' + r.B + '</td>' +
-      '<td>' + r.C + '</td>' +
-      '<td>' + r.D + '</td>' +
-      '<td>' + badgePctHtml(r.pct, r.respondidas) + '</td>' +
+      '<td>' + optPctBadge(r.pctA, gab === 'A') + '</td>' +
+      '<td>' + optPctBadge(r.pctB, gab === 'B') + '</td>' +
+      '<td>' + optPctBadge(r.pctC, gab === 'C') + '</td>' +
+      '<td>' + optPctBadge(r.pctD, gab === 'D') + '</td>' +
+      '<td><span class="pct-badge ' + pctCls(r.pct) + '">' + r.pct + '%</span></td>' +
+      '<td><span class="media-badge ' + mediaCls(r.media) + '">' + r.media + '</span></td>' +
       '</tr>';
+    if (r.respondidas > 0) { somaTotalMedia += parseFloat(r.media); countMedia++; }
   });
+  // Linha de média geral
+  if (countMedia > 0) {
+    const mediaGeral = somaTotalMedia / countMedia;
+    const sumA = resultado.reduce(function (s, r) { return s + parseFloat(r.pctA); }, 0) / resultado.length;
+    const sumB = resultado.reduce(function (s, r) { return s + parseFloat(r.pctB); }, 0) / resultado.length;
+    const sumC = resultado.reduce(function (s, r) { return s + parseFloat(r.pctC); }, 0) / resultado.length;
+    const sumD = resultado.reduce(function (s, r) { return s + parseFloat(r.pctD); }, 0) / resultado.length;
+    const sumAcerto = resultado.reduce(function (s, r) { return s + parseFloat(r.pct); }, 0) / resultado.length;
+    tbody.innerHTML += '<tr style="background:#eef2ff;font-weight:800;border-top:3px solid #4f46e5">' +
+      '<td colspan="5" style="text-align:right">MÉDIA GERAL →</td>' +
+      '<td>—</td>' +
+      '<td><span class="opt-pct">' + sumA.toFixed(1) + '%</span></td>' +
+      '<td><span class="opt-pct">' + sumB.toFixed(1) + '%</span></td>' +
+      '<td><span class="opt-pct">' + sumC.toFixed(1) + '%</span></td>' +
+      '<td><span class="opt-pct">' + sumD.toFixed(1) + '%</span></td>' +
+      '<td><span class="pct-badge ' + pctCls(sumAcerto) + '">' + sumAcerto.toFixed(1) + '%</span></td>' +
+      '<td><span class="media-badge ' + mediaCls(mediaGeral) + '">' + mediaGeral.toFixed(1) + '</span></td>' +
+      '</tr>';
+  }
 }
 
 function exportarPDFQuestoes() {
@@ -1753,21 +1782,42 @@ function exportarPDFQuestoes() {
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ orientation:'landscape', unit:'mm', format:'a4' });
   const y = montarCabecalhoPDF(doc, 'Relatório por Questões', filtroQ);
-  const body = resultado.map(function (r) { return [r.questao, r.gabarito, r.descritor, (r.descricao || '').substring(0, 60), r.respondidas, r.ausentes, r.A, r.B, r.C, r.D, r.pct + '%']; });
+  const body = resultado.map(function (r) {
+    return [
+      r.questao, r.gabarito, (r.descritor || '—').substring(0, 40), (r.descricao || '').substring(0, 55),
+      r.respondidas, r.ausentes,
+      r.pctA + '%', r.pctB + '%', r.pctC + '%', r.pctD + '%',
+      r.pct + '%', r.media
+    ];
+  });
   const maxPct = calcularMaxColuna(body, 10);
   doc.autoTable({
     startY: y,
-    head: [['Q','Gab','Descritor','Descrição','Resp','Aus','A','B','C','D','% Acerto']],
+    head: [['Questão','Gab.','Descritor','Descrição','Resp.','Aus.','A','B','C','D','% Acerto','MÉDIA']],
     body: body,
     styles: { fontSize: 8, cellPadding: 1.2, textColor: [15,23,42], fontStyle: 'bold' },
-    headStyles: { fillColor: [71,85,105], textColor: 255, fontStyle: 'bold' },
+    headStyles: { fillColor: [71,85,105], textColor: 255, fontStyle: 'bold', fontSize: 8 },
     alternateRowStyles: { fillColor: [248,250,252] },
-    columnStyles: { 3: { cellWidth: 65 } },
+    columnStyles: { 2: { cellWidth: 34 }, 3: { cellWidth: 48 }, 6: { cellWidth: 14 }, 7: { cellWidth: 14 }, 8: { cellWidth: 14 }, 9: { cellWidth: 14 } },
     didParseCell: function (data) {
-      if (data.section === 'body' && data.column.index === 10) {
+      if (data.section !== 'body') return;
+      const gab = data.row.raw[1];
+      if (data.column.index >= 6 && data.column.index <= 9) {
+        const letra = ['A','B','C','D'][data.column.index - 6];
+        if (letra === gab) { data.cell.styles.fillColor = [209, 250, 229]; data.cell.styles.textColor = [6, 78, 59]; data.cell.styles.fontStyle = 'bold'; }
+        else { data.cell.styles.fillColor = [254, 226, 226]; data.cell.styles.textColor = [127, 29, 29]; }
+      }
+      if (data.column.index === 10) {
         const n = parseFloat(String(data.cell.raw).replace('%', ''));
         if (!isNaN(n) && n >= maxPct * 0.95) { data.cell.styles.fillColor = [220, 252, 231]; data.cell.styles.fontStyle = 'bold'; data.cell.styles.textColor = [6, 78, 59]; }
-        else if (!isNaN(n) && n < 50) { data.cell.styles.textColor = [127, 29, 29]; }
+      }
+      if (data.column.index === 11) {
+        const n = parseFloat(String(data.cell.raw));
+        if (!isNaN(n)) {
+          if (n >= 7) { data.cell.styles.fillColor = [220, 252, 231]; data.cell.styles.textColor = [6, 78, 59]; data.cell.styles.fontStyle = 'bold'; }
+          else if (n >= 5) { data.cell.styles.fillColor = [254, 243, 199]; data.cell.styles.textColor = [120, 53, 15]; }
+          else { data.cell.styles.fillColor = [254, 226, 226]; data.cell.styles.textColor = [127, 29, 29]; }
+        }
       }
     }
   });
@@ -1823,6 +1873,17 @@ function filtrarTabelaTurma() {
   });
 }
 
+/* ======== CORREÇÃO #1 e #5: rótulos multi-linha ======== */
+function wrapLabel(text, maxLen) {
+  maxLen = maxLen || 24;
+  if (!text) return '';
+  if (text.length <= maxLen) return text;
+  const mid = Math.floor(text.length / 2);
+  let splitAt = text.lastIndexOf(' ', mid + 6);
+  if (splitAt < 8 || splitAt > text.length - 5) splitAt = mid;
+  return [text.substring(0, splitAt).trim(), text.substring(splitAt).trim()];
+}
+
 function renderChartEscolas(rows, canvasId) {
   canvasId = canvasId || 'chartEscolas';
   destruirChart(canvasId);
@@ -1830,8 +1891,13 @@ function renderChartEscolas(rows, canvasId) {
   const top = rows.slice(0, 15);
   charts[canvasId] = new Chart(ctx, {
     type: 'bar',
-    data: { labels: top.map(function (r) { return r.escola.length > 25 ? r.escola.substring(0, 25) + '…' : r.escola; }), datasets: [{ label: '% acerto', data: top.map(function (r) { return parseFloat(r.pct); }), backgroundColor: '#4f46e5', borderRadius: 6 }] },
-    options: { indexAxis:'y', responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false }, datalabels:{ anchor:'end', align:'end', formatter: function (v) { return v.toFixed(1) + '%'; }, font:{ size:13, weight:'bold', color:'#0f172a' }, color:'#0f172a' } }, scales:{ x:{ beginAtZero:true, max:100, ticks:{ font:{ size:13, weight:'600', color:'#0f172a' } } }, y:{ ticks:{ font:{ size:12, weight:'600', color:'#0f172a' } } } } }
+    data: { labels: top.map(function (r) { return wrapLabel(r.escola, 26); }), datasets: [{ label: '% acerto', data: top.map(function (r) { return parseFloat(r.pct); }), backgroundColor: '#4f46e5', borderRadius: 6 }] },
+    options: { indexAxis:'y', responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ display:true, position:'bottom', labels:{ font:{ size:14, weight:'bold', color:'#0f172a' } } },
+        datalabels:{ anchor:'end', align:'end', formatter: function (v) { return v.toFixed(1) + '%'; }, font:{ size:13, weight:'bold', color:'#0f172a' }, color:'#0f172a' },
+        tooltip:{ callbacks:{ title: function (c) { return String(c[0].label).replace(',', ' '); } } } },
+      scales:{ x:{ beginAtZero:true, max:100, ticks:{ font:{ size:13, weight:'600', color:'#0f172a' } }, grid:{ color:'rgba(148,163,184,.3)' } },
+        y:{ autoSkip:false, ticks:{ font:{ size:11, weight:'600', color:'#0f172a' }, callback: function (v) { return this.getLabelForValue(v); } } } } }
   });
 }
 
@@ -1841,8 +1907,10 @@ function renderChartPizza(acertos, erros, canvasId) {
   const ctx = document.getElementById(canvasId); if (!ctx) return;
   charts[canvasId] = new Chart(ctx, {
     type: 'doughnut',
-    data: { labels:['Acertos','Erros'], datasets:[{ data:[acertos, Math.max(0, erros)], backgroundColor:['#10b981','#ef4444'], borderWidth:2, borderColor:'#fff' }] },
-    options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ font:{ size:14, weight:'bold', color:'#0f172a' } } }, datalabels:{ color:'#fff', font:{ weight:'bold', size:14 }, formatter: function (v, c) { const t = c.dataset.data.reduce(function (s, n) { return s + n; }, 0); return t ? Math.round(v/t*100) + '%' : '0%'; } } } }
+    data: { labels:['Acertos','Erros'], datasets:[{ data:[acertos, Math.max(0, erros)], backgroundColor:['#10b981','#ef4444'], borderWidth:3, borderColor:'#fff' }] },
+    options: { responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ position:'bottom', labels:{ font:{ size:14, weight:'bold', color:'#0f172a' }, padding:14 } },
+        datalabels:{ color:'#fff', font:{ weight:'bold', size:15 }, formatter: function (v, c) { const t = c.dataset.data.reduce(function (s, n) { return s + n; }, 0); return t ? Math.round(v/t*100) + '%' : '0%'; } } } }
   });
 }
 
@@ -1867,8 +1935,13 @@ function renderChartDescritores(dados, canvasId) {
   const valores = labels.map(function (k) { return mapa[k].total ? (mapa[k].ok / mapa[k].total) * 100 : 0; });
   charts[canvasId] = new Chart(ctx, {
     type:'bar',
-    data:{ labels: labels, datasets:[{ label:'% acerto', data: valores, backgroundColor:'#06b6d4', borderRadius:6 }] },
-    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false }, datalabels:{ anchor:'end', align:'top', formatter: function (v) { return v.toFixed(1) + '%'; }, font:{ size:12, weight:'bold', color:'#0f172a' } } }, scales:{ x:{ ticks:{ font:{ size:11, weight:'600', color:'#0f172a' } } }, y:{ beginAtZero:true, max:100, ticks:{ font:{ size:12, weight:'600', color:'#0f172a' } } } } }
+    data:{ labels: labels.map(function (l) { return wrapLabel(l, 22); }), datasets:[{ label:'% acerto', data: valores, backgroundColor:'#06b6d4', borderRadius:6 }] },
+    options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ display:true, position:'bottom', labels:{ font:{ size:14, weight:'bold', color:'#0f172a' } } },
+        datalabels:{ anchor:'end', align:'top', formatter: function (v) { return v.toFixed(1) + '%'; }, font:{ size:12, weight:'bold', color:'#0f172a' }, color:'#0f172a' },
+        tooltip:{ callbacks:{ title: function (c) { return String(c[0].label).replace(',', ' '); } } } },
+      scales:{ x:{ autoSkip:false, ticks:{ font:{ size:11, weight:'600', color:'#0f172a' } } },
+        y:{ beginAtZero:true, max:100, ticks:{ font:{ size:12, weight:'600', color:'#0f172a' } } } } }
   });
 }
 
@@ -1897,7 +1970,13 @@ function renderChartStacked(dados, canvasId) {
   charts[canvasId] = new Chart(ctx, {
     type:'bar',
     data:{ labels: labels, datasets:[{ label:'Acertos %', data: acertos, backgroundColor:'#10b981' }, { label:'Erros %', data: erros, backgroundColor:'#ef4444' }] },
-    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ font:{ size:13, weight:'bold', color:'#0f172a' } } }, datalabels:{ display:false } }, scales:{ x:{ stacked:true, ticks:{ font:{ size:12, weight:'600', color:'#0f172a' } } }, y:{ stacked:true, beginAtZero:true, max:100, ticks:{ font:{ size:12, weight:'600', color:'#0f172a' } } } } }
+    options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ position:'bottom', labels:{ font:{ size:13, weight:'bold', color:'#0f172a' } } },
+        datalabels:{ color:'#fff', font:{ size:11, weight:'bold' },
+          formatter: function (v) { return v >= 8 ? Math.round(v) + '%' : ''; },
+          display: function (ctx) { return ctx.dataset.data[ctx.dataIndex] >= 8; } } },
+      scales:{ x:{ stacked:true, ticks:{ font:{ size:12, weight:'600', color:'#0f172a' } } },
+        y:{ stacked:true, beginAtZero:true, max:100, ticks:{ callback: function (v) { return v + '%'; }, font:{ size:12, weight:'600', color:'#0f172a' } } } } }
   });
 }
 
@@ -1928,7 +2007,19 @@ function renderChartRespostasPorQuestao(dados, canvasId) {
       { label:'C', data:C, backgroundColor:'#f59e0b' },
       { label:'D', data:D, backgroundColor:'#ef4444' }
     ] },
-    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ font:{ size:13, weight:'bold', color:'#0f172a' } } }, datalabels:{ display:false } }, scales:{ x:{ stacked:true, ticks:{ font:{ size:12, weight:'600', color:'#0f172a' } } }, y:{ stacked:true, beginAtZero:true, ticks:{ font:{ size:12, weight:'600', color:'#0f172a' } } } } }
+    options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ position:'bottom', labels:{ font:{ size:14, weight:'bold', color:'#0f172a' } } },
+        datalabels:{ color:'#fff', font:{ size:11, weight:'bold' },
+          formatter: function (v, c) {
+            const total = c.chart.data.datasets.reduce(function (s, d) { return s + d.data[c.dataIndex]; }, 0);
+            return total > 0 && (v / total) >= 0.08 ? Math.round((v / total) * 100) + '%' : '';
+          },
+          display: function (ctx) {
+            const total = ctx.chart.data.datasets.reduce(function (s, d) { return s + d.data[ctx.dataIndex]; }, 0);
+            return total > 0 && (ctx.dataset.data[ctx.dataIndex] / total) >= 0.08;
+          } } },
+      scales:{ x:{ stacked:true, ticks:{ font:{ size:12, weight:'600', color:'#0f172a' } } },
+        y:{ stacked:true, beginAtZero:true, ticks:{ font:{ size:12, weight:'600', color:'#0f172a' } } } } }
   });
 }
 
@@ -2065,7 +2156,12 @@ function renderTRI_CCI() {
   charts['chartCCI'] = new Chart(ctx, {
     type:'line',
     data:{ labels: xs.map(function (x) { return x.toFixed(1); }), datasets:[{ label:'P(θ)', data: ys, borderColor:'#4f46e5', backgroundColor:'rgba(79,70,229,.12)', fill:true, tension:.35, pointRadius:0, borderWidth:3 }] },
-    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ font:{ size:14, weight:'bold', color:'#0f172a' } } }, datalabels:{ display:false }, title:{ display:true, text:'Item Q' + (idx + 1) + ' · a=' + p.a.toFixed(2) + ' b=' + p.b.toFixed(2) + ' c=' + p.c.toFixed(2), font:{ size:14, weight:'bold', color:'#0f172a' } } }, scales:{ x:{ title:{ display:true, text:'θ', font:{ size:13, weight:'bold', color:'#0f172a' } }, ticks:{ font:{ size:12, weight:'600', color:'#0f172a' } } }, y:{ min:0, max:1, title:{ display:true, text:'P(θ)', font:{ size:13, weight:'bold', color:'#0f172a' } }, ticks:{ font:{ size:12, weight:'600', color:'#0f172a' } } } } }
+    options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ position:'bottom', labels:{ font:{ size:14, weight:'bold', color:'#0f172a' } } },
+        datalabels:{ display:false },
+        title:{ display:true, text:'Item Q' + (idx + 1) + ' · a=' + p.a.toFixed(2) + ' b=' + p.b.toFixed(2) + ' c=' + p.c.toFixed(2), font:{ size:15, weight:'bold', color:'#0f172a' } } },
+      scales:{ x:{ title:{ display:true, text:'θ (logit)', font:{ size:13, weight:'bold', color:'#0f172a' } }, ticks:{ font:{ size:12, weight:'600', color:'#0f172a' } } },
+        y:{ min:0, max:1, title:{ display:true, text:'P(θ)', font:{ size:13, weight:'bold', color:'#0f172a' } }, ticks:{ font:{ size:12, weight:'600', color:'#0f172a' } } } } }
   });
 }
 
@@ -2079,7 +2175,12 @@ function renderTRI_CII() {
   charts['chartCII'] = new Chart(ctx, {
     type:'line',
     data:{ labels: xs.map(function (x) { return x.toFixed(1); }), datasets:[{ label:'I(θ)', data: ys, borderColor:'#06b6d4', backgroundColor:'rgba(6,182,212,.15)', fill:true, tension:.35, pointRadius:0, borderWidth:3 }] },
-    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ font:{ size:14, weight:'bold', color:'#0f172a' } } }, datalabels:{ display:false }, title:{ display:true, text:'Item Q' + (idx + 1) + ' · a=' + p.a.toFixed(2) + ' b=' + p.b.toFixed(2) + ' c=' + p.c.toFixed(2), font:{ size:14, weight:'bold', color:'#0f172a' } } }, scales:{ x:{ title:{ display:true, text:'θ', font:{ size:13, weight:'bold', color:'#0f172a' } }, ticks:{ font:{ size:12, weight:'600', color:'#0f172a' } } }, y:{ beginAtZero:true, title:{ display:true, text:'I(θ)', font:{ size:13, weight:'bold', color:'#0f172a' } }, ticks:{ font:{ size:12, weight:'600', color:'#0f172a' } } } } }
+    options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ position:'bottom', labels:{ font:{ size:14, weight:'bold', color:'#0f172a' } } },
+        datalabels:{ display:false },
+        title:{ display:true, text:'Item Q' + (idx + 1) + ' · a=' + p.a.toFixed(2) + ' b=' + p.b.toFixed(2) + ' c=' + p.c.toFixed(2), font:{ size:15, weight:'bold', color:'#0f172a' } } },
+      scales:{ x:{ title:{ display:true, text:'θ (logit)', font:{ size:13, weight:'bold', color:'#0f172a' } }, ticks:{ font:{ size:12, weight:'600', color:'#0f172a' } } },
+        y:{ beginAtZero:true, title:{ display:true, text:'I(θ)', font:{ size:13, weight:'bold', color:'#0f172a' } }, ticks:{ font:{ size:12, weight:'600', color:'#0f172a' } } } } }
   });
 }
 
@@ -2092,7 +2193,10 @@ function renderTRI_charts() {
     charts['chartTIC'] = new Chart(ctxT, {
       type:'line',
       data:{ labels: xs.map(function (x) { return x.toFixed(1); }), datasets:[{ label:'TIC(θ)', data: ys, borderColor:'#10b981', backgroundColor:'rgba(16,185,129,.15)', fill:true, tension:.35, pointRadius:0, borderWidth:3 }] },
-      options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ font:{ size:14, weight:'bold', color:'#0f172a' } } }, datalabels:{ display:false } }, scales:{ x:{ title:{ display:true, text:'θ', font:{ size:13, weight:'bold', color:'#0f172a' } }, ticks:{ font:{ size:12, weight:'600', color:'#0f172a' } } }, y:{ beginAtZero:true, ticks:{ font:{ size:12, weight:'600', color:'#0f172a' } } } } }
+      options:{ responsive:true, maintainAspectRatio:false,
+        plugins:{ legend:{ position:'bottom', labels:{ font:{ size:14, weight:'bold', color:'#0f172a' } } }, datalabels:{ display:false } },
+        scales:{ x:{ title:{ display:true, text:'θ (logit)', font:{ size:13, weight:'bold', color:'#0f172a' } }, ticks:{ font:{ size:12, weight:'600', color:'#0f172a' } } },
+          y:{ beginAtZero:true, title:{ display:true, text:'Informação do Teste', font:{ size:13, weight:'bold', color:'#0f172a' } }, ticks:{ font:{ size:12, weight:'600', color:'#0f172a' } } } } }
     });
   }
   destruirChart('chartHistTheta');
@@ -2105,7 +2209,9 @@ function renderTRI_charts() {
     charts['chartHistTheta'] = new Chart(ctxH, {
       type:'bar',
       data:{ labels: labels, datasets:[{ label:'Alunos', data: counts, backgroundColor:'#8b5cf6', borderRadius:4 }] },
-      options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false }, datalabels:{ anchor:'end', align:'top', font:{ size:11, weight:'bold', color:'#0f172a' } } }, scales:{ x:{ ticks:{ maxRotation:45, minRotation:45, font:{ size:9, weight:'600', color:'#0f172a' } } }, y:{ beginAtZero:true, ticks:{ font:{ size:11, weight:'600', color:'#0f172a' } } } } }
+      options:{ responsive:true, maintainAspectRatio:false,
+        plugins:{ legend:{ display:false }, datalabels:{ anchor:'end', align:'top', formatter: function (v) { return v > 0 ? v : ''; }, font:{ size:11, weight:'bold', color:'#0f172a' }, color:'#0f172a' } },
+        scales:{ x:{ ticks:{ maxRotation:45, minRotation:45, font:{ size:9, weight:'600', color:'#0f172a' } } }, y:{ beginAtZero:true, ticks:{ font:{ size:11, weight:'600', color:'#0f172a' } } } } }
     });
   }
   destruirChart('chartCurvasItens');
@@ -2117,7 +2223,10 @@ function renderTRI_charts() {
     charts['chartCurvasItens'] = new Chart(ctxS, {
       type:'line',
       data:{ labels: xs.map(function (x) { return x.toFixed(1); }), datasets: datasets },
-      options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ boxWidth:14, font:{ size:12, weight:'bold', color:'#0f172a' }, padding:12 } }, datalabels:{ display:false } }, scales:{ x:{ title:{ display:true, text:'θ', font:{ size:13, weight:'bold', color:'#0f172a' } }, ticks:{ font:{ size:12, weight:'600', color:'#0f172a' } } }, y:{ min:0, max:1, ticks:{ font:{ size:12, weight:'600', color:'#0f172a' } } } } }
+      options:{ responsive:true, maintainAspectRatio:false,
+        plugins:{ legend:{ position:'bottom', labels:{ boxWidth:14, font:{ size:12, weight:'bold', color:'#0f172a' }, padding:12 } }, datalabels:{ display:false } },
+        scales:{ x:{ title:{ display:true, text:'θ (logit)', font:{ size:13, weight:'bold', color:'#0f172a' } }, ticks:{ font:{ size:12, weight:'600', color:'#0f172a' } } },
+          y:{ min:0, max:1, ticks:{ font:{ size:12, weight:'600', color:'#0f172a' } } } } }
     });
   }
 }
@@ -2132,13 +2241,13 @@ function exportarPDFTRI() {
   const meanB = TRI.params.length ? TRI.params.reduce(function (s, p) { return s + p.b; }, 0) / TRI.params.length : 0;
   const meanTheta = TRI.thetas && TRI.thetas.length ? TRI.thetas.reduce(function (a, b) { return a + b; }, 0) / TRI.thetas.length : 0;
   doc.setFontSize(10); doc.setTextColor(15, 23, 42); doc.setFont('helvetica','bold');
-  doc.text('Itens: ' + TRI.params.length + '  |  a médio: ' + meanA.toFixed(2) + '  |  b médio: ' + meanB.toFixed(2) + '  |  θ médio: ' + meanTheta.toFixed(2) + '  |  Prof. média: ' + thetaToProf(meanTheta) + '  |  Confiabilidade: ' + (TRI.reliability * 100).toFixed(1) + '%', 14, y);
+  doc.text('Itens: ' + TRI.params.length + '   |   a médio: ' + meanA.toFixed(2) + '   |   b médio: ' + meanB.toFixed(2) + '   |   θ médio: ' + meanTheta.toFixed(2) + '   |   Prof. média: ' + thetaToProf(meanTheta) + '   |   Confiabilidade: ' + (TRI.reliability * 100).toFixed(1) + '%', 14, y);
   const bodyP = TRI.params.map(function (p, i) { const gab = TRI.gabMap['Q' + (i + 1)]; return ['Q' + (i + 1), gab ? gab.letra : '—', (gab ? gab.descritor : '—') || '—', p.a.toFixed(2), p.b.toFixed(2), p.c.toFixed(2), (p.p * 100).toFixed(1) + '%', p.n]; });
-  doc.autoTable({ startY: y + 5, head: [['Item','Gab','Descritor','a','b','c','p','N']], body: bodyP, styles:{ fontSize: 9, cellPadding: 1.3, textColor: [15,23,42], fontStyle: 'bold' }, headStyles:{ fillColor: [71,85,105], textColor: 255, fontStyle: 'bold' }, alternateRowStyles:{ fillColor: [248,250,252] } });
+  doc.autoTable({ startY: y + 5, head: [['Item','Gab','Descritor','a','b','c','p','N']], body: bodyP, styles:{ fontSize: 9.5, cellPadding: 1.4, textColor: [15,23,42], fontStyle: 'bold' }, headStyles:{ fillColor: [71,85,105], textColor: 255, fontStyle: 'bold' }, alternateRowStyles:{ fillColor: [248,250,252] } });
   doc.addPage();
   const y2 = montarCabecalhoPDF(doc, 'Proficiências por Aluno (EAP)');
   const bodyA = TRI.alunos.slice().sort(function (a, b) { return b.theta - a.theta; }).map(function (a) { return [a.aluno, (a.escola || '').substring(0, 30), a.turma, a.acertos, a.theta.toFixed(2), a.prof, a.faixa]; });
-  doc.autoTable({ startY: y2, head: [['Aluno','Escola','Turma','Acertos','θ','Prof. SAEB','Faixa']], body: bodyA, styles:{ fontSize: 9, cellPadding: 1.3, textColor: [15,23,42], fontStyle: 'bold' }, headStyles:{ fillColor: [71,85,105], textColor: 255, fontStyle: 'bold' }, alternateRowStyles:{ fillColor: [248,250,252] }, didParseCell: function (data) { if (data.section === 'body' && data.column.index === 5) { const n = parseFloat(String(data.cell.raw)); if (!isNaN(n) && n >= 325) { data.cell.styles.fillColor = [220, 252, 231]; data.cell.styles.fontStyle = 'bold'; data.cell.styles.textColor = [6,78,59]; } } } });
+  doc.autoTable({ startY: y2, head: [['Aluno','Escola','Turma','Acertos','θ','Prof. SAEB','Faixa']], body: bodyA, styles:{ fontSize: 9.5, cellPadding: 1.4, textColor: [15,23,42], fontStyle: 'bold' }, headStyles:{ fillColor: [71,85,105], textColor: 255, fontStyle: 'bold' }, alternateRowStyles:{ fillColor: [248,250,252] }, didParseCell: function (data) { if (data.section === 'body' && data.column.index === 5) { const n = parseFloat(String(data.cell.raw)); if (!isNaN(n) && n >= 325) { data.cell.styles.fillColor = [220, 252, 231]; data.cell.styles.fontStyle = 'bold'; data.cell.styles.textColor = [6,78,59]; } } } });
   rodapePDF(doc);
   doc.save('relatorio_tri_' + new Date().toISOString().slice(0, 10) + '.pdf');
   toastOk('PDF TRI gerado.');
@@ -2248,7 +2357,7 @@ function ampliarParam(idx) {
           { label:'P(θ)', data: ys, borderColor:'#4f46e5', backgroundColor:'rgba(79,70,229,.12)', fill:true, tension:.35, pointRadius:0, borderWidth:3, yAxisID:'y' },
           { label:'I(θ)', data: ysI, borderColor:'#06b6d4', backgroundColor:'rgba(6,182,212,.15)', fill:true, tension:.35, pointRadius:0, borderWidth:3, yAxisID:'y1' }
         ] },
-        options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ font:{ size:14, weight:'bold', color:'#0f172a' } } }, datalabels:{ display:false } }, scales:{ x:{ title:{ display:true, text:'θ', font:{ size:13, weight:'bold', color:'#0f172a' } }, ticks:{ font:{ size:12, weight:'600', color:'#0f172a' } } }, y:{ min:0, max:1, position:'left', title:{ display:true, text:'P(θ)', font:{ size:13, weight:'bold', color:'#0f172a' } }, ticks:{ font:{ size:12, weight:'600', color:'#0f172a' } } }, y1:{ beginAtZero:true, position:'right', grid:{ drawOnChartArea:false }, title:{ display:true, text:'I(θ)', font:{ size:13, weight:'bold', color:'#0f172a' } }, ticks:{ font:{ size:12, weight:'600', color:'#0f172a' } } } } }
+        options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ font:{ size:14, weight:'bold', color:'#0f172a' } } }, datalabels:{ display:false } }, scales:{ x:{ title:{ display:true, text:'θ (logit)', font:{ size:13, weight:'bold', color:'#0f172a' } }, ticks:{ font:{ size:12, weight:'600', color:'#0f172a' } } }, y:{ min:0, max:1, position:'left', title:{ display:true, text:'P(θ)', font:{ size:13, weight:'bold', color:'#0f172a' } }, ticks:{ font:{ size:12, weight:'600', color:'#0f172a' } } }, y1:{ beginAtZero:true, position:'right', grid:{ drawOnChartArea:false }, title:{ display:true, text:'I(θ)', font:{ size:13, weight:'bold', color:'#0f172a' } }, ticks:{ font:{ size:12, weight:'600', color:'#0f172a' } } } } }
       });
     }
   });
@@ -2265,7 +2374,7 @@ function exportarPDFParametros() {
   const meanB = TRI.params.reduce(function (s, p) { return s + p.b; }, 0) / TRI.params.length;
   const meanC = TRI.params.reduce(function (s, p) { return s + p.c; }, 0) / TRI.params.length;
   doc.setFontSize(10); doc.setTextColor(15, 23, 42); doc.setFont('helvetica','bold');
-  doc.text('Itens: ' + TRI.params.length + '  |  a médio: ' + meanA.toFixed(2) + '  |  b médio: ' + meanB.toFixed(2) + '  |  c médio: ' + meanC.toFixed(2) + '  |  Confiabilidade: ' + (TRI.reliability * 100).toFixed(1) + '%', 14, y);
+  doc.text('Itens: ' + TRI.params.length + '   |   a médio: ' + meanA.toFixed(2) + '   |   b médio: ' + meanB.toFixed(2) + '   |   c médio: ' + meanC.toFixed(2) + '   |   Confiabilidade: ' + (TRI.reliability * 100).toFixed(1) + '%', 14, y);
   const body = TRI.params.map(function (p, idx) {
     const gab = TRI.gabMap['Q' + (idx + 1)]; const cls = classificarParametros(p);
     return ['Q' + (idx + 1), gab ? gab.letra : '—', (gab ? gab.descritor : '—') || '—', p.a.toFixed(2) + ' (' + cls.a + ')', p.b.toFixed(2) + ' (' + cls.b + ')', p.c.toFixed(2) + ' (' + cls.c + ')', (p.p * 100).toFixed(1) + '%', p.n];
@@ -2275,7 +2384,7 @@ function exportarPDFParametros() {
     startY: y + 5,
     head: [['Item','Gab','Descritor','a','b','c','p','N']],
     body: body,
-    styles:{ fontSize: 8.5, cellPadding: 1.3, textColor: [15,23,42], fontStyle: 'bold' },
+    styles:{ fontSize: 9, cellPadding: 1.4, textColor: [15,23,42], fontStyle: 'bold' },
     headStyles:{ fillColor: [71,85,105], textColor: 255, fontStyle: 'bold' },
     alternateRowStyles:{ fillColor: [248,250,252] },
     didParseCell: function (data) {
@@ -2290,7 +2399,7 @@ function exportarPDFParametros() {
   toastOk('PDF parâmetros gerado.');
 }
 
-/* ================== BAIXAR / AMPLIAR GRÁFICOS ================== */
+/* ================== BAIXAR / AMPLIAR ================== */
 function baixarGrafico(canvasId, formato) {
   const canvas = document.getElementById(canvasId); if (!canvas) { toastWarn('Gráfico não encontrado.'); return; }
   const mime = formato === 'jpeg' ? 'image/jpeg' : 'image/png';
@@ -2318,7 +2427,7 @@ function ampliarGrafico(canvasId, titulo) {
         plugins: {
           legend: { display: chart.options.plugins?.legend?.display !== false, position:'bottom', labels:{ font:{ size:16, weight:'bold', color:'#0f172a' }, padding:18 } },
           datalabels: chart.options.plugins?.datalabels?.display === false ? { display: false } : {
-            color: '#0f172a', font:{ size:14, weight:'bold' },
+            color: '#0f172a', font:{ size:15, weight:'bold' },
             anchor: chart.options.plugins?.datalabels?.anchor || 'end',
             align: chart.options.plugins?.datalabels?.align || 'end'
           },
@@ -2334,9 +2443,6 @@ function ampliarGrafico(canvasId, titulo) {
         cloneConfig.options.scales[k].ticks.font = { size: 15, weight: 'bold', color: '#0f172a' };
       });
     }
-    if (cloneConfig.options.plugins.datalabels && cloneConfig.options.plugins.datalabels.font) {
-      cloneConfig.options.plugins.datalabels.font = { size: 15, weight: 'bold', color: '#0f172a' };
-    }
     modalChart = new Chart(ctx, cloneConfig);
   }, 60);
 }
@@ -2351,21 +2457,17 @@ function baixarGraficoModal() {
   baixarGrafico(modalCanvasId, 'png');
 }
 
-/* ================== DASHBOARD PÚBLICO ================== */
+/* ================== DASHBOARD ================== */
 async function abrirDashboardPublico() {
   showView('dashboard');
-  if (!adminCarregado && dadosGlobais.length === 0) {
-    await carregarDadosGlobaisAdmin(true);
-  }
+  if (!adminCarregado && dadosGlobais.length === 0) await carregarDadosGlobaisAdmin(true);
   aplicarFiltrosDashboard();
 }
-
 async function carregarDashboardPublico(forcar) {
   if (forcar || dadosGlobais.length === 0) await carregarDadosGlobaisAdmin(true);
   aplicarFiltrosDashboard();
   toastOk('Dashboard atualizado.');
 }
-
 function aplicarFiltrosDashboard() {
   filtrosDash.escola = document.getElementById('dashEscola').value;
   filtrosDash.turma = document.getElementById('dashTurma').value;
@@ -2373,13 +2475,10 @@ function aplicarFiltrosDashboard() {
   filtrosDash.disciplina = document.getElementById('dashDisciplina').value;
   atualizarDashboardCompleto();
 }
-
 function limparFiltrosDashboard() {
   ['dashEscola','dashTurma','dashSerie','dashDisciplina'].forEach(function (id) { const el = document.getElementById(id); if (el) el.value = ''; });
-  aplicarFiltrosDashboard();
-  toastInfo('Filtros limpos.');
+  aplicarFiltrosDashboard(); toastInfo('Filtros limpos.');
 }
-
 function atualizarDashboardCompleto() {
   const dados = getDadosFiltradosDashboard();
   document.getElementById('dashKpiEscolas').textContent = new Set(dados.map(function (r) { return r.Escola; }).filter(Boolean)).size;
@@ -2388,11 +2487,9 @@ function atualizarDashboardCompleto() {
   const totalAcertos = dados.reduce(function (s, r) { return s + (parseInt(r.Acertos || r.Total_Acertos || 0, 10) || 0); }, 0);
   const totalItens = dados.reduce(function (s, r) { return s + getTotalQuestoes(r.Serie, r.Disciplina); }, 0);
   document.getElementById('dashKpiPct').textContent = (totalItens > 0 ? (totalAcertos / totalItens) * 100 : 0).toFixed(1) + '%';
-
   const rowsEscola = calcularPorEscola(dados);
   const rowsTurma = calcularPorTurma(dados);
   const rowsComp = calcularPorComponente(dados);
-
   renderDashChartEscolas(rowsEscola);
   renderDashChartTurmas(rowsTurma);
   renderDashChartComponentes(rowsComp);
@@ -2408,8 +2505,13 @@ function renderDashChartEscolas(rows) {
   const top = rows.slice(0, 10);
   charts['dashChartEscolas'] = new Chart(ctx, {
     type:'bar',
-    data:{ labels: top.map(function (r) { return r.escola.length > 20 ? r.escola.substring(0, 20) + '…' : r.escola; }), datasets:[{ label:'%', data: top.map(function (r) { return parseFloat(r.pct); }), backgroundColor:['#4f46e5','#7c3aed','#06b6d4','#10b981','#f59e0b','#ef4444','#8b5cf6','#ec4899','#14b8a6','#f97316'], borderRadius:6 }] },
-    options:{ indexAxis:'y', responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false }, datalabels:{ anchor:'end', align:'end', formatter: function (v) { return v.toFixed(1) + '%'; }, font:{ size:13, weight:'bold', color:'#0f172a' } } }, scales:{ x:{ beginAtZero:true, max:100, ticks:{ font:{ size:12, weight:'600', color:'#0f172a' } } }, y:{ ticks:{ font:{ size:11, weight:'600', color:'#0f172a' } } } } }
+    data:{ labels: top.map(function (r) { return wrapLabel(r.escola, 22); }), datasets:[{ label:'%', data: top.map(function (r) { return parseFloat(r.pct); }), backgroundColor:['#4f46e5','#7c3aed','#06b6d4','#10b981','#f59e0b','#ef4444','#8b5cf6','#ec4899','#14b8a6','#f97316'], borderRadius:6 }] },
+    options:{ indexAxis:'y', responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ display:false },
+        datalabels:{ anchor:'end', align:'end', formatter: function (v) { return v.toFixed(1) + '%'; }, font:{ size:13, weight:'bold', color:'#0f172a' }, color:'#0f172a' },
+        tooltip:{ callbacks:{ title: function (c) { return String(c[0].label).replace(',', ' '); } } } },
+      scales:{ x:{ beginAtZero:true, max:100, ticks:{ font:{ size:12, weight:'600', color:'#0f172a' } } },
+        y:{ autoSkip:false, ticks:{ font:{ size:11, weight:'600', color:'#0f172a' } } } } }
   });
 }
 
@@ -2419,8 +2521,11 @@ function renderDashChartTurmas(rows) {
   const top = rows.slice(0, 10);
   charts['dashChartTurmas'] = new Chart(ctx, {
     type:'bar',
-    data:{ labels: top.map(function (r) { return (r.turma || '') + ' · ' + (r.serie || '').substring(0, 4); }), datasets:[{ label:'%', data: top.map(function (r) { return parseFloat(r.pct); }), backgroundColor:'#06b6d4', borderRadius:6 }] },
-    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false }, datalabels:{ anchor:'end', align:'top', formatter: function (v) { return v.toFixed(1) + '%'; }, font:{ size:12, weight:'bold', color:'#0f172a' } } }, scales:{ x:{ ticks:{ font:{ size:11, weight:'600', color:'#0f172a' } } }, y:{ beginAtZero:true, max:100, ticks:{ font:{ size:12, weight:'600', color:'#0f172a' } } } } }
+    data:{ labels: top.map(function (r) { return [(r.turma || ''), (r.serie || '').substring(0, 6)]; }), datasets:[{ label:'%', data: top.map(function (r) { return parseFloat(r.pct); }), backgroundColor:'#06b6d4', borderRadius:6 }] },
+    options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ display:false },
+        datalabels:{ anchor:'end', align:'top', formatter: function (v) { return v.toFixed(1) + '%'; }, font:{ size:12, weight:'bold', color:'#0f172a' }, color:'#0f172a' } },
+      scales:{ x:{ autoSkip:false, ticks:{ font:{ size:11, weight:'600', color:'#0f172a' } } }, y:{ beginAtZero:true, max:100, ticks:{ font:{ size:12, weight:'600', color:'#0f172a' } } } } }
   });
 }
 
@@ -2430,7 +2535,7 @@ function renderDashChartComponentes(rows) {
   charts['dashChartComponentes'] = new Chart(ctx, {
     type:'doughnut',
     data:{ labels: rows.map(function (r) { return r.disciplina; }), datasets:[{ data: rows.map(function (r) { return parseFloat(r.pct); }), backgroundColor:['#10b981','#f59e0b','#4f46e5'], borderWidth:3, borderColor:'#fff' }] },
-    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ font:{ size:13, weight:'bold', color:'#0f172a' } } }, datalabels:{ color:'#fff', font:{ weight:'bold', size:14 }, formatter: function (v) { return v.toFixed(1) + '%'; } } } }
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ font:{ size:14, weight:'bold', color:'#0f172a' }, padding:14 } }, datalabels:{ color:'#fff', font:{ weight:'bold', size:15 }, formatter: function (v) { return v.toFixed(1) + '%'; } } } }
   });
 }
 
@@ -2462,7 +2567,10 @@ function renderDashChartDistribuicao(dados) {
       { label:'C', data:pC, backgroundColor:'#f59e0b' },
       { label:'D', data:pD, backgroundColor:'#ef4444' }
     ] },
-    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ font:{ size:14, weight:'bold', color:'#0f172a' } } }, datalabels:{ display:false } }, scales:{ x:{ stacked:true, ticks:{ font:{ size:12, weight:'600', color:'#0f172a' } } }, y:{ stacked:true, beginAtZero:true, max:100, ticks:{ callback: function (v) { return v + '%'; }, font:{ size:12, weight:'600', color:'#0f172a' } } } } }
+    options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ position:'bottom', labels:{ font:{ size:14, weight:'bold', color:'#0f172a' } } },
+        datalabels:{ color:'#fff', font:{ size:11, weight:'bold' }, formatter: function (v) { return v >= 10 ? Math.round(v) + '%' : ''; }, display: function (ctx) { return ctx.dataset.data[ctx.dataIndex] >= 10; } } },
+      scales:{ x:{ stacked:true, ticks:{ font:{ size:12, weight:'600', color:'#0f172a' } } }, y:{ stacked:true, beginAtZero:true, max:100, ticks:{ callback: function (v) { return v + '%'; }, font:{ size:12, weight:'600', color:'#0f172a' } } } } }
   });
 }
 
@@ -2480,21 +2588,19 @@ function renderDashChartEscolaComp(dados) {
   const escolas = Array.from(new Set(arr.map(function (a) { return a.escola; }))).slice(0, 15);
   const disciplinas = Array.from(new Set(arr.map(function (a) { return a.disciplina; })));
   const datasets = disciplinas.map(function (d, i) {
-    return {
-      label: d,
-      data: escolas.map(function (e) { const it = arr.find(function (x) { return x.escola === e && x.disciplina === d; }); return it ? it.pct : 0; }),
-      backgroundColor: ['#4f46e5','#10b981','#f59e0b','#ef4444'][i % 4],
-      borderRadius: 6
-    };
+    return { label: d, data: escolas.map(function (e) { const it = arr.find(function (x) { return x.escola === e && x.disciplina === d; }); return it ? it.pct : 0; }), backgroundColor: ['#4f46e5','#10b981','#f59e0b','#ef4444'][i % 4], borderRadius: 6 };
   });
   charts['dashChartEscolaComp'] = new Chart(ctx, {
     type:'bar',
-    data:{ labels: escolas.map(function (e) { return e.length > 22 ? e.substring(0, 22) + '…' : e; }), datasets: datasets },
-    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ font:{ size:13, weight:'bold', color:'#0f172a' } } }, datalabels:{ display:false } }, scales:{ x:{ ticks:{ font:{ size:10, weight:'600', color:'#0f172a' }, maxRotation:45, minRotation:45 } }, y:{ beginAtZero:true, max:100, ticks:{ callback: function (v) { return v + '%'; }, font:{ size:12, weight:'600', color:'#0f172a' } } } } }
+    data:{ labels: escolas.map(function (e) { return wrapLabel(e, 20); }), datasets: datasets },
+    options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ position:'bottom', labels:{ font:{ size:13, weight:'bold', color:'#0f172a' } } },
+        datalabels:{ color:'#fff', font:{ size:11, weight:'bold' }, formatter: function (v) { return v >= 5 ? Math.round(v) + '%' : ''; }, display: function (ctx) { return ctx.dataset.data[ctx.dataIndex] >= 5; } },
+        tooltip:{ callbacks:{ title: function (c) { return String(c[0].label).replace(',', ' '); } } } },
+      scales:{ x:{ autoSkip:false, ticks:{ font:{ size:10, weight:'600', color:'#0f172a' }, maxRotation:45, minRotation:45 } }, y:{ beginAtZero:true, max:100, ticks:{ callback: function (v) { return v + '%'; }, font:{ size:12, weight:'600', color:'#0f172a' } } } } }
   });
 }
 
-/* ================== DIAGNÓSTICO ================== */
 function diagnosticoAbas() {
   const info = { conexao: statusConexao, autenticado: autenticado, totalRegistrosGlobais: dadosGlobais.length, totalFiltradosAdmin: getDadosFiltradosAdmin().length, totalFiltradosDashboard: getDadosFiltradosDashboard().length, filtrosAdmin: filtrosAdmin, filtrosDash: filtrosDash, adminCarregado: adminCarregado, gabaritosCarregados: Object.keys(GABARITOS).length, triParams: TRI.params.length, triAlunos: TRI.alunos.length };
   Swal.fire({ icon:'info', title:'Diagnóstico', html:'<pre style="text-align:left;font-size:.8rem;max-height:400px;overflow:auto">' + escapeHtml(JSON.stringify(info, null, 2)) + '</pre>', width: 640, confirmButtonText:'Fechar' });
