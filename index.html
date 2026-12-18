@@ -224,7 +224,6 @@
   .auto-sync-indicator { position:fixed; bottom:1rem; right:1rem; z-index:400; background:#10b981; color:#fff; padding:.55rem 1rem; border-radius:999px; font-size:.85rem; font-weight:700; box-shadow:0 4px 12px rgba(16,185,129,.4); display:none; align-items:center; gap:.5rem; }
   .auto-sync-indicator.active { display:flex; }
   .auto-sync-indicator .spinner-border { width:1rem; height:1rem; border-width:.15rem; }
-  /* ===== NOVOS ESTILOS (requisitos novos) ===== */
   .turma-badge{ display:inline-block; min-width:26px; padding:.15rem .35rem; margin:2px; border-radius:.3rem; font-weight:800; font-size:.88rem; text-align:center; }
   .turma-ok{ background:#10b981; color:#fff; }
   .turma-missing{ background:#ef4444; color:#fff; }
@@ -462,7 +461,6 @@
 
     <main class="content" id="main-content" tabindex="-1">
       <div class="admin-header">
-        <div class="adm-title d-none" id="admTitle"><i class="bi bi-shield-lock-fill text-primary"></i> Painel Administrativo</div>
         <ul class="nav nav-pills nav-pills-modern" role="tablist">
           <li class="nav-item"><button class="nav-link active" id="btnTabInsercao" data-bs-toggle="tab" data-bs-target="#tab-insercao" type="button"><i class="bi bi-grid-3x3"></i> Inserção Rápida</button></li>
           <li class="nav-item d-none" id="tabAdmItem"><button class="nav-link" id="btnTabAdmin" data-bs-toggle="tab" data-bs-target="#tab-gerenciamento" type="button" onclick="carregarDadosGlobaisAdmin(false)"><i class="bi bi-bar-chart-line-fill"></i> Administração</button></li>
@@ -583,6 +581,12 @@
                   <h6 class="mb-3 fw-bold">Desempenho por Descritor (% de acerto)</h6><div class="chart-box-lg"><canvas id="chartDescritores"></canvas></div></div></div>
                 <div class="col-12"><div class="card-modern p-3 position-relative">
                   <div class="chart-actions">
+                    <button class="chart-action-btn" onclick="baixarGrafico('chartDescritoresDetail','png')" title="PNG"><i class="bi bi-download"></i></button>
+                    <button class="chart-action-btn" onclick="ampliarGrafico('chartDescritoresDetail','Descritores Detalhados')" title="Ampliar"><i class="bi bi-search"></i></button>
+                  </div>
+                  <h6 class="mb-3 fw-bold">Descritores Detalhados — % Acerto Médio (barras verticais)</h6><div class="chart-box-lg"><canvas id="chartDescritoresDetail"></canvas></div></div></div>
+                <div class="col-12"><div class="card-modern p-3 position-relative">
+                  <div class="chart-actions">
                     <button class="chart-action-btn" onclick="baixarGrafico('chartStacked','png')" title="PNG"><i class="bi bi-download"></i></button>
                     <button class="chart-action-btn" onclick="ampliarGrafico('chartStacked','Acertos vs Erros por Questão')" title="Ampliar"><i class="bi bi-search"></i></button>
                   </div>
@@ -624,10 +628,7 @@
               <div class="card-modern p-3">
                 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                   <div><h5 class="fw-bold m-0"><i class="bi bi-people-fill"></i> Relatório por Turma</h5><small class="text-muted">Inclui proficiência média estimada · Linha de totais</small></div>
-                  <div class="d-flex gap-2 align-items-center">
-                    <select class="form-select form-select-sm" id="filtroTurmaEscola" onchange="filtrarTabelaTurma()" style="max-width:240px;"><option value="">Todas as Escolas</option></select>
-                    <button class="btn btn-danger btn-sm fw-bold text-nowrap" onclick="exportarPDFTurma()"><i class="bi bi-file-earmark-pdf"></i> PDF</button>
-                  </div>
+                  <button class="btn btn-danger btn-sm fw-bold" onclick="exportarPDFTurma()"><i class="bi bi-file-earmark-pdf"></i> PDF</button>
                 </div>
                 <div class="table-responsive">
                   <table class="table table-sm table-hover align-middle mb-0" id="tabelaRelatorioTurma">
@@ -649,18 +650,18 @@
             </div>
 
             <div class="tab-pane fade" id="subtab-questoes">
+              <div class="kpi-grid mb-3">
+                <div class="kpi-card" style="border-left-color:#4f46e5"><small><i class="bi bi-list-ol"></i> Questões</small><h3 id="qKpiQuestoes">0</h3></div>
+                <div class="kpi-card" style="border-left-color:#10b981"><small><i class="bi bi-check2-square"></i> Respostas</small><h3 id="qKpiRespostas">0</h3></div>
+                <div class="kpi-card" style="border-left-color:#ef4444"><small><i class="bi bi-x-square"></i> Ausências</small><h3 id="qKpiAusentes">0</h3></div>
+                <div class="kpi-card" style="border-left-color:#f59e0b"><small><i class="bi bi-trophy"></i> % Acerto Médio</small><h3 id="qKpiPctMedio">0%</h3></div>
+              </div>
+
               <div class="card-modern p-3">
                 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-                  <div><h5 class="fw-bold m-0"><i class="bi bi-list-check"></i> Relatório por Questões com Descritores</h5><small class="text-muted">A/B/C/D em percentual · verde = acerto · preto = demais · destaque em % Acerto quando > 50% · Linha de totais</small></div>
+                  <div><h5 class="fw-bold m-0"><i class="bi bi-list-check"></i> Relatório por Questões com Descritores</h5><small class="text-muted">A/B/C/D em percentual · verde = acerto · preto = demais · destaque em % Acerto quando > 50% · filtros aplicados no topo do painel</small></div>
                   <button class="btn btn-danger btn-sm fw-bold" onclick="exportarPDFQuestoes()"><i class="bi bi-file-earmark-pdf"></i> PDF</button>
                 </div>
-                <div class="row g-2 mb-3 p-2 rounded border bg-light bg-opacity-50">
-                  <div class="col-md-3"><label class="form-label small fw-bold mb-1">Escola</label><select class="form-select form-select-sm" id="relQEscola" onchange="sincRelQParaAdmin()"><option value="">Todas</option></select></div>
-                  <div class="col-md-3"><label class="form-label small fw-bold mb-1">Turma</label><select class="form-select form-select-sm" id="relQTurma" onchange="sincRelQParaAdmin()"><option value="">Todas</option></select></div>
-                  <div class="col-md-3"><label class="form-label small fw-bold mb-1">Série</label><select class="form-select form-select-sm" id="relQSerie" onchange="sincRelQParaAdmin()"><option value="">Todas</option></select></div>
-                  <div class="col-md-3"><label class="form-label small fw-bold mb-1">Componente</label><select class="form-select form-select-sm" id="relQDisciplina" onchange="sincRelQParaAdmin()"><option value="">Todas</option></select></div>
-                </div>
-                <div class="d-flex gap-3 flex-wrap mb-3 small" id="resumoQuestoesInfo"></div>
                 <div class="table-responsive">
                   <table class="table table-sm table-hover align-middle text-center mb-0" id="tabelaRelatorioQuestoes">
                     <thead class="table-dark"><tr>
@@ -782,7 +783,7 @@
                 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                   <div>
                     <h5 class="fw-bold m-0"><i class="bi bi-sliders2"></i> Parâmetros TRI 3PL por Item</h5>
-                    <small class="text-muted">Grid de CCIs · classificação psicométrica · recalculado por filtro</small>
+                    <small class="text-muted">Grid de CCIs · classificação psicométrica · baixar PNG · ampliar em modal</small>
                   </div>
                   <div class="d-flex gap-2">
                     <button class="btn btn-primary btn-sm fw-bold" onclick="atualizarParametros()"><i class="bi bi-arrow-repeat"></i> Recalcular</button>
@@ -864,7 +865,6 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.0/dist/sweetalert2.all.min.js"></script>
 
 <script>
-/* ===== CHART DEFAULTS — labels maiores (req. 4) ===== */
 Chart.register(ChartDataLabels);
 Chart.defaults.font.family = "'Inter', system-ui, -apple-system, sans-serif";
 Chart.defaults.font.size = 15;
@@ -1013,7 +1013,6 @@ function aplicarFiltrosAdmin(){
   if(document.querySelector('#subtab-escolas.active')) atualizarRelatorioEscola();
   if(document.querySelector('#subtab-turmas.active')) atualizarRelatorioTurma();
   if(document.querySelector('#subtab-contabilizacao.active')) atualizarContabilizacao();
-  syncRelQFilters();
 }
 function _atualizarKPIsAdmin(){
   const dados = getDadosFiltradosAdmin();
@@ -1030,15 +1029,6 @@ function _atualizarKPIsAdmin(){
   set('gerEscolas', escolas.size); set('gerTurmas', turmas.size); set('gerEnviados', dados.length);
   set('gerEstudantes', dados.length); set('gerComponentes', comps.size);
   set('gerMediaGlobal', itens>0 ? Math.round((acertos/itens)*100)+'%' : '0%');
-}
-function syncRelQFilters(){
-  const mapa = { relQEscola:filtrosAdmin.escola, relQTurma:filtrosAdmin.turma, relQSerie:filtrosAdmin.serie, relQDisciplina:filtrosAdmin.disciplina };
-  Object.keys(mapa).forEach(id=>{ const el=document.getElementById(id); if(el) el.value = mapa[id]||''; });
-}
-function sincRelQParaAdmin(){
-  const mapa = { relQEscola:'admEscola', relQTurma:'admTurma', relQSerie:'admSerie', relQDisciplina:'admDisciplina' };
-  Object.keys(mapa).forEach(id=>{ const src=document.getElementById(id), dst=document.getElementById(mapa[id]); if(src&&dst) dst.value=src.value; });
-  aplicarFiltrosAdmin();
 }
 function limparFiltrosAdmin(){ ['admEscola','admTurma','admSerie','admDisciplina'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; }); aplicarFiltrosAdmin(); toastInfo('Filtros limpos.'); }
 
@@ -1547,6 +1537,7 @@ function atualizarGerenciamentoCompleto(){
   renderizarChartEscolas();
   renderizarChartPizza();
   renderizarChartDescritores();
+  renderizarChartDescritoresDetail();
   renderizarChartStacked();
   renderizarChartRespostasPorQuestao();
 }
@@ -1572,7 +1563,7 @@ function renderizarChartPizza(){
     options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom' }, datalabels:{ color:'#fff', font:{weight:'800'}, formatter:(v,ctx)=>{ const t=ctx.dataset.data.reduce((a,b)=>a+b,0); return v+' ('+Math.round((v/t)*100)+'%)'; } } } }
   });
 }
-function renderizarChartDescritores(){
+function _coletarDescritores(){
   const dados = getDadosFiltradosAdmin();
   const desc = {};
   dados.forEach(r=>{
@@ -1582,17 +1573,64 @@ function renderizarChartDescritores(){
       const orig = r['OriginalQ'+q]; if(orig===undefined||orig===null||orig==='') continue;
       const n = parseInt(orig,10); if(n<1||n>4) continue;
       const gabItem = gmap['Q'+q]; const d = gabItem && gabItem.descritor ? gabItem.descritor : 'Sem descritor';
-      if(!desc[d]) desc[d] = { acertos:0, total:0 };
+      if(!desc[d]) desc[d] = { acertos:0, total:0, questoes:new Set() };
       desc[d].total++;
+      desc[d].questoes.add('Q'+q);
       if(gabItem && String(n)===String(gabItem.num)) desc[d].acertos++;
     }
   });
+  return desc;
+}
+function renderizarChartDescritores(){
+  const desc = _coletarDescritores();
   const arr = Object.entries(desc).map(([k,v])=>({ k, pct: v.total>0?(v.acertos/v.total)*100:0, total:v.total })).sort((a,b)=>b.pct-a.pct).slice(0,20);
   if(arr.length===0) return;
   _criarChart('chartDescritores', {
     type:'bar',
     data:{ labels:arr.map(a=>a.k.length>30?a.k.substring(0,30)+'…':a.k), datasets:[{ label:'% Acerto', data:arr.map(a=>+a.pct.toFixed(1)), backgroundColor:arr.map(a=>a.pct>=70?'#10b981':a.pct>=50?'#f59e0b':'#ef4444'), borderRadius:6 }] },
     options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false }, datalabels:{ anchor:'end', align:'end', color:'#0f172a', font:{weight:'800'}, formatter:v=>v+'%' } }, scales:{ y:{ beginAtZero:true, max:100, ticks:{ callback:v=>v+'%' } }, x:{ ticks:{ maxRotation:45, minRotation:0, autoSkip:false, font:{size:11} } } } }
+  });
+}
+function renderizarChartDescritoresDetail(){
+  const desc = _coletarDescritores();
+  const arr = Object.entries(desc).map(([k,v])=>({
+    k,
+    pct: v.total>0?(v.acertos/v.total)*100:0,
+    total:v.total,
+    acertos:v.acertos,
+    qtdQuestoes:v.questoes.size
+  })).sort((a,b)=>b.pct-a.pct);
+  if(arr.length===0) return;
+  _criarChart('chartDescritoresDetail', {
+    type:'bar',
+    data:{
+      labels:arr.map(a=>a.k.length>35?a.k.substring(0,35)+'…':a.k),
+      datasets:[{
+        label:'% Acerto Médio',
+        data:arr.map(a=>+a.pct.toFixed(1)),
+        backgroundColor:arr.map(a=>a.pct>=70?'#10b981':a.pct>=50?'#f59e0b':'#ef4444'),
+        borderRadius:6
+      }]
+    },
+    options:{
+      responsive:true,
+      maintainAspectRatio:false,
+      plugins:{
+        legend:{ position:'top' },
+        title:{ display:true, text:'Total de descritores: '+arr.length+' · Ordenado por % de acerto (decrescente)', font:{size:14, weight:'bold'} },
+        datalabels:{ anchor:'end', align:'end', color:'#0f172a', font:{weight:'800', size:12}, formatter:v=>v+'%' },
+        tooltip:{ callbacks:{
+          afterLabel: function(ctx){
+            const a = arr[ctx.dataIndex];
+            return 'Acertos: '+a.acertos+'/'+a.total+' · Questões: '+a.qtdQuestoes;
+          }
+        } }
+      },
+      scales:{
+        y:{ beginAtZero:true, max:100, title:{ display:true, text:'% Acerto Médio' }, ticks:{ callback:v=>v+'%' } },
+        x:{ ticks:{ maxRotation:60, minRotation:45, autoSkip:false, font:{size:10} }, title:{ display:true, text:'Descritor' } }
+      }
+    }
   });
 }
 function renderizarChartStacked(){
@@ -1649,7 +1687,7 @@ function renderizarChartRespostasPorQuestao(){
   });
 }
 
-/* ===== RELATÓRIOS (com tfoot totals — req. 6) ===== */
+/* ===== RELATÓRIOS ===== */
 function atualizarRelatorioEscola(){
   const tbody = document.querySelector('#tabelaRelatorioEscola tbody'); if(!tbody) return;
   const dados = getDadosFiltradosAdmin();
@@ -1687,7 +1725,7 @@ function atualizarRelatorioEscola(){
     const profGeral = Math.round(250+(pctGeral-50)*1.2);
     tfoot.innerHTML = `<tr>
       <td><strong>TOTAL</strong></td>
-      <td class="text-center">${linhas.length} comp.</td>
+      <td class="text-center"></td>
       <td class="text-center">${totTurmas}</td>
       <td class="text-center">${totAlunos}</td>
       <td class="text-center">${totAcertos}/${totItens}</td>
@@ -1740,31 +1778,38 @@ function atualizarRelatorioTurma(){
     </tr>`;
   }
 }
-function filtrarTabelaTurma(){
-  const sel = document.getElementById('filtroTurmaEscola'); const escola = sel?sel.value:'';
-  const rows = document.querySelectorAll('#tabelaRelatorioTurma tbody tr');
-  rows.forEach(tr=>{ const td = tr.children[0]; if(!td) return; tr.style.display = (!escola || td.textContent.trim()===escola) ? '' : 'none'; });
+
+function _obterGabaritoRefParaQuestoes(dados){
+  if(filtrosAdmin.serie && filtrosAdmin.disciplina){
+    return getGabaritoAtivo(filtrosAdmin.serie, filtrosAdmin.disciplina);
+  }
+  if(dados.length === 0) return {};
+  const counts = {};
+  dados.forEach(r=>{
+    const k = (r.Serie||'')+'||'+(r.Disciplina||'');
+    counts[k] = (counts[k]||0)+1;
+  });
+  const top = Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
+  if(top){
+    const parts = top[0].split('||');
+    return getGabaritoAtivo(parts[0], parts[1]);
+  }
+  return {};
 }
 
 function atualizarRelatorioQuestoes(){
   const tbody = document.querySelector('#tabelaRelatorioQuestoes tbody'); if(!tbody) return;
-  const escola = (document.getElementById('relQEscola')||{}).value||'';
-  const turma = (document.getElementById('relQTurma')||{}).value||'';
-  const serie = (document.getElementById('relQSerie')||{}).value||'';
-  const disciplina = (document.getElementById('relQDisciplina')||{}).value||'';
-  const dados = getDadosFiltradosAdmin().filter(r=>{
-    if(escola && r.Escola!==escola) return false;
-    if(turma && r.Turma!==turma) return false;
-    if(serie && r.Serie!==serie) return false;
-    if(disciplina && r.Disciplina!==disciplina) return false;
-    return true;
-  });
+  const dados = getDadosFiltradosAdmin();
   let maxQ = 0; dados.forEach(r=>{ const tq=getTotalQuestoes(r.Serie, r.Disciplina); if(tq>maxQ) maxQ=tq; });
-  if(maxQ===0) maxQ = getTotalQuestoes(serie||'1º Ano', disciplina||'Matemática');
-  const gabMap = getGabaritoAtivo(serie||'1º Ano', disciplina||'Matemática');
+  if(maxQ===0){
+    if(filtrosAdmin.serie && filtrosAdmin.disciplina) maxQ = getTotalQuestoes(filtrosAdmin.serie, filtrosAdmin.disciplina);
+    else maxQ = 24;
+  }
+  const gabMapRef = _obterGabaritoRefParaQuestoes(dados);
   const linhas = [];
   for(let q=1;q<=maxQ;q++){
-    const qKey = 'Q'+q; const gab = gabMap[qKey]||{}; const gabNum = gab.num||null; const gabLetra = gab.letra||'—';
+    const qKey = 'Q'+q; const gab = gabMapRef[qKey]||{};
+    const gabNum = gab.num||null; const gabLetra = gab.letra||'—';
     const descritor = gab.descritor||'—'; const descricao = gab.descricao||'—';
     let respondidas=0, ausentes=0, acertos=0; const contagem={A:0,B:0,C:0,D:0};
     dados.forEach(r=>{
@@ -1808,18 +1853,17 @@ function atualizarRelatorioQuestoes(){
       <td class="text-center"><span class="acerto-cell ${acertoClass}" data-sort="${l.pctAcerto.toFixed(1)}">${l.pctAcerto.toFixed(1)}%</span></td>
     </tr>`;
   }).join('');
-  const resumo = document.getElementById('resumoQuestoesInfo');
-  if(resumo){
-    const totalResp = linhas.reduce((s,l)=>s+l.respondidas,0);
-    const totalAus = linhas.reduce((s,l)=>s+l.ausentes,0);
-    resumo.innerHTML = `<span class="badge bg-primary">${linhas.length} questões</span><span class="badge bg-info">${totalResp} respostas</span><span class="badge bg-secondary">${totalAus} ausências</span>`;
-  }
+  const set=(id,v)=>{ const el=document.getElementById(id); if(el) el.textContent=v; };
+  const totResp = linhas.reduce((s,l)=>s+l.respondidas,0);
+  const totAus = linhas.reduce((s,l)=>s+l.ausentes,0);
+  const mediaAcerto = linhas.length>0 ? linhas.reduce((s,l)=>s+l.pctAcerto,0)/linhas.length : 0;
+  set('qKpiQuestoes', linhas.length);
+  set('qKpiRespostas', totResp);
+  set('qKpiAusentes', totAus);
+  set('qKpiPctMedio', mediaAcerto.toFixed(1)+'%');
   const tfoot = document.querySelector('#tabelaRelatorioQuestoes tfoot');
   if(tfoot){
     if(linhas.length===0){ tfoot.innerHTML=''; return; }
-    const totResp = linhas.reduce((s,l)=>s+l.respondidas,0);
-    const totAus = linhas.reduce((s,l)=>s+l.ausentes,0);
-    const mediaAcerto = linhas.length>0 ? linhas.reduce((s,l)=>s+l.pctAcerto,0)/linhas.length : 0;
     tfoot.innerHTML = `<tr>
       <td colspan="4"><strong>TOTAL / MÉDIA</strong></td>
       <td class="text-center">${totResp}</td>
@@ -2027,16 +2071,47 @@ function atualizarParametros(){
       card.innerHTML = `
         <div class="param-card-head">
           <strong>Q${p.q} ${p.gab.letra?('· '+p.gab.letra):''}</strong>
-          <span class="badge bg-primary">a=${p.a.toFixed(2)} b=${p.b.toFixed(2)}</span>
+          <div class="param-card-actions">
+            <button class="param-mini-btn" onclick="baixarGrafico('paramCCI_${p.q}','png')" title="Baixar PNG"><i class="bi bi-download"></i></button>
+            <button class="param-mini-btn" onclick="ampliarGrafico('paramCCI_${p.q}','Q${p.q} — Curva CCI (${p.gab.letra||'—'})')" title="Ampliar"><i class="bi bi-search"></i></button>
+          </div>
         </div>
+        <div class="small text-muted fw-bold mb-1" style="font-size:.78rem">a=${p.a.toFixed(2)} · b=${p.b.toFixed(2)} · c=${p.c.toFixed(2)} · p=${(p.p*100).toFixed(1)}%</div>
         <div class="param-card-mini"><canvas id="paramCCI_${p.q}"></canvas></div>
       `;
       grid.appendChild(card);
-      const xs=[]; const ys=[];
-      for(let t=-4;t<=4;t+=0.2){ xs.push(t.toFixed(1)); ys.push(+_p3pl(t,p.a,p.b,p.c).toFixed(3)); }
+      const points=[]; for(let t=-4;t<=4;t+=0.15){ points.push({ x:+t.toFixed(2), y:+_p3pl(t,p.a,p.b,p.c).toFixed(3) }); }
       setTimeout(()=>{
         const c = document.getElementById('paramCCI_'+p.q); if(!c) return;
-        new Chart(c.getContext('2d'), { type:'line', data:{ labels:xs, datasets:[{ data:ys, borderColor:'#4f46e5', borderWidth:2, tension:.3, pointRadius:0, fill:false }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false }, datalabels:{ display:false } }, scales:{ x:{ display:false }, y:{ min:0, max:1, display:false } } } });
+        if(charts['paramCCI_'+p.q]) charts['paramCCI_'+p.q].destroy();
+        charts['paramCCI_'+p.q] = new Chart(c.getContext('2d'), {
+          type:'line',
+          data:{
+            datasets:[{
+              label:'P(θ)',
+              data: points,
+              borderColor:'#4f46e5',
+              borderWidth:2.5,
+              backgroundColor:'rgba(79,70,229,.15)',
+              tension:.3,
+              pointRadius:0,
+              fill:true
+            }]
+          },
+          options:{
+            responsive:true,
+            maintainAspectRatio:false,
+            plugins:{
+              legend:{ display:false },
+              datalabels:{ display:false },
+              tooltip:{ callbacks:{ label: function(ctx){ return 'θ='+ctx.parsed.x+' → P='+ctx.parsed.y; } } }
+            },
+            scales:{
+              x:{ type:'linear', min:-4, max:4, display:true, ticks:{ font:{size:9}, stepSize:2, color:'#475569' }, grid:{ display:false } },
+              y:{ min:0, max:1, display:true, ticks:{ font:{size:9}, stepSize:0.5, color:'#475569' }, grid:{ color:'rgba(148,163,184,.2)' } }
+            }
+          }
+        });
       }, 10);
     });
   }
@@ -2052,7 +2127,7 @@ function atualizarParametros(){
       <td>${p.c.toFixed(2)}</td>
       <td>${(p.p*100).toFixed(1)}%</td>
       <td>${p.N}</td>
-      <td><button class="btn btn-sm btn-outline-primary" onclick="ampliarGrafico('chartCCI','Q${p.q}')"><i class="bi bi-search"></i></button></td>
+      <td><button class="btn btn-sm btn-outline-primary" onclick="baixarGrafico('paramCCI_${p.q}','png')" title="PNG"><i class="bi bi-download"></i></button> <button class="btn btn-sm btn-outline-secondary" onclick="ampliarGrafico('paramCCI_${p.q}','Q${p.q} — Curva CCI')" title="Ampliar"><i class="bi bi-search"></i></button></td>
     </tr>`).join('');
   }
 }
@@ -2083,26 +2158,53 @@ function ordenarTabela(tableId, colIndex){
   rows.forEach(r=>tbody.appendChild(r));
 }
 
-/* ===== PDF HELPERS (req. 1, 2, 3, 5) ===== */
+/* ===== PDF HELPERS ===== */
 function _pdfHeader(doc, titulo){
+  const W = doc.internal.pageSize.getWidth();
   const agora = new Date();
   const dataHora = agora.toLocaleString('pt-BR');
-  doc.setFontSize(18); doc.setFont(undefined,'bold'); doc.setTextColor(0,0,0);
-  doc.text(titulo, 14, 18);
-  doc.setFontSize(12); doc.setFont(undefined,'normal'); doc.setTextColor(0,0,0);
+  // Banda colorida
+  doc.setFillColor(79,70,229);
+  doc.rect(0, 0, W, 22, 'F');
+  doc.setFontSize(17); doc.setFont(undefined,'bold'); doc.setTextColor(255,255,255);
+  doc.text(titulo, 14, 15);
+  doc.setFontSize(11); doc.setFont(undefined,'normal');
+  doc.text('Sistema de Avaliação', W-14, 15, { align:'right' });
+  // Filtros
+  doc.setTextColor(0,0,0);
+  doc.setFontSize(11); doc.setFont(undefined,'bold');
+  let y = 30;
+  doc.text('Filtros aplicados:', 14, y); y += 6;
+  doc.setFont(undefined,'normal'); doc.setFontSize(10.5);
   const f = filtrosAdmin;
-  const partes = [
-    'Escola: ' + (f.escola || '(todas)'),
-    'Turma: ' + (f.turma || '(todas)'),
-    'Série: ' + (f.serie || '(todas)'),
-    'Componente: ' + (f.disciplina || '(todos)')
-  ];
+  const partes = [];
+  partes.push('Escola: ' + (f.escola || 'Todas'));
+  partes.push('Turma: ' + (f.turma || 'Todas'));
+  partes.push('Série: ' + (f.serie || 'Todas'));
+  partes.push('Componente: ' + (f.disciplina || 'Todos'));
   const filtroStr = partes.join('   |   ');
-  const lines = doc.splitTextToSize(filtroStr, 265);
-  let y = 26;
-  lines.forEach(l=>{ doc.text(l, 14, y); y += 6; });
+  const lines = doc.splitTextToSize(filtroStr, W-28);
+  lines.forEach(l=>{ doc.text(l, 14, y); y += 5; });
+  y += 1;
+  doc.setFontSize(9.5); doc.setTextColor(100,116,139);
   doc.text('Gerado em: ' + dataHora, 14, y);
+  y += 5;
+  // Separador
+  doc.setDrawColor(79,70,229); doc.setLineWidth(0.6);
+  doc.line(14, y, W-14, y);
   return y + 6;
+}
+function _pdfFooter(doc){
+  const W = doc.internal.pageSize.getWidth();
+  const H = doc.internal.pageSize.getHeight();
+  const pageCount = doc.internal.getNumberOfPages();
+  for(let i=1; i<=pageCount; i++){
+    doc.setPage(i);
+    doc.setDrawColor(203,213,225); doc.setLineWidth(0.3);
+    doc.line(10, H-12, W-10, H-12);
+    doc.setFontSize(9); doc.setTextColor(100,116,139);
+    doc.text('Sistema de Avaliação · Página '+i+' de '+pageCount, W/2, H-7, { align:'center' });
+  }
 }
 function _nomePDF(base){
   const f = filtrosAdmin;
@@ -2116,7 +2218,7 @@ function _nomePDF(base){
 }
 function _tabelaParaPDF(tableId){
   const table = document.getElementById(tableId);
-  if(!table) return { head:[[]], body:[] };
+  if(!table) return { head:[[]], body:[], foot:[] };
   const head = [[]];
   table.querySelectorAll('thead th').forEach(th=>{
     head[0].push(th.textContent.replace(/[▼▲]/g,'').trim());
@@ -2128,7 +2230,6 @@ function _tabelaParaPDF(tableId){
       let fill = null;
       const styled = td.querySelector('.pct-badge, .pct-opt, .acerto-cell, .media-badge, .item-opt-badge, .badge, .turma-badge');
       if(styled){
-        // Prioridade para turma-badge
         if(td.querySelector('.turma-missing')) fill = [239,68,68];
         else if(td.querySelector('.turma-ok')) fill = [16,185,129];
         else if(td.querySelector('.status-vazio')) fill = [239,68,68];
@@ -2165,21 +2266,29 @@ function _exportarPDFTabela(tableId, titulo, filenameBase, options){
   const doc = new jsPDF('l','mm','a4');
   let y = _pdfHeader(doc, titulo);
   const { head, body, foot } = _tabelaParaPDF(tableId);
-  if(body.length === 0){ doc.setFontSize(11); doc.text('Sem dados para o filtro selecionado.', 14, y); }
-  else {
+  if(body.length === 0){
+    doc.setFontSize(12); doc.setTextColor(0,0,0); doc.setFont(undefined,'normal');
+    doc.text('Sem dados para o filtro selecionado.', 14, y);
+  } else {
     const pdfOpts = {
       startY: y,
       head,
       body,
-      styles: { fontSize: 10, textColor: [0,0,0], cellPadding: 2 },
-      headStyles: { fillColor: [79,70,229], textColor: [255,255,255], fontSize: 10, fontStyle: 'bold' },
+      styles: { fontSize: 10, textColor: [0,0,0], cellPadding: 2.5, overflow: 'linebreak', valign: 'middle' },
+      headStyles: { fillColor: [79,70,229], textColor: [255,255,255], fontSize: 10.5, fontStyle: 'bold', halign: 'center', valign: 'middle' },
       alternateRowStyles: { fillColor: [248,250,252] },
-      margin: { left: 10, right: 10 }
+      margin: { left: 10, right: 10, bottom: 15 },
+      tableLineColor: [203,213,225],
+      tableLineWidth: 0.2
     };
-    if(foot.length > 0) pdfOpts.foot = foot;
+    if(foot.length > 0){
+      pdfOpts.foot = foot;
+      pdfOpts.footStyles = { fillColor: [226,232,240], textColor: [0,0,0], fontStyle: 'bold', fontSize: 10 };
+    }
     if(options.columnStyles) pdfOpts.columnStyles = options.columnStyles;
     doc.autoTable(pdfOpts);
   }
+  _pdfFooter(doc);
   doc.save(_nomePDF(filenameBase));
 }
 
@@ -2187,13 +2296,23 @@ function _exportarPDFTabela(tableId, titulo, filenameBase, options){
 function exportarPDFGraficos(){
   const { jsPDF } = window.jspdf; const doc = new jsPDF('p','mm','a4');
   let y = _pdfHeader(doc, 'Relatório de Gráficos');
-  ['chartEscolas','chartPizza','chartDescritores','chartStacked','chartRespostasPorQuestao'].forEach((id, i)=>{
+  const chartsList = [
+    ['chartEscolas','% Médio por Escola'],
+    ['chartPizza','Acertos vs Erros'],
+    ['chartDescritores','Desempenho por Descritor'],
+    ['chartDescritoresDetail','Descritores Detalhados'],
+    ['chartStacked','Acertos vs Erros por Questão'],
+    ['chartRespostasPorQuestao','Distribuição de Respostas A/B/C/D']
+  ];
+  chartsList.forEach(([id, label])=>{
     const c = document.getElementById(id); if(!c) return;
     const img = c.toDataURL('image/png');
-    if(y+80 > 280){ doc.addPage(); y=20; }
-    doc.setFontSize(11); doc.setTextColor(0,0,0); doc.text(id, 14, y); y+=5;
-    try{ doc.addImage(img, 'PNG', 14, y, 180, 70); y+=78; }catch(e){}
+    if(y+85 > 280){ doc.addPage(); y=20; }
+    doc.setFontSize(12); doc.setFont(undefined,'bold'); doc.setTextColor(0,0,0);
+    doc.text(label, 14, y); y+=6;
+    try{ doc.addImage(img, 'PNG', 14, y, 180, 72); y+=80; }catch(e){}
   });
+  _pdfFooter(doc);
   doc.save(_nomePDF('graficos_avaliacao'));
 }
 function exportarPDFEscola(){
@@ -2219,22 +2338,46 @@ function exportarPDFContabilizacao(){
 function exportarPDFTRI(){
   const { jsPDF } = window.jspdf; const doc = new jsPDF('p','mm','a4');
   let y = _pdfHeader(doc, 'Relatório TRI 3PL');
-  doc.setFontSize(11); doc.setTextColor(0,0,0);
+  doc.setFontSize(11); doc.setTextColor(0,0,0); doc.setFont(undefined,'normal');
   doc.text('Itens: '+TRI.params.length, 14, y); y+=6;
   doc.text('Confiabilidade: '+TRI.reliability.toFixed(2)+' | Erro médio (SE): '+TRI.meanSE.toFixed(2), 14, y); y+=10;
   const rows = TRI.params.map(p=>['Q'+p.q, p.gab.letra||'—', p.gab.descritor||'—', p.a.toFixed(2), p.b.toFixed(2), p.c.toFixed(2), (p.p*100).toFixed(1)+'%', p.N]);
-  doc.autoTable({ startY:y, head:[['Item','Gab','Descritor','a','b','c','p (%)','N']], body:rows, styles:{ fontSize:10, textColor:[0,0,0] }, headStyles:{ fillColor:[79,70,229], textColor:[255,255,255] } });
+  doc.autoTable({
+    startY:y,
+    head:[['Item','Gab','Descritor','a','b','c','p (%)','N']],
+    body:rows,
+    styles:{ fontSize:10, textColor:[0,0,0], cellPadding:2 },
+    headStyles:{ fillColor:[79,70,229], textColor:[255,255,255], fontSize:10.5, fontStyle:'bold' },
+    alternateRowStyles:{ fillColor:[248,250,252] }
+  });
   doc.addPage(); y=20;
-  doc.setFontSize(14); doc.setTextColor(0,0,0); doc.text('Proficiências por Aluno (EAP)', 14, y); y+=8;
+  doc.setFontSize(14); doc.setTextColor(0,0,0); doc.setFont(undefined,'bold');
+  doc.text('Proficiências por Aluno (EAP)', 14, y); y+=8;
   const rows2 = TRI.alunos.map(a=>['Est. '+(a.r.Estudante||''), a.r.Escola||'', a.r.Turma||'', a.acertos+'/'+TRI.maxQ, a.theta.toFixed(2), String(a.prof)]);
-  doc.autoTable({ startY:y, head:[['Aluno','Escola','Turma','Acertos','θ','Prof. SAEB']], body:rows2, styles:{ fontSize:9, textColor:[0,0,0] }, headStyles:{ fillColor:[124,58,237], textColor:[255,255,255] } });
+  doc.autoTable({
+    startY:y,
+    head:[['Aluno','Escola','Turma','Acertos','θ','Prof. SAEB']],
+    body:rows2,
+    styles:{ fontSize:9.5, textColor:[0,0,0], cellPadding:2 },
+    headStyles:{ fillColor:[124,58,237], textColor:[255,255,255], fontSize:10, fontStyle:'bold' },
+    alternateRowStyles:{ fillColor:[245,243,255] }
+  });
+  _pdfFooter(doc);
   doc.save(_nomePDF('relatorio_tri'));
 }
 function exportarPDFParametros(){
   const { jsPDF } = window.jspdf; const doc = new jsPDF('p','mm','a4');
   let y = _pdfHeader(doc, 'Parâmetros TRI 3PL');
   const rows = TRI.params.map(p=>['Q'+p.q, p.gab.letra||'—', p.gab.descritor||'—', p.a.toFixed(2), p.b.toFixed(2), p.c.toFixed(2), (p.p*100).toFixed(1)+'%', p.N]);
-  doc.autoTable({ startY:y, head:[['Item','Gab','Descritor','a','b','c','p (%)','N']], body:rows, styles:{ fontSize:10, textColor:[0,0,0] }, headStyles:{ fillColor:[79,70,229], textColor:[255,255,255] } });
+  doc.autoTable({
+    startY:y,
+    head:[['Item','Gab','Descritor','a','b','c','p (%)','N']],
+    body:rows,
+    styles:{ fontSize:10, textColor:[0,0,0], cellPadding:2 },
+    headStyles:{ fillColor:[79,70,229], textColor:[255,255,255], fontSize:10.5, fontStyle:'bold' },
+    alternateRowStyles:{ fillColor:[248,250,252] }
+  });
+  _pdfFooter(doc);
   doc.save(_nomePDF('relatorio_parametros'));
 }
 
@@ -2261,7 +2404,7 @@ function exportarXLSXDashboard(){
   toastOk('XLSX exportado.');
 }
 
-/* ===== adm.xlsx / CONTABILIZAÇÃO (req. 7) ===== */
+/* ===== adm.xlsx / CONTABILIZAÇÃO ===== */
 async function carregarAdmXLSX(){
   try{
     const resp = await fetch('./adm.xlsx?t='+Date.now(), { cache:'no-store' });
@@ -2295,10 +2438,8 @@ async function carregarAdmXLSX(){
       });
     });
     ADM_DATA = novo;
-    console.log('adm.xlsx carregado:', ADM_DATA.length, 'linhas');
     return ADM_DATA.length;
   }catch(e){
-    console.warn('adm.xlsx não carregado:', e.message);
     ADM_DATA = [];
     return 0;
   }
@@ -2312,8 +2453,7 @@ async function recarregarAdmXLSX(){
 }
 
 function atualizarContabilizacao(){
-  // Coleta dados submetidos agrupados por escola||serie
-  const submetidos = {}; // { escola||serie: Set(turmas) }
+  const submetidos = {};
   dadosGlobais.forEach(r=>{
     if(!r.Escola || !r.Serie) return;
     const serieC = normalizarEtapaCanon(r.Serie);
@@ -2321,8 +2461,6 @@ function atualizarContabilizacao(){
     if(!submetidos[k]) submetidos[k] = new Set();
     if(r.Turma) submetidos[k].add(String(r.Turma).toUpperCase());
   });
-
-  // Aplica filtros (escola e serie) na exibição — turma/disciplina não afetam contabilização
   const fEsc = filtrosAdmin.escola;
   const fSer = filtrosAdmin.serie ? normalizarEtapaCanon(filtrosAdmin.serie) : '';
   const filtrosAplicadosEl = document.getElementById('contFiltrosAplicados');
@@ -2333,16 +2471,13 @@ function atualizarContabilizacao(){
     if(partes.length === 0) filtrosAplicadosEl.innerHTML = 'nenhum (exibindo todos)';
     else filtrosAplicadosEl.innerHTML = partes.join(' · ') + ' <em class="small text-muted">(filtros de turma/componente não afetam a contabilização)</em>';
   }
-
   const admFiltrado = ADM_DATA.filter(item=>{
     if(fEsc && item.escola !== fEsc) return false;
     if(fSer && item.serie !== fSer) return false;
     return true;
   });
-
   let totalEscolas = 0, escolasCompletas = 0;
   let totalTurmas = 0, turmasEnviadas = 0;
-
   const linhas = admFiltrado.map(item=>{
     const k = item.escola+'||'+item.serie;
     const setSub = submetidos[k] || new Set();
@@ -2356,15 +2491,11 @@ function atualizarContabilizacao(){
     turmasEnviadas += enviadas.length;
     return { ...item, esperadas, enviadas, faltando, ok };
   });
-
-  // Ordenar por escola, depois série
   linhas.sort((a,b)=>{
     const c = (a.escola||'').localeCompare(b.escola||'','pt-BR');
     if(c!==0) return c;
     return (a.serie||'').localeCompare(b.serie||'','pt-BR');
   });
-
-  // KPIs
   const pctEscolas = totalEscolas>0 ? Math.round((escolasCompletas/totalEscolas)*100) : 0;
   const pctTurmas = totalTurmas>0 ? Math.round((turmasEnviadas/totalTurmas)*100) : 0;
   const set=(id,v)=>{ const el=document.getElementById(id); if(el) el.textContent=v; };
@@ -2374,8 +2505,6 @@ function atualizarContabilizacao(){
   set('contTurmasEsperadas', totalTurmas);
   set('contTurmasEnviadas', turmasEnviadas);
   set('contPctTurmas', pctTurmas+'%');
-
-  // Tabela
   const tbody = document.querySelector('#tabelaContabilizacao tbody');
   const tfoot = document.querySelector('#tabelaContabilizacao tfoot');
   if(!tbody) return;
@@ -2549,7 +2678,6 @@ function renderDashCharts(dados){
   if(escolas.length>0) _criarChart('dashChartEscolaComp', { type:'bar', data:{ labels:escolas.map(e=>e.escola.length>22?e.escola.substring(0,22)+'…':e.escola), datasets }, options:{ indexAxis:'y', responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'top' }, datalabels:{ color:'#0f172a', font:{weight:'800', size:11}, formatter:v=>v>0?v+'%':'' } }, scales:{ x:{ beginAtZero:true, max:100, ticks:{ callback:v=>v+'%' } } } } });
 }
 function renderDashTabelas(dados){
-  // Tabela Escola/Componente
   const tEsc = document.querySelector('#dashTabelaEscola tbody');
   const tEscFoot = document.querySelector('#dashTabelaEscola tfoot');
   if(tEsc){
@@ -2594,7 +2722,6 @@ function renderDashTabelas(dados){
       }
     }
   }
-  // Tabela Turma
   const tTur = document.querySelector('#dashTabelaTurma tbody');
   const tTurFoot = document.querySelector('#dashTabelaTurma tfoot');
   if(tTur){
@@ -2679,7 +2806,7 @@ function aoMudarFiltro(){ cancelarTodosAutoSaves(); montarCabecalhoTabela(); ren
 /* ===== INIT ===== */
 document.addEventListener('DOMContentLoaded', async function(){
   document.getElementById('anoAtual').textContent = new Date().getFullYear();
-  ['selEscola','admEscola','filtroTurmaEscola','relQEscola','dashEscola'].forEach(id=>popularSelect(id, CONFIG.ESCOLAS));
+  ['selEscola','admEscola','relQEscola','dashEscola'].forEach(id=>popularSelect(id, CONFIG.ESCOLAS));
   ['selTurma','admTurma','relQTurma','dashTurma'].forEach(id=>popularSelect(id, CONFIG.TURMAS));
   ['selDisciplina','admDisciplina','relQDisciplina','dashDisciplina'].forEach(id=>popularSelect(id, CONFIG.DISCIPLINAS));
   ['selSerie','admSerie','relQSerie','dashSerie'].forEach(id=>popularSelect(id, CONFIG.SERIES));
@@ -2700,7 +2827,6 @@ document.addEventListener('DOMContentLoaded', async function(){
       const target = e.target.getAttribute('data-bs-target');
       const isAdmin = target==='#tab-gerenciamento';
       document.getElementById('view-app').classList.toggle('admin-active', isAdmin);
-      document.getElementById('admTitle').classList.toggle('d-none', !isAdmin);
     });
   });
 
