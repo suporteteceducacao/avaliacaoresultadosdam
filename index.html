@@ -142,6 +142,7 @@
   .pct-badge.pct-high { border-color:#059669; color:#065f46; background:#ecfdf5; }
   .pct-badge.pct-mid  { border-color:#d97706; color:#78350f; background:#fffbeb; }
   .pct-badge.pct-low  { border-color:#dc2626; color:#7f1d1d; background:#fef2f2; }
+  .pct-badge.pct-zero { border-color:#94a3b8; color:#64748b; background:#f1f5f9; }
   .progress-modern { height:12px; border-radius:999px; background:var(--border); overflow:hidden; }
   .progress-modern .progress-bar { background:linear-gradient(90deg,#10b981,#06b6d4); }
   .app-footer { background:var(--card-bg); color:var(--muted); padding:.75rem 1.5rem; border-top:1px solid var(--border); font-size:.92rem; display:flex; justify-content:space-between; font-weight:600; }
@@ -549,6 +550,7 @@
             <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#subtab-visao" type="button"><i class="bi bi-pie-chart-fill"></i> Gráficos</button></li>
             <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#subtab-escolas" type="button" onclick="atualizarRelatorioEscola()"><i class="bi bi-building-check"></i> Por Escola</button></li>
             <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#subtab-turmas" type="button" onclick="atualizarRelatorioTurma()"><i class="bi bi-people-fill"></i> Por Turma</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#subtab-estudante" type="button" onclick="atualizarRelatorioEstudante()"><i class="bi bi-person-badge"></i> Por Estudante</button></li>
             <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#subtab-questoes" type="button" onclick="atualizarRelatorioQuestoes()"><i class="bi bi-list-check"></i> Por Questões</button></li>
             <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#subtab-tri" type="button" onclick="atualizarTRI()"><i class="bi bi-graph-up-arrow"></i> TRI 3PL</button></li>
             <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#subtab-parametros" type="button" onclick="atualizarParametros()"><i class="bi bi-sliders2"></i> Parâmetros</button></li>
@@ -641,6 +643,46 @@
                       <th class="sortable text-center" onclick="ordenarTabela('tabelaRelatorioTurma',5)">Acertos <span class="sort-icon">▼</span></th>
                       <th class="sortable text-center" onclick="ordenarTabela('tabelaRelatorioTurma',6)">% <span class="sort-icon">▼</span></th>
                       <th class="sortable text-center" onclick="ordenarTabela('tabelaRelatorioTurma',7)">Proficiência <span class="sort-icon">▼</span></th>
+                    </tr></thead>
+                    <tbody></tbody>
+                    <tfoot></tfoot>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="tab-pane fade" id="subtab-estudante">
+              <div class="kpi-grid mb-3">
+                <div class="kpi-card" style="border-left-color:#4f46e5"><small><i class="bi bi-people-fill"></i> Estudantes</small><h3 id="estKpiTotal">0</h3></div>
+                <div class="kpi-card" style="border-left-color:#7c3aed"><small><i class="bi bi-diagram-3"></i> Turmas</small><h3 id="estKpiTurmas">0</h3></div>
+                <div class="kpi-card" style="border-left-color:#06b6d4"><small><i class="bi bi-building"></i> Escolas</small><h3 id="estKpiEscolas">0</h3></div>
+                <div class="kpi-card" style="border-left-color:#10b981"><small><i class="bi bi-check-circle"></i> Acertos</small><h3 id="estKpiAcertos">0</h3></div>
+                <div class="kpi-card" style="border-left-color:#ef4444"><small><i class="bi bi-x-circle"></i> Erros</small><h3 id="estKpiErros">0</h3></div>
+                <div class="kpi-card" style="border-left-color:#f59e0b"><small><i class="bi bi-percent"></i> % Acerto Médio</small><h3 id="estKpiPct">0%</h3></div>
+                <div class="kpi-card" style="border-left-color:#ec4899"><small><i class="bi bi-award"></i> Prof. Média</small><h3 id="estKpiProf">—</h3></div>
+              </div>
+              <div class="card-modern p-3">
+                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                  <div>
+                    <h5 class="fw-bold m-0"><i class="bi bi-person-badge"></i> Relatório por Estudante</h5>
+                    <small class="text-muted">% acerto em verde quando &gt; 50% · cinza quando 0% · proficiência média estimada (SAEB)</small>
+                  </div>
+                  <button class="btn btn-danger btn-sm fw-bold" onclick="exportarPDFEstudante()"><i class="bi bi-file-earmark-pdf"></i> PDF</button>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-sm table-hover align-middle mb-0" id="tabelaRelatorioEstudante">
+                    <thead class="table-dark"><tr>
+                      <th class="sortable" onclick="ordenarTabela('tabelaRelatorioEstudante',0)">Estudante <span class="sort-icon">▼</span></th>
+                      <th class="sortable text-center" onclick="ordenarTabela('tabelaRelatorioEstudante',1)">Escola <span class="sort-icon">▼</span></th>
+                      <th class="sortable text-center" onclick="ordenarTabela('tabelaRelatorioEstudante',2)">Turma <span class="sort-icon">▼</span></th>
+                      <th class="sortable text-center" onclick="ordenarTabela('tabelaRelatorioEstudante',3)">Série <span class="sort-icon">▼</span></th>
+                      <th class="sortable text-center" onclick="ordenarTabela('tabelaRelatorioEstudante',4)">Componente <span class="sort-icon">▼</span></th>
+                      <th class="sortable text-center" onclick="ordenarTabela('tabelaRelatorioEstudante',5)">Questões <span class="sort-icon">▼</span></th>
+                      <th class="sortable text-center" onclick="ordenarTabela('tabelaRelatorioEstudante',6)">Acertos <span class="sort-icon">▼</span></th>
+                      <th class="sortable text-center" onclick="ordenarTabela('tabelaRelatorioEstudante',7)">Erros <span class="sort-icon">▼</span></th>
+                      <th class="sortable text-center" onclick="ordenarTabela('tabelaRelatorioEstudante',8)">% Acerto <span class="sort-icon">▼</span></th>
+                      <th class="sortable text-center" onclick="ordenarTabela('tabelaRelatorioEstudante',9)">% Erro <span class="sort-icon">▼</span></th>
+                      <th class="sortable text-center" onclick="ordenarTabela('tabelaRelatorioEstudante',10)">Proficiência <span class="sort-icon">▼</span></th>
                     </tr></thead>
                     <tbody></tbody>
                     <tfoot></tfoot>
@@ -1012,6 +1054,7 @@ function aplicarFiltrosAdmin(){
   if(document.querySelector('#subtab-parametros.active')) atualizarParametros();
   if(document.querySelector('#subtab-escolas.active')) atualizarRelatorioEscola();
   if(document.querySelector('#subtab-turmas.active')) atualizarRelatorioTurma();
+  if(document.querySelector('#subtab-estudante.active')) atualizarRelatorioEstudante();
   if(document.querySelector('#subtab-contabilizacao.active')) atualizarContabilizacao();
 }
 function _atualizarKPIsAdmin(){
@@ -1164,6 +1207,7 @@ function recalcularTudoAposGabarito(){
     if(document.querySelector('#subtab-parametros.active')) atualizarParametros();
     if(document.querySelector('#subtab-escolas.active')) atualizarRelatorioEscola();
     if(document.querySelector('#subtab-turmas.active')) atualizarRelatorioTurma();
+    if(document.querySelector('#subtab-estudante.active')) atualizarRelatorioEstudante();
     if(document.querySelector('#subtab-contabilizacao.active')) atualizarContabilizacao();
   }, 600);
 }
@@ -1779,6 +1823,109 @@ function atualizarRelatorioTurma(){
   }
 }
 
+/* ===== RELATÓRIO POR ESTUDANTE (NOVO) ===== */
+function atualizarRelatorioEstudante(){
+  const tbody = document.querySelector('#tabelaRelatorioEstudante tbody'); if(!tbody) return;
+  const dados = getDadosFiltradosAdmin();
+
+  const linhas = dados.map(r => {
+    const stats = _calcularStatsRegistro(r);
+    const respondidas = stats.respondidas;
+    const acertos = stats.acertos;
+    const erros = respondidas - acertos;
+    const pctAcerto = respondidas > 0 ? (acertos / respondidas) * 100 : 0;
+    const pctErro = respondidas > 0 ? (erros / respondidas) * 100 : 0;
+    const prof = Math.round(250 + (pctAcerto - 50) * 1.2);
+    return {
+      estudante: String(r.Estudante || '—'),
+      escola: r.Escola || '—',
+      turma: r.Turma || '—',
+      serie: r.Serie || '—',
+      disciplina: r.Disciplina || '—',
+      totalQ: stats.totalQ,
+      respondidas, acertos, erros, ausentes: stats.ausentes,
+      pctAcerto, pctErro, prof
+    };
+  });
+
+  linhas.sort((a, b) => {
+    const c1 = (a.escola || '').localeCompare(b.escola || '', 'pt-BR');
+    if (c1 !== 0) return c1;
+    const c2 = (a.turma || '').localeCompare(b.turma || '', 'pt-BR');
+    if (c2 !== 0) return c2;
+    return (parseInt(a.estudante, 10) || 0) - (parseInt(b.estudante, 10) || 0);
+  });
+
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  const totalEstudantes = linhas.length;
+  const turmasSet = new Set(linhas.map(l => (l.escola || '') + '||' + (l.turma || '')));
+  const escolasSet = new Set(linhas.map(l => l.escola || ''));
+  const totAcertos = linhas.reduce((s, l) => s + l.acertos, 0);
+  const totErros = linhas.reduce((s, l) => s + l.erros, 0);
+  const totRespondidas = linhas.reduce((s, l) => s + l.respondidas, 0);
+  const pctMedio = totRespondidas > 0 ? (totAcertos / totRespondidas) * 100 : 0;
+  const pctErroGeral = totRespondidas > 0 ? (totErros / totRespondidas) * 100 : 0;
+  const profMedia = Math.round(250 + (pctMedio - 50) * 1.2);
+
+  set('estKpiTotal', totalEstudantes);
+  set('estKpiTurmas', turmasSet.size);
+  set('estKpiEscolas', escolasSet.size);
+  set('estKpiAcertos', totAcertos);
+  set('estKpiErros', totErros);
+  set('estKpiPct', pctMedio.toFixed(1) + '%');
+  set('estKpiProf', profMedia);
+
+  if (linhas.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="11" class="text-center text-muted py-3">Nenhum estudante no filtro atual.</td></tr>';
+  } else {
+    tbody.innerHTML = linhas.map(l => {
+      let pctClass;
+      if (l.pctAcerto === 0) pctClass = 'pct-zero';
+      else if (l.pctAcerto > 50) pctClass = 'pct-high';
+      else pctClass = 'pct-low';
+
+      let errClass;
+      if (l.pctErro === 0) errClass = 'pct-zero';
+      else if (l.pctErro > 50) errClass = 'pct-low';
+      else errClass = 'pct-mid';
+
+      const profClass = l.prof >= 275 ? 'alta' : l.prof >= 225 ? 'media' : 'baixa';
+
+      return `<tr>
+        <td data-sort="${escapeHtml(l.estudante)}"><strong>Estudante ${escapeHtml(l.estudante)}</strong></td>
+        <td data-sort="${escapeHtml(l.escola)}">${escapeHtml(l.escola)}</td>
+        <td class="text-center" data-sort="${escapeHtml(l.turma)}">${escapeHtml(l.turma)}</td>
+        <td class="text-center">${escapeHtml(l.serie)}</td>
+        <td class="text-center">${escapeHtml(l.disciplina)}</td>
+        <td class="text-center">${l.totalQ}</td>
+        <td class="text-center">${l.acertos}</td>
+        <td class="text-center">${l.erros}</td>
+        <td class="text-center" data-sort="${l.pctAcerto.toFixed(1)}"><span class="pct-badge ${pctClass}">${l.pctAcerto.toFixed(1)}%</span></td>
+        <td class="text-center" data-sort="${l.pctErro.toFixed(1)}"><span class="pct-badge ${errClass}">${l.pctErro.toFixed(1)}%</span></td>
+        <td class="text-center" data-sort="${l.prof}"><span class="media-badge ${profClass}">${l.prof}</span></td>
+      </tr>`;
+    }).join('');
+  }
+
+  const tfoot = document.querySelector('#tabelaRelatorioEstudante tfoot');
+  if (tfoot) {
+    if (linhas.length === 0) {
+      tfoot.innerHTML = '';
+    } else {
+      tfoot.innerHTML = `<tr>
+        <td colspan="4"><strong>TOTAL (${totalEstudantes} estudantes · ${turmasSet.size} turmas · ${escolasSet.size} escolas)</strong></td>
+        <td class="text-center">${linhas.length} comp.</td>
+        <td class="text-center">${totRespondidas}</td>
+        <td class="text-center">${totAcertos}</td>
+        <td class="text-center">${totErros}</td>
+        <td class="text-center">${pctMedio.toFixed(1)}%</td>
+        <td class="text-center">${pctErroGeral.toFixed(1)}%</td>
+        <td class="text-center">${profMedia}</td>
+      </tr>`;
+    }
+  }
+}
+
 function _obterGabaritoRefParaQuestoes(dados){
   if(filtrosAdmin.serie && filtrosAdmin.disciplina){
     return getGabaritoAtivo(filtrosAdmin.serie, filtrosAdmin.disciplina);
@@ -2163,14 +2310,12 @@ function _pdfHeader(doc, titulo){
   const W = doc.internal.pageSize.getWidth();
   const agora = new Date();
   const dataHora = agora.toLocaleString('pt-BR');
-  // Banda colorida
   doc.setFillColor(79,70,229);
   doc.rect(0, 0, W, 22, 'F');
   doc.setFontSize(17); doc.setFont(undefined,'bold'); doc.setTextColor(255,255,255);
   doc.text(titulo, 14, 15);
   doc.setFontSize(11); doc.setFont(undefined,'normal');
   doc.text('Sistema de Avaliação', W-14, 15, { align:'right' });
-  // Filtros
   doc.setTextColor(0,0,0);
   doc.setFontSize(11); doc.setFont(undefined,'bold');
   let y = 30;
@@ -2189,7 +2334,6 @@ function _pdfHeader(doc, titulo){
   doc.setFontSize(9.5); doc.setTextColor(100,116,139);
   doc.text('Gerado em: ' + dataHora, 14, y);
   y += 5;
-  // Separador
   doc.setDrawColor(79,70,229); doc.setLineWidth(0.6);
   doc.line(14, y, W-14, y);
   return y + 6;
@@ -2235,6 +2379,7 @@ function _tabelaParaPDF(tableId){
         else if(td.querySelector('.status-vazio')) fill = [239,68,68];
         else if(td.querySelector('.status-completo')) fill = [16,185,129];
         else if(td.querySelector('.status-parcial')) fill = [245,158,11];
+        else if(td.querySelector('.pct-zero')) fill = [203,213,225];
         else if(td.querySelector('.pct-high')||td.querySelector('.acerto-high')||td.querySelector('.is-correct')||td.querySelector('.alta')||td.querySelector('.bg-success')) fill = [16,185,129];
         else if(td.querySelector('.pct-mid')||td.querySelector('.media')||td.querySelector('.bg-warning')) fill = [245,158,11];
         else if(td.querySelector('.pct-low')||td.querySelector('.baixa')||td.querySelector('.bg-danger')) fill = [239,68,68];
@@ -2323,6 +2468,15 @@ function exportarPDFEscola(){
 function exportarPDFTurma(){
   _exportarPDFTabela('tabelaRelatorioTurma', 'Relatório por Turma', 'relatorio_turma', {
     columnStyles: { 0:{cellWidth:50}, 1:{cellWidth:15}, 2:{cellWidth:22}, 3:{cellWidth:32}, 4:{cellWidth:14}, 5:{cellWidth:18}, 6:{cellWidth:22}, 7:{cellWidth:28} }
+  });
+}
+function exportarPDFEstudante(){
+  _exportarPDFTabela('tabelaRelatorioEstudante', 'Relatório por Estudante', 'relatorio_estudante', {
+    columnStyles: {
+      0:{cellWidth:24}, 1:{cellWidth:52}, 2:{cellWidth:14}, 3:{cellWidth:20},
+      4:{cellWidth:30}, 5:{cellWidth:16}, 6:{cellWidth:16}, 7:{cellWidth:16},
+      8:{cellWidth:22}, 9:{cellWidth:22}, 10:{cellWidth:22}
+    }
   });
 }
 function exportarPDFQuestoes(){
@@ -2712,7 +2866,7 @@ function renderDashTabelas(dados){
         const profG = Math.round(250+(pctG-50)*1.2);
         tEscFoot.innerHTML = `<tr>
           <td><strong>TOTAL</strong></td>
-          <td class="text-center">${linhas.length} comp.</td>
+          <td class="text-center"></td>
           <td class="text-center">${totTurmas}</td>
           <td class="text-center">${totAlunos}</td>
           <td class="text-center">${totAc}/${totIt}</td>
@@ -2806,10 +2960,10 @@ function aoMudarFiltro(){ cancelarTodosAutoSaves(); montarCabecalhoTabela(); ren
 /* ===== INIT ===== */
 document.addEventListener('DOMContentLoaded', async function(){
   document.getElementById('anoAtual').textContent = new Date().getFullYear();
-  ['selEscola','admEscola','relQEscola','dashEscola'].forEach(id=>popularSelect(id, CONFIG.ESCOLAS));
-  ['selTurma','admTurma','relQTurma','dashTurma'].forEach(id=>popularSelect(id, CONFIG.TURMAS));
-  ['selDisciplina','admDisciplina','relQDisciplina','dashDisciplina'].forEach(id=>popularSelect(id, CONFIG.DISCIPLINAS));
-  ['selSerie','admSerie','relQSerie','dashSerie'].forEach(id=>popularSelect(id, CONFIG.SERIES));
+  ['selEscola','admEscola','dashEscola'].forEach(id=>popularSelect(id, CONFIG.ESCOLAS));
+  ['selTurma','admTurma','dashTurma'].forEach(id=>popularSelect(id, CONFIG.TURMAS));
+  ['selDisciplina','admDisciplina','dashDisciplina'].forEach(id=>popularSelect(id, CONFIG.DISCIPLINAS));
+  ['selSerie','admSerie','dashSerie'].forEach(id=>popularSelect(id, CONFIG.SERIES));
 
   totalLinhasAtual = restaurarLinhas();
   const savedAutoSave = localStorage.getItem(STORAGE.AUTOSAVE);
