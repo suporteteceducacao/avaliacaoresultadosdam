@@ -22,13 +22,11 @@
   body { background:var(--bg); color:var(--text); font-family:'Inter',system-ui,-apple-system,sans-serif; display:flex; flex-direction:column; transition:background .25s,color .25s; font-weight:500; }
   .skip-link { position:absolute; left:-999px; top:0; z-index:9999; background:var(--primary); color:#fff; padding:.75rem 1.25rem; border-radius:0 0 .5rem 0; font-weight:600; text-decoration:none; }
   .skip-link:focus { left:0; outline:3px solid var(--accent); }
-
   #view-home { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100vh; padding:2rem; background:radial-gradient(circle at top right,#6366f1,#312e81 75%); }
   .home-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1.75rem; max-width:1100px; width:100%; }
   .home-card { background:var(--card-bg); color:var(--text); border-radius:1.25rem; padding:2rem 1.5rem; text-align:center; cursor:pointer; border:1px solid rgba(255,255,255,.15); box-shadow:0 15px 35px rgba(0,0,0,.18); transition:transform .2s ease,box-shadow .2s ease; }
   .home-card:hover { transform:translateY(-6px); box-shadow:0 24px 45px rgba(0,0,0,.28); }
   .home-card .icon-wrap { width:76px; height:76px; margin:0 auto 1.2rem; border-radius:1.25rem; display:flex; align-items:center; justify-content:center; font-size:2.1rem; color:#fff; box-shadow:0 8px 20px rgba(79,70,229,.3); }
-
   #view-login { display:none; min-height:100vh; align-items:center; justify-content:center; padding:2rem; position:relative; overflow:hidden; background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 40%,#4c1d95 100%); }
   #view-login.active { display:flex; }
   #view-login::before { content:''; position:absolute; width:600px; height:600px; border-radius:50%; background:radial-gradient(circle,rgba(99,102,241,.4),transparent 70%); top:-200px; right:-100px; animation:float 15s ease-in-out infinite; }
@@ -49,7 +47,6 @@
   .login-features { display:flex; justify-content:center; gap:1.5rem; margin-top:1.5rem; padding-top:1.25rem; border-top:1px solid var(--border); }
   .login-features span { display:flex; flex-direction:column; align-items:center; gap:.3rem; font-size:.72rem; color:var(--muted); }
   .login-features i { font-size:1.1rem; color:var(--primary); }
-
   #view-app { display:none; flex:1; flex-direction:column; min-height:100vh; }
   #view-app.active { display:flex; }
   .app-main { display:flex; flex:1; width:100%; position:relative; align-items:flex-start; }
@@ -70,38 +67,27 @@
   .sidebar-icon-btn.has-value::after { content:''; position:absolute; top:4px; right:4px; width:8px; height:8px; border-radius:50%; background:#10b981; }
   .sidebar-icon-btn .icon-tooltip { position:absolute; left:calc(100% + .5rem); top:50%; transform:translateY(-50%); background:#1e293b; color:#fff; padding:.35rem .65rem; border-radius:.35rem; font-size:.78rem; white-space:nowrap; opacity:0; pointer-events:none; }
   .sidebar-icon-btn:hover .icon-tooltip { opacity:1; }
-
   .filter-label { color:#cbd5e1; font-size:.82rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; margin:.6rem 0 .35rem; display:flex; align-items:center; gap:.35rem; }
   .filter-label i { font-size:.95rem; color:#94a3b8; }
   .sidebar .form-select { background-color:#1e293b; border:1px solid #334155; color:#fff; font-size:1rem; padding:.55rem .75rem; border-radius:.5rem; }
   .sidebar .form-select option { background:#1e293b; color:#fff; }
-
   .content { flex:1; padding:1.5rem 2rem; min-width:0; overflow-x:auto; font-size:1.05rem; }
-
   #view-app.admin-active .sidebar { display:none !important; }
   #view-app.admin-active .mobile-menu-btn { display:none !important; }
   #view-app.admin-active .content { padding:1.5rem 2.5rem; max-width:100%; }
   #view-app.admin-active #btnTabInsercao { display:none; }
   #view-app.admin-active .admin-top-actions { display:flex !important; }
-
   .admin-top-actions { display:none; gap:.75rem; align-items:center; flex-wrap:wrap; }
   .admin-top-actions .btn { font-weight:700; }
   .admin-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.75rem; margin-bottom:1rem; }
   .admin-header .nav-pills-modern { flex-shrink:0; }
   .admin-header .adm-title { display:flex; align-items:center; gap:.75rem; font-weight:800; font-size:1.4rem; color:var(--text); }
-
   .card-modern { background:var(--card-bg); color:var(--text); border-radius:.9rem; box-shadow:0 2px 10px rgba(0,0,0,.06); border:1px solid var(--border); }
-  .stat-card { background:var(--card-bg); color:var(--text); border-radius:.9rem; padding:1.35rem 1.4rem; border-left:5px solid var(--primary); box-shadow:0 3px 12px rgba(0,0,0,.06); border-top:1px solid var(--border); border-right:1px solid var(--border); border-bottom:1px solid var(--border); }
-  .stat-card:hover { transform:translateY(-2px); }
-  .stat-card h3 { margin:.35rem 0 0; font-weight:800; font-size:2rem; line-height:1; color:var(--text); }
-  .stat-card small { color:var(--muted); text-transform:uppercase; font-size:.85rem; font-weight:700; letter-spacing:.03em; }
-
   .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(165px,1fr)); gap:1rem; margin-bottom:1.25rem; }
   .kpi-card { background:var(--card-bg); border-radius:.85rem; padding:1.15rem 1.25rem; border-left:5px solid var(--primary); box-shadow:0 3px 10px rgba(0,0,0,.07); border-top:1px solid var(--border); border-right:1px solid var(--border); border-bottom:1px solid var(--border); transition:transform .15s ease,box-shadow .15s ease; }
   .kpi-card:hover { transform:translateY(-3px); box-shadow:0 8px 18px rgba(0,0,0,.12); }
   .kpi-card small { display:block; color:var(--muted); text-transform:uppercase; font-size:.78rem; font-weight:800; letter-spacing:.05em; margin-bottom:.35rem; }
   .kpi-card h3 { margin:0; font-weight:800; font-size:1.85rem; line-height:1; color:var(--text); }
-
   .chart-box { position:relative; height:380px; }
   .chart-box-lg { position:relative; height:520px; }
   .chart-box-sm { position:relative; height:220px; }
@@ -109,7 +95,6 @@
   .chart-action-btn { background:#fff; border:1px solid var(--border); border-radius:.4rem; width:34px; height:34px; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:.95rem; color:#0f172a; font-weight:700; }
   body.theme-dark .chart-action-btn { background:#334155; color:#f8fafc; }
   .chart-action-btn:hover { background:var(--primary); color:#fff; }
-
   .nav-pills-modern { background:var(--card-bg); padding:.45rem; border-radius:.75rem; border:1px solid var(--border); display:inline-flex; flex-wrap:wrap; gap:.35rem; }
   .nav-pills-modern .nav-link { color:#334155; font-weight:700; border-radius:.55rem; padding:.65rem 1.25rem; font-size:1.02rem; }
   .nav-pills-modern .nav-link:hover { color:var(--primary); background:rgba(79,70,229,.08); }
@@ -118,7 +103,6 @@
   .nav-tabs .nav-link.active { color:var(--primary); }
   body.theme-dark .nav-tabs .nav-link { color:#cbd5e1; }
   body.theme-dark .nav-tabs .nav-link.active { color:#fff; background:#334155; }
-
   .table-wrap { overflow:auto; background:var(--table-bg); border-radius:.85rem; box-shadow:0 4px 15px rgba(0,0,0,.06); border:1px solid var(--border); max-height:70vh; width:100%; }
   table.respostas-grid { margin:0; border-collapse:separate; border-spacing:0; width:100%; }
   table.respostas-grid th,table.respostas-grid td { vertical-align:middle; text-align:center; padding:.45rem .3rem !important; font-size:1rem; border-bottom:1px solid var(--border); color:var(--text); font-weight:600; }
@@ -133,20 +117,16 @@
   table.respostas-grid input.cell-q.val-neutro { background-color:#bae6fd !important; color:#0c4a6e !important; border-color:#06b6d4 !important; }
   table.respostas-grid input.cell-q.val-ausente { background-color:#f3f4f6 !important; color:#6b7280 !important; border-color:#d1d5db !important; border-style:dashed !important; }
   table.respostas-grid input.cell-q[readonly] { cursor:not-allowed; opacity:.94; }
-
   .badge-nota { display:inline-block; min-width:105px; padding:.35rem .6rem; border-radius:.4rem; font-weight:800; font-size:.92rem; background:var(--border); color:var(--text); white-space:nowrap; }
   .badge-nota.nota-alta { background:#bbf7d0; color:#064e3b; border:1px solid #10b981; }
   .badge-nota.nota-media { background:#fef3c7; color:#92400e; border:1px solid #f59e0b; }
   .badge-nota.nota-baixa { background:#fecaca; color:#7f1d1d; border:1px solid #ef4444; }
   .item-opt-badge { display:inline-block; min-width:60px; padding:.28rem .5rem; border-radius:.35rem; font-weight:700; font-size:.92rem; background:rgba(100,116,139,.12); color:var(--text); }
   .item-opt-badge.is-gabarito { background:#d1fae5; color:#065f46; border:1.5px solid #10b981; }
-
   .table thead th, .table tbody td { font-size:.98rem; color:var(--text); font-weight:600; }
   .table-dark th, .table-dark thead th, thead.table-dark th { color:#fff !important; background-color:#475569; }
   .table-dark td { color:var(--text); }
   .table-dark th { font-size:.82rem; text-transform:uppercase; letter-spacing:.03em; font-weight:800; }
-
-  /* ====== REQ 4: percentuais A/B/C/D ====== */
   .pct-opt{ display:inline-block; min-width:62px; padding:.28rem .55rem; border-radius:.35rem; font-weight:800; font-size:.94rem; text-align:center; background:#fff; border:2.5px solid #0f172a; color:#0f172a; }
   .pct-opt.is-correct{ background:#10b981 !important; border-color:#047857 !important; color:#fff !important; box-shadow:0 0 0 3px rgba(16,185,129,.35); }
   .pct-opt.is-wrong{ background:#fff; border-color:#0f172a; color:#0f172a; }
@@ -154,11 +134,6 @@
   .acerto-cell{ display:inline-block; padding:.28rem .65rem; border-radius:.35rem; font-weight:800; font-size:.96rem; min-width:70px; text-align:center; }
   .acerto-cell.acerto-high{ background:#10b981; color:#fff; box-shadow:0 0 0 3px rgba(16,185,129,.3); }
   .acerto-cell.acerto-low{ background:#f1f5f9; color:#334155; border:1px solid #cbd5e1; }
-
-  .opt-pct { display:inline-flex; align-items:center; justify-content:center; min-width:64px; padding:.22rem .55rem; border-radius:.35rem; font-weight:800; font-size:.94rem; background:#fff; border:2.5px solid #94a3b8; color:#0f172a; }
-  .opt-pct.is-correct { border-color:#059669; color:#065f46; background:#ecfdf5; }
-  .opt-pct.is-wrong { border-color:#dc2626; color:#7f1d1d; background:#fef2f2; }
-  .opt-pct.is-zero { opacity:.55; }
   .media-badge { display:inline-flex; align-items:center; justify-content:center; min-width:58px; padding:.22rem .55rem; border-radius:.35rem; font-weight:800; font-size:.94rem; background:#eef2ff; border:2px solid #4f46e5; color:#312e81; }
   .media-badge.alta { background:#ecfdf5; border-color:#059669; color:#065f46; }
   .media-badge.media { background:#fffbeb; border-color:#d97706; color:#78350f; }
@@ -167,7 +142,6 @@
   .pct-badge.pct-high { border-color:#059669; color:#065f46; background:#ecfdf5; }
   .pct-badge.pct-mid  { border-color:#d97706; color:#78350f; background:#fffbeb; }
   .pct-badge.pct-low  { border-color:#dc2626; color:#7f1d1d; background:#fef2f2; }
-
   .progress-modern { height:12px; border-radius:999px; background:var(--border); overflow:hidden; }
   .progress-modern .progress-bar { background:linear-gradient(90deg,#10b981,#06b6d4); }
   .app-footer { background:var(--card-bg); color:var(--muted); padding:.75rem 1.5rem; border-top:1px solid var(--border); font-size:.92rem; display:flex; justify-content:space-between; font-weight:600; }
@@ -194,7 +168,6 @@
   .btn-tool:hover { background:var(--primary); color:#fff; border-color:var(--primary); }
   .tri-table td { font-variant-numeric: tabular-nums; font-size:.95rem; font-weight:600; }
   .descritor-cell { text-align:left !important; max-width:360px; word-break:break-word; line-height:1.45; font-size:.92rem; }
-
   .param-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:.85rem; }
   .param-card { background:var(--card-bg); border:1px solid var(--border); border-radius:.6rem; padding:.7rem; position:relative; }
   .param-card:hover { box-shadow:0 4px 12px rgba(0,0,0,.1); }
@@ -206,7 +179,6 @@
   body.theme-dark .param-mini-btn { background:#334155; color:#f8fafc; }
   .param-mini-btn:hover { background:var(--primary); color:#fff; }
   .kpi-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:.75rem; margin-bottom:1rem; }
-
   #view-dashboard { display:none; min-height:100vh; background:linear-gradient(160deg,#eef2ff 0%,#e0f2fe 100%); }
   #view-dashboard.active { display:block; }
   body.theme-dark #view-dashboard { background:linear-gradient(160deg,#0b1120 0%,#1e293b 100%); }
@@ -235,7 +207,6 @@
   .dash-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(420px,1fr)); gap:1.25rem; }
   .dash-chart { position:relative; height:440px; }
   .dash-chart-sm { position:relative; height:360px; }
-
   .chart-modal { position:fixed; inset:0; background:rgba(15,23,42,.85); display:none; align-items:center; justify-content:center; z-index:6000; padding:2rem; backdrop-filter:blur(4px); }
   .chart-modal.active { display:flex; }
   .chart-modal-inner { background:#fff; border-radius:1rem; padding:1.5rem; max-width:92vw; max-height:92vh; width:1400px; display:flex; flex-direction:column; box-shadow:0 25px 80px rgba(0,0,0,.5); }
@@ -245,19 +216,25 @@
   body.theme-dark .chart-modal-header h4 { color:#f8fafc; }
   .chart-modal-body { flex:1; min-height:0; position:relative; height:70vh; }
   .chart-modal-close { background:#ef4444; color:#fff; border:none; width:40px; height:40px; border-radius:50%; font-size:1.2rem; cursor:pointer; font-weight:800; }
-
-  /* ====== Sortable headers ====== */
   th.sortable { cursor:pointer; user-select:none; white-space:nowrap; position:relative; transition:background .15s; }
   th.sortable:hover { background:#334155 !important; }
   th.sortable .sort-icon { display:inline-block; font-size:.72rem; opacity:.45; margin-left:4px; transition:all .2s; }
   th.sortable.asc .sort-icon { opacity:1; color:#fbbf24; }
   th.sortable.desc .sort-icon { opacity:1; color:#fbbf24; transform:rotate(180deg); }
-
-  /* ====== Auto-sync ====== */
   .auto-sync-indicator { position:fixed; bottom:1rem; right:1rem; z-index:400; background:#10b981; color:#fff; padding:.55rem 1rem; border-radius:999px; font-size:.85rem; font-weight:700; box-shadow:0 4px 12px rgba(16,185,129,.4); display:none; align-items:center; gap:.5rem; }
   .auto-sync-indicator.active { display:flex; }
   .auto-sync-indicator .spinner-border { width:1rem; height:1rem; border-width:.15rem; }
-
+  /* ===== NOVOS ESTILOS (requisitos novos) ===== */
+  .turma-badge{ display:inline-block; min-width:26px; padding:.15rem .35rem; margin:2px; border-radius:.3rem; font-weight:800; font-size:.88rem; text-align:center; }
+  .turma-ok{ background:#10b981; color:#fff; }
+  .turma-missing{ background:#ef4444; color:#fff; }
+  .status-badge{ display:inline-block; padding:.25rem .65rem; border-radius:.35rem; font-weight:800; font-size:.85rem; }
+  .status-completo{ background:#10b981; color:#fff; }
+  .status-parcial{ background:#f59e0b; color:#fff; }
+  .status-vazio{ background:#ef4444; color:#fff; }
+  .cont-cell-badges{ display:flex; flex-wrap:wrap; gap:2px; justify-content:center; }
+  table tfoot tr td, table tfoot tr th{ background:#e2e8f0 !important; color:#0f172a !important; font-weight:800 !important; border-top:2px solid #94a3b8 !important; }
+  body.theme-dark table tfoot tr td, body.theme-dark table tfoot tr th{ background:#334155 !important; color:#f8fafc !important; }
   @media (max-width:768px) {
     .mobile-menu-btn { display:flex; }
     .sidebar { position:fixed; inset:0 auto 0 0; width:290px; min-width:290px; z-index:120; transform:translateX(-100%); }
@@ -422,6 +399,7 @@
             <th class="sortable text-center" onclick="ordenarTabela('dashTabelaEscola',6)">Proficiência <span class="sort-icon">▼</span></th>
           </tr></thead>
           <tbody></tbody>
+          <tfoot></tfoot>
         </table>
       </div>
     </div>
@@ -440,6 +418,7 @@
             <th class="sortable text-center" onclick="ordenarTabela('dashTabelaTurma',7)">Proficiência <span class="sort-icon">▼</span></th>
           </tr></thead>
           <tbody></tbody>
+          <tfoot></tfoot>
         </table>
       </div>
     </div>
@@ -544,7 +523,7 @@
         <section class="tab-pane fade" id="tab-gerenciamento">
           <div class="card-modern p-3 mb-3">
             <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
-              <div><h6 class="m-0 fw-bold"><i class="bi bi-funnel-fill text-primary"></i> Filtros do Painel</h6><small class="text-muted">Aplicam-se a KPIs, gráficos, tabelas, TRI e PDFs</small></div>
+              <div><h6 class="m-0 fw-bold"><i class="bi bi-funnel-fill text-primary"></i> Filtros do Painel</h6><small class="text-muted">Aplicam-se a KPIs, gráficos, tabelas, TRI, PDFs e Contabilização</small></div>
               <div class="d-flex gap-2">
                 <button class="btn btn-outline-secondary btn-sm fw-semibold" onclick="limparFiltrosAdmin()"><i class="bi bi-x-circle"></i> Limpar</button>
                 <button class="btn btn-primary btn-sm fw-semibold" onclick="aplicarFiltrosAdmin()"><i class="bi bi-check2-circle"></i> Aplicar</button>
@@ -575,6 +554,7 @@
             <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#subtab-questoes" type="button" onclick="atualizarRelatorioQuestoes()"><i class="bi bi-list-check"></i> Por Questões</button></li>
             <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#subtab-tri" type="button" onclick="atualizarTRI()"><i class="bi bi-graph-up-arrow"></i> TRI 3PL</button></li>
             <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#subtab-parametros" type="button" onclick="atualizarParametros()"><i class="bi bi-sliders2"></i> Parâmetros</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#subtab-contabilizacao" type="button" onclick="atualizarContabilizacao()"><i class="bi bi-clipboard-check"></i> Contabilização</button></li>
           </ul>
 
           <div class="tab-content">
@@ -619,7 +599,7 @@
             <div class="tab-pane fade" id="subtab-escolas">
               <div class="card-modern p-3">
                 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-                  <div><h5 class="fw-bold m-0"><i class="bi bi-building"></i> Relatório por Escola</h5><small class="text-muted">Inclui proficiência média estimada (escala SAEB) · Componente curricular</small></div>
+                  <div><h5 class="fw-bold m-0"><i class="bi bi-building"></i> Relatório por Escola</h5><small class="text-muted">Inclui proficiência média estimada (escala SAEB) · Componente curricular · Linha de totais</small></div>
                   <button class="btn btn-danger btn-sm fw-bold" onclick="exportarPDFEscola()"><i class="bi bi-file-earmark-pdf"></i> PDF</button>
                 </div>
                 <div class="table-responsive">
@@ -634,6 +614,7 @@
                       <th class="sortable text-center" onclick="ordenarTabela('tabelaRelatorioEscola',6)">Proficiência <span class="sort-icon">▼</span></th>
                     </tr></thead>
                     <tbody></tbody>
+                    <tfoot></tfoot>
                   </table>
                 </div>
               </div>
@@ -642,7 +623,7 @@
             <div class="tab-pane fade" id="subtab-turmas">
               <div class="card-modern p-3">
                 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-                  <div><h5 class="fw-bold m-0"><i class="bi bi-people-fill"></i> Relatório por Turma</h5><small class="text-muted">Inclui proficiência média estimada (escala SAEB)</small></div>
+                  <div><h5 class="fw-bold m-0"><i class="bi bi-people-fill"></i> Relatório por Turma</h5><small class="text-muted">Inclui proficiência média estimada · Linha de totais</small></div>
                   <div class="d-flex gap-2 align-items-center">
                     <select class="form-select form-select-sm" id="filtroTurmaEscola" onchange="filtrarTabelaTurma()" style="max-width:240px;"><option value="">Todas as Escolas</option></select>
                     <button class="btn btn-danger btn-sm fw-bold text-nowrap" onclick="exportarPDFTurma()"><i class="bi bi-file-earmark-pdf"></i> PDF</button>
@@ -661,6 +642,7 @@
                       <th class="sortable text-center" onclick="ordenarTabela('tabelaRelatorioTurma',7)">Proficiência <span class="sort-icon">▼</span></th>
                     </tr></thead>
                     <tbody></tbody>
+                    <tfoot></tfoot>
                   </table>
                 </div>
               </div>
@@ -669,7 +651,7 @@
             <div class="tab-pane fade" id="subtab-questoes">
               <div class="card-modern p-3">
                 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-                  <div><h5 class="fw-bold m-0"><i class="bi bi-list-check"></i> Relatório por Questões com Descritores</h5><small class="text-muted">A/B/C/D em percentual · verde = acerto · preto = demais · destaque em % Acerto quando > 50%</small></div>
+                  <div><h5 class="fw-bold m-0"><i class="bi bi-list-check"></i> Relatório por Questões com Descritores</h5><small class="text-muted">A/B/C/D em percentual · verde = acerto · preto = demais · destaque em % Acerto quando > 50% · Linha de totais</small></div>
                   <button class="btn btn-danger btn-sm fw-bold" onclick="exportarPDFQuestoes()"><i class="bi bi-file-earmark-pdf"></i> PDF</button>
                 </div>
                 <div class="row g-2 mb-3 p-2 rounded border bg-light bg-opacity-50">
@@ -695,6 +677,7 @@
                       <th class="sortable" onclick="ordenarTabela('tabelaRelatorioQuestoes',10)">% Acerto <span class="sort-icon">▼</span></th>
                     </tr></thead>
                     <tbody></tbody>
+                    <tfoot></tfoot>
                   </table>
                 </div>
               </div>
@@ -824,6 +807,47 @@
                 </div>
               </div>
             </div>
+
+            <div class="tab-pane fade" id="subtab-contabilizacao">
+              <div class="kpi-grid">
+                <div class="kpi-card" style="border-left-color:#4f46e5"><small>Escolas Esperadas</small><h3 id="contEscolasEsperadas">0</h3></div>
+                <div class="kpi-card" style="border-left-color:#10b981"><small>Escolas Completas</small><h3 id="contEscolasCompletas">0</h3></div>
+                <div class="kpi-card" style="border-left-color:#06b6d4"><small>% Escolas</small><h3 id="contPctEscolas">0%</h3></div>
+                <div class="kpi-card" style="border-left-color:#f59e0b"><small>Turmas Esperadas</small><h3 id="contTurmasEsperadas">0</h3></div>
+                <div class="kpi-card" style="border-left-color:#7c3aed"><small>Turmas Enviadas</small><h3 id="contTurmasEnviadas">0</h3></div>
+                <div class="kpi-card" style="border-left-color:#ec4899"><small>% Turmas</small><h3 id="contPctTurmas">0%</h3></div>
+              </div>
+
+              <div class="card-modern p-3 mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                  <div>
+                    <h5 class="fw-bold m-0"><i class="bi bi-clipboard-check"></i> Contabilização por Escola × Série</h5>
+                    <small class="text-muted">Cruzamento entre <code>adm.xlsx</code> e dados enviados · turmas faltantes em <span class="badge bg-danger">vermelho</span>, enviadas em <span class="badge bg-success">verde</span></small>
+                  </div>
+                  <div class="d-flex gap-2">
+                    <button class="btn btn-outline-primary btn-sm fw-bold" onclick="recarregarAdmXLSX()"><i class="bi bi-arrow-repeat"></i> Recarregar adm.xlsx</button>
+                    <button class="btn btn-danger btn-sm fw-bold" onclick="exportarPDFContabilizacao()"><i class="bi bi-file-earmark-pdf"></i> PDF</button>
+                  </div>
+                </div>
+                <div class="alert alert-info py-2 px-3 mb-3 small" id="contInfo">
+                  <i class="bi bi-info-circle-fill"></i> Filtros aplicados: <span id="contFiltrosAplicados">nenhum (exibindo todos)</span>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-sm table-hover align-middle mb-0" id="tabelaContabilizacao">
+                    <thead class="table-dark"><tr>
+                      <th class="sortable" onclick="ordenarTabela('tabelaContabilizacao',0)">Escola <span class="sort-icon">▼</span></th>
+                      <th class="sortable text-center" onclick="ordenarTabela('tabelaContabilizacao',1)">Série <span class="sort-icon">▼</span></th>
+                      <th class="sortable text-center" onclick="ordenarTabela('tabelaContabilizacao',2)">Esperadas <span class="sort-icon">▼</span></th>
+                      <th class="sortable text-center" onclick="ordenarTabela('tabelaContabilizacao',3)">Enviadas <span class="sort-icon">▼</span></th>
+                      <th class="sortable text-center" onclick="ordenarTabela('tabelaContabilizacao',4)">Faltando <span class="sort-icon">▼</span></th>
+                      <th class="sortable text-center" onclick="ordenarTabela('tabelaContabilizacao',5)">Situação <span class="sort-icon">▼</span></th>
+                    </tr></thead>
+                    <tbody></tbody>
+                    <tfoot></tfoot>
+                  </table>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
       </div>
@@ -840,14 +864,16 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.0/dist/sweetalert2.all.min.js"></script>
 
 <script>
+/* ===== CHART DEFAULTS — labels maiores (req. 4) ===== */
 Chart.register(ChartDataLabels);
 Chart.defaults.font.family = "'Inter', system-ui, -apple-system, sans-serif";
-Chart.defaults.font.size = 13;
+Chart.defaults.font.size = 15;
 Chart.defaults.color = '#0f172a';
 Chart.defaults.font.weight = '600';
-Chart.defaults.plugins.legend.labels.font = { size: 13, weight: '700', color: '#0f172a' };
+Chart.defaults.plugins.legend.labels.font = { size: 15, weight: '700', color: '#0f172a' };
 Chart.defaults.plugins.legend.labels.boxWidth = 14;
 Chart.defaults.plugins.legend.labels.padding = 14;
+Chart.defaults.set('plugins.datalabels', { font: { size: 14, weight: '800' } });
 
 const CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbxCZf4Vq_cGcPcREKX1PhhXLAspFr-ZysJQT07P-5ibKkRWsoSRAoBMO-05xMghTRnpiw/exec',
@@ -895,6 +921,7 @@ let filtrosDash = { escola:'', turma:'', serie:'', disciplina:'' };
 let TRI = { params: [], alunos: [], maxQ: 0, gabMap: {}, reliability: 0, meanSE: 0, maxInfo: 0 };
 let modalChart = null, modalCanvasId = null;
 let _gabaritoHashAnterior = null, _syncInterval = null;
+let ADM_DATA = [];
 
 /* ===== UTILITÁRIOS ===== */
 function normalizarChave(txt){ return String(txt===undefined||txt===null?'':txt).trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
@@ -914,7 +941,6 @@ function getTotalQuestoes(serieParam, disciplinaParam){
   if(canon==='8 ANO') return 24;
   return 24;
 }
-
 function getGabaritoAtivo(serieParam, disciplinaParam){
   const serieEl=document.getElementById('selSerie'), discEl=document.getElementById('selDisciplina');
   const serie = serieParam!==undefined ? serieParam : (serieEl?serieEl.value:'');
@@ -932,7 +958,6 @@ function getGabaritoAtivo(serieParam, disciplinaParam){
   }
   return {};
 }
-
 function avaliarRespostaItem(valor, questaoKey, serieParam, disciplinaParam){
   const numDigitado = codificarParaNumero(valor);
   if(!numDigitado) return null;
@@ -942,7 +967,6 @@ function avaliarRespostaItem(valor, questaoKey, serieParam, disciplinaParam){
   if(!itemGab || !itemGab.num) return { valido:true, numDigitado, letraDigitada, numGabarito:null, letraGabarito:null, acertou:null };
   return { valido:true, numDigitado, letraDigitada, numGabarito:itemGab.num, letraGabarito:itemGab.letra, acertou:String(numDigitado)===String(itemGab.num) };
 }
-
 function getDadosFiltradosAdmin(){ return dadosGlobais.filter(function(r){ if(!r) return false; if(filtrosAdmin.escola&&r.Escola!==filtrosAdmin.escola) return false; if(filtrosAdmin.turma&&r.Turma!==filtrosAdmin.turma) return false; if(filtrosAdmin.serie&&r.Serie!==filtrosAdmin.serie) return false; if(filtrosAdmin.disciplina&&r.Disciplina!==filtrosAdmin.disciplina) return false; return true; }); }
 function getDadosFiltradosDashboard(){ return dadosGlobais.filter(function(r){ if(!r) return false; if(filtrosDash.escola&&r.Escola!==filtrosDash.escola) return false; if(filtrosDash.turma&&r.Turma!==filtrosDash.turma) return false; if(filtrosDash.serie&&r.Serie!==filtrosDash.serie) return false; if(filtrosDash.disciplina&&r.Disciplina!==filtrosDash.disciplina) return false; return true; }); }
 
@@ -988,6 +1012,7 @@ function aplicarFiltrosAdmin(){
   if(document.querySelector('#subtab-parametros.active')) atualizarParametros();
   if(document.querySelector('#subtab-escolas.active')) atualizarRelatorioEscola();
   if(document.querySelector('#subtab-turmas.active')) atualizarRelatorioTurma();
+  if(document.querySelector('#subtab-contabilizacao.active')) atualizarContabilizacao();
   syncRelQFilters();
 }
 function _atualizarKPIsAdmin(){
@@ -1017,12 +1042,11 @@ function sincRelQParaAdmin(){
 }
 function limparFiltrosAdmin(){ ['admEscola','admTurma','admSerie','admDisciplina'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; }); aplicarFiltrosAdmin(); toastInfo('Filtros limpos.'); }
 
-/* ===== AUTOSAVE & AUTOCONTROLES ===== */
+/* ===== AUTOSAVE ===== */
 function toggleAutoSave(){ autoSaveAtivo=!autoSaveAtivo; try{ localStorage.setItem(STORAGE.AUTOSAVE, autoSaveAtivo?'1':'0'); }catch(e){} atualizarBotaoAutoSave(); toastInfo(autoSaveAtivo?'Auto-salvar ON':'Auto-salvar OFF'); }
 function atualizarBotaoAutoSave(){ const btn=document.getElementById('autoSaveBtn'); if(!btn) return; if(autoSaveAtivo){ btn.className='autosave-badge on'; btn.innerHTML='<i class="bi bi-cloud-check-fill"></i> Auto-salvar ON'; } else { btn.className='autosave-badge off'; btn.innerHTML='<i class="bi bi-cloud-slash"></i> Auto-salvar OFF'; } }
 function toggleAutoAdvance(){ autoAvancarAtivo=!autoAvancarAtivo; try{ localStorage.setItem(STORAGE.AUTOADVANCE, autoAvancarAtivo?'1':'0'); }catch(e){} atualizarBotaoAutoAdvance(); toastInfo(autoAvancarAtivo?'Avanço ON':'Avanço OFF — use TAB'); }
 function atualizarBotaoAutoAdvance(){ const btn=document.getElementById('autoAdvanceBtn'); if(!btn) return; if(autoAvancarAtivo){ btn.className='autosave-badge on'; btn.innerHTML='<i class="bi bi-arrow-right-circle-fill"></i> Avanço ON'; } else { btn.className='autosave-badge off'; btn.innerHTML='<i class="bi bi-arrow-right-circle"></i> Avanço OFF'; } }
-
 function agendarAutoSave(rowIdx){
   if(!autoSaveAtivo || !filtrosCompletos()) return;
   if(autoSaveTimers[rowIdx]) clearTimeout(autoSaveTimers[rowIdx]);
@@ -1038,13 +1062,9 @@ function agendarAutoSave(rowIdx){
 }
 function cancelarAutoSave(rowIdx){ if(autoSaveTimers[rowIdx]){ clearTimeout(autoSaveTimers[rowIdx]); delete autoSaveTimers[rowIdx]; } }
 function cancelarTodosAutoSaves(){ Object.keys(autoSaveTimers).forEach(k=>{ clearTimeout(autoSaveTimers[k]); }); autoSaveTimers={}; }
-
 function registrarOperacao(tipo,msg,sucesso,detalhes){ try{ const h=JSON.parse(localStorage.getItem(STORAGE.HISTORICO)||'[]'); h.unshift({ tipo, msg, sucesso:!!sucesso, ts:new Date().toISOString(), detalhes:detalhes||{} }); localStorage.setItem(STORAGE.HISTORICO, JSON.stringify(h.slice(0,100))); }catch(e){} }
-
 function setConexao(estado, texto){ statusConexao=estado; const dot=document.getElementById('connDot'), txt=document.getElementById('connText'); if(dot) dot.className='conn-dot '+estado; if(txt) txt.textContent=texto||(estado==='online'?'Online':estado==='offline'?'Offline':'Verificando...'); }
-
 async function pingServidor(){ setConexao('testing','Verificando...'); try{ const r=await apiOnce('ping',{}); if(r && r.success){ setConexao('online','Online'); return true; } setConexao('offline','Resposta inválida'); return false; }catch(e){ setConexao('offline','Offline'); return false; } }
-
 async function apiOnce(action, payload){
   const body = JSON.stringify({ action, ...payload });
   const controller = new AbortController();
@@ -1066,18 +1086,15 @@ async function api(action, payload){
   }
   setConexao('offline','Offline'); throw ultimoErro;
 }
-
 function salvarFiltros(){ try{ localStorage.setItem(STORAGE.FILTROS, JSON.stringify(getFiltros())); }catch(e){} }
 function restaurarFiltros(){ try{ const raw=localStorage.getItem(STORAGE.FILTROS); if(!raw) return false; const f=JSON.parse(raw); if(f.escola) document.getElementById('selEscola').value=f.escola; if(f.turma) document.getElementById('selTurma').value=f.turma; if(f.disciplina) document.getElementById('selDisciplina').value=f.disciplina; if(f.serie) document.getElementById('selSerie').value=f.serie; return filtrosCompletos(); }catch(e){ return false; } }
 function salvarLinhas(n){ try{ localStorage.setItem(STORAGE.LINHAS, String(n)); }catch(e){} }
 function restaurarLinhas(){ try{ const n=parseInt(localStorage.getItem(STORAGE.LINHAS),10); if(n>=CONFIG.LINHAS_MIN && n<=CONFIG.LINHAS_MAX) return n; }catch(e){} return CONFIG.LINHAS_PADRAO; }
-
 const Toast = Swal.mixin({ toast:true, position:'top-end', showConfirmButton:false, timer:2200, timerProgressBar:true });
 const toastOk = m=>Toast.fire({ icon:'success', title:m });
 const toastErr = m=>Toast.fire({ icon:'error', title:m });
 const toastWarn = m=>Toast.fire({ icon:'warning', title:m });
 const toastInfo = m=>Toast.fire({ icon:'info', title:m });
-
 function setLoading(on, texto){ if(texto) document.getElementById('loadingText').textContent=texto; document.getElementById('loadingOverlay').classList.toggle('active', on); }
 function _mostrarSync(on){ const el=document.getElementById('autoSyncIndicator'); if(el) el.classList.toggle('active', !!on); }
 
@@ -1117,7 +1134,6 @@ function processarWorkbookGabarito(workbook){
   else { document.getElementById('statusGabarito').innerHTML = '<i class="bi bi-exclamation-triangle-fill text-warning"></i> Gabarito lido, 0 itens válidos.'; }
   return totalItens;
 }
-
 async function carregarGabaritoAutomatico(){
   try{
     const response = await fetch('./gabarito.xlsx?t='+Date.now(), { cache:'no-store' });
@@ -1132,7 +1148,6 @@ async function carregarGabaritoAutomatico(){
     atualizarBadgeGabaritoFiltro();
   }
 }
-
 async function verificarAtualizacaoGabarito(){
   try{
     const resp = await fetch('./gabarito.xlsx?t='+Date.now(), { cache:'no-store' });
@@ -1147,7 +1162,6 @@ async function verificarAtualizacaoGabarito(){
     return false;
   }catch(e){ return false; }
 }
-
 function recalcularTudoAposGabarito(){
   recalcularTodasLinhas();
   if(filtrosCompletos()){ cacheFiltros = {}; carregarDadosFiltro(true).catch(()=>{}); }
@@ -1160,9 +1174,9 @@ function recalcularTudoAposGabarito(){
     if(document.querySelector('#subtab-parametros.active')) atualizarParametros();
     if(document.querySelector('#subtab-escolas.active')) atualizarRelatorioEscola();
     if(document.querySelector('#subtab-turmas.active')) atualizarRelatorioTurma();
+    if(document.querySelector('#subtab-contabilizacao.active')) atualizarContabilizacao();
   }, 600);
 }
-
 function atualizarBadgeGabaritoFiltro(){
   const badge = document.getElementById('badgeGabaritoFiltro'); if(!badge) return;
   const serie = document.getElementById('selSerie').value, disc = document.getElementById('selDisciplina').value;
@@ -1171,11 +1185,9 @@ function atualizarBadgeGabaritoFiltro(){
   if(qtd>0) badge.innerHTML = '<span class="badge bg-success"><i class="bi bi-check-circle-fill"></i> '+serie+' · '+totalQ+' questões · '+qtd+' no gabarito</span>';
   else badge.innerHTML = '<span class="badge bg-danger"><i class="bi bi-exclamation-octagon-fill"></i> Sem gabarito ('+totalQ+' esperadas)</span>';
 }
-
 function recalcularTodasLinhas(){
   const tbody = document.getElementById('tbodyRespostas'); if(!tbody) return;
-  const trs = tbody.querySelectorAll('tr');
-  trs.forEach(tr=>{
+  tbody.querySelectorAll('tr').forEach(tr=>{
     const trIdx = tr.dataset.rowIdx; if(trIdx===undefined) return;
     let acertos=0, preenchidas=0;
     tr.querySelectorAll('.cell-q').forEach(inp=>{
@@ -1221,8 +1233,6 @@ function fazerLogin(e){
 function logout(){ autenticado=false; document.getElementById('tabAdmItem').classList.add('d-none'); voltarHome(); }
 function alternarTema(tema){ document.body.classList.remove('theme-dark','theme-highcontrast'); if(tema==='dark') document.body.classList.add('theme-dark'); if(tema==='highcontrast') document.body.classList.add('theme-highcontrast'); }
 function alternarFonte(){ document.body.classList.toggle('font-dyslexia'); }
-
-/* ===== LINHAS / PROGRESSO ===== */
 function atualizarLabelLinhas(){ const lbl=document.getElementById('totalLinhasLabel'); if(lbl) lbl.textContent = totalLinhasAtual+' linha'+(totalLinhasAtual!==1?'s':''); document.querySelectorAll('.row-controls button').forEach((btn,i)=>{ btn.disabled = (i===0) ? totalLinhasAtual<=CONFIG.LINHAS_MIN : totalLinhasAtual>=CONFIG.LINHAS_MAX; }); }
 function alterarLinhas(delta){
   const novo = totalLinhasAtual + delta; if(novo<CONFIG.LINHAS_MIN || novo>CONFIG.LINHAS_MAX) return;
@@ -1232,7 +1242,6 @@ function alterarLinhas(delta){
   totalLinhasAtual = tbody.children.length; atualizarLabelLinhas(); salvarLinhas(totalLinhasAtual); atualizarProgresso(registrosAtuais.length);
 }
 function atualizarProgresso(enviados){ const meta=Math.max(1,totalLinhasAtual); const pct=Math.min(100,Math.round((enviados/meta)*100)); document.getElementById('progressLabel').textContent = enviados+' / '+meta+' ('+pct+'%)'; document.getElementById('progressBar').style.width = pct+'%'; }
-
 function popularSelect(id, lista){ const el=document.getElementById(id); if(!el) return; while(el.options.length>1) el.remove(1); lista.forEach(item=>{ const opt=document.createElement('option'); opt.value=item; opt.textContent=item; el.appendChild(opt); }); }
 function getFiltros(){ return { escola:document.getElementById('selEscola').value, turma:document.getElementById('selTurma').value, disciplina:document.getElementById('selDisciplina').value, serie:document.getElementById('selSerie').value }; }
 function getChaveFiltro(f){ return f.escola+'|'+f.turma+'|'+f.disciplina+'|'+f.serie; }
@@ -1261,7 +1270,6 @@ async function carregarDadosFiltro(forcarServidor){
     Swal.fire({ icon:'error', title:'Falha', html:'<p style="text-align:left;font-size:.9rem">'+escapeHtml(err.message||'')+'</p>', confirmButtonText:'Fechar', width:600 });
   }finally{ setLoading(false); }
 }
-
 async function carregarDadosGlobaisAdmin(forcarServidor){
   if(!forcarServidor && adminCarregado && dadosGlobais.length>0){ atualizarGerenciamentoCompleto(); return; }
   setLoading(true, 'Consolidando...');
@@ -1272,18 +1280,19 @@ async function carregarDadosGlobaisAdmin(forcarServidor){
     aplicarFiltrosAdmin();
   }catch(e){ toastErr('Erro: '+e.message); }finally{ setLoading(false); }
 }
-
 async function atualizarAdminSemSair(){
   setLoading(true, 'Atualizando painel...');
   try{
     cacheFiltros = {};
     await verificarAtualizacaoGabarito();
+    await carregarAdmXLSX();
     const resp = await api('all', {});
     if(resp.success && Array.isArray(resp.data)){
       dadosGlobais = resp.data;
       adminCarregado = true;
       aplicarFiltrosAdmin();
       atualizarGerenciamentoCompleto();
+      if(document.querySelector('#subtab-contabilizacao.active')) atualizarContabilizacao();
       toastOk('Painel atualizado!');
     }
   }catch(e){ toastErr('Falha ao atualizar: '+e.message); }
@@ -1306,7 +1315,6 @@ function formatarBadgeNota(el, acertos, totalQ, preenchidas){
   el.classList.remove('nota-alta','nota-media','nota-baixa');
   if((preenchidas||0)>0 || acertos>0){ if(pct>=70) el.classList.add('nota-alta'); else if(pct>=50) el.classList.add('nota-media'); else el.classList.add('nota-baixa'); }
 }
-
 function renderizarTabela(registrosSalvos){
   const lista = Array.isArray(registrosSalvos) ? registrosSalvos.filter(Boolean) : [];
   const tbody = document.getElementById('tbodyRespostas'); tbody.innerHTML='';
@@ -1319,7 +1327,6 @@ function renderizarTabela(registrosSalvos){
   for(let i=0;i<totalLinhasAtual;i++) frag.appendChild(criarLinha(i, porNumero[i]||null));
   tbody.appendChild(frag);
 }
-
 function criarLinha(idx, reg){
   const totalQ = getTotalQuestoes(); const tr = document.createElement('tr'); tr.dataset.rowIdx = idx;
   if(reg && reg.ID){ tr.dataset.id=reg.ID; tr.classList.add('row-saved'); }
@@ -1372,7 +1379,6 @@ function criarLinha(idx, reg){
   tr.appendChild(tdAcoes);
   return tr;
 }
-
 function onCellKeyDown(e, rowIdx, qIdx){
   const inp = e.target; if(inp.readOnly) return;
   if(e.key==='ArrowRight'){ e.preventDefault(); focarCelula(rowIdx, qIdx+1); return; }
@@ -1384,7 +1390,6 @@ function onCellKeyDown(e, rowIdx, qIdx){
   if(e.ctrlKey||e.metaKey||e.altKey) return;
   if(e.key.length===1 && !/^[0-4]$/.test(e.key)) e.preventDefault();
 }
-
 function focarCelula(rowIdx, qIdx, selecionar){
   const totalQ = getTotalQuestoes();
   if(rowIdx<0 || rowIdx>=totalLinhasAtual) return;
@@ -1393,7 +1398,6 @@ function focarCelula(rowIdx, qIdx, selecionar){
   const inputs = tr.querySelectorAll('.cell-q'); const inp = inputs[qIdx]; if(!inp||inp.readOnly) return;
   inp.focus(); if(selecionar) inp.select();
 }
-
 function onCellInput(e, rowIdx, qIdx){
   const totalQ = getTotalQuestoes(); const inp = e.target;
   delete inp.dataset.binarioSalvo; delete inp.dataset.originalSalvo;
@@ -1425,7 +1429,6 @@ function onCellInput(e, rowIdx, qIdx){
     else if(rowIdx+1<totalLinhasAtual) focarCelula(rowIdx+1, 0);
   }
 }
-
 function habilitarEdicao(rowIdx){
   const tr = document.querySelector('#tbodyRespostas tr[data-row-idx="'+rowIdx+'"]'); if(!tr) return;
   tr.classList.add('row-editing');
@@ -1434,7 +1437,6 @@ function habilitarEdicao(rowIdx){
   const first = tr.querySelector('.cell-q'); if(first) first.focus();
   toastInfo('Linha '+ (rowIdx+1) +' em edição. Clique em ✔ para salvar.');
 }
-
 async function salvarLinha(rowIdx, opts){
   opts = opts||{};
   const tr = document.querySelector('#tbodyRespostas tr[data-row-idx="'+rowIdx+'"]'); if(!tr) return;
@@ -1458,7 +1460,6 @@ async function salvarLinha(rowIdx, opts){
       tr.querySelectorAll('.cell-q').forEach(inp=>{ inp.readOnly = true; });
       if(!opts.automatico) toastOk('Linha '+(rowIdx+1)+' salva!');
       registrarOperacao('SALVAR', 'Linha '+(rowIdx+1)+' · '+f.escola+' · '+f.turma, true);
-      // atualizar botões
       const tdAcoes = tr.lastElementChild;
       if(tdAcoes){ tdAcoes.innerHTML = '<button class="btn btn-warning btn-xs py-1 px-1 me-1" onclick="habilitarEdicao('+rowIdx+')"><i class="bi bi-pencil"></i></button><button class="btn btn-danger btn-xs py-1 px-1" onclick="excluirLinha('+rowIdx+')"><i class="bi bi-trash"></i></button>'; }
       registrosAtuais.push({ ID:tr.dataset.id, Estudante:String(rowIdx+1), Escola:f.escola, Turma:f.turma, Disciplina:f.disciplina, Serie:f.serie });
@@ -1470,7 +1471,6 @@ async function salvarLinha(rowIdx, opts){
     registrarOperacao('SALVAR', err.message, false);
   }finally{ salvandoEmAndamento[rowIdx] = false; }
 }
-
 async function salvarTodos(){
   const f = getFiltros(); if(!filtrosCompletos()){ toastWarn('Preencha os filtros.'); return; }
   const trs = document.querySelectorAll('#tbodyRespostas tr');
@@ -1483,7 +1483,6 @@ async function salvarTodos(){
   if(ok>0) toastOk(ok+' linha(s) salva(s).');
   if(err>0) toastErr(err+' falha(s).');
 }
-
 function limparNaoSalvos(){
   Swal.fire({ icon:'warning', title:'Limpar não salvos?', text:'Todas as linhas não salvas serão apagadas.', showCancelButton:true, confirmButtonText:'Limpar', cancelButtonText:'Cancelar' }).then(res=>{
     if(!res.isConfirmed) return;
@@ -1492,7 +1491,6 @@ function limparNaoSalvos(){
     toastInfo('Linhas não salvas limpas.');
   });
 }
-
 async function excluirLinha(rowIdx){
   const tr = document.querySelector('#tbodyRespostas tr[data-row-idx="'+rowIdx+'"]'); if(!tr) return;
   const id = tr.dataset.id; if(!id){ toastWarn('Linha não salva.'); return; }
@@ -1504,7 +1502,6 @@ async function excluirLinha(rowIdx){
     else throw new Error(r.message||'Falha');
   }catch(e){ toastErr('Erro: '+e.message); }
 }
-
 async function excluirTudo(){
   const f = getFiltros(); if(!filtrosCompletos()){ toastWarn('Preencha os filtros.'); return; }
   const res = await Swal.fire({ icon:'error', title:'Excluir TUDO?', html:'<p>Todos os registros de <b>'+escapeHtml(f.escola)+'</b> · <b>'+escapeHtml(f.turma)+'</b> · <b>'+escapeHtml(f.disciplina)+'</b> · <b>'+escapeHtml(f.serie)+'</b> serão excluídos.</p>', showCancelButton:true, confirmButtonText:'Excluir Tudo', cancelButtonText:'Cancelar', confirmButtonColor:'#ef4444' });
@@ -1517,7 +1514,6 @@ async function excluirTudo(){
   }catch(e){ toastErr('Erro: '+e.message); }
   finally{ setLoading(false); }
 }
-
 async function verificarGravacaoBackend(){
   const f = getFiltros(); if(!filtrosCompletos()){ toastWarn('Preencha os filtros.'); return; }
   setLoading(true, 'Verificando gravação...');
@@ -1529,16 +1525,12 @@ async function verificarGravacaoBackend(){
   finally{ setLoading(false); }
 }
 
-/* ===== GERENCIAMENTO / CHARTS ===== */
-function atualizarGerenciamentoCompleto(){
-  _atualizarKPIsAdmin();
-  renderizarChartEscolas();
-  renderizarChartPizza();
-  renderizarChartDescritores();
-  renderizarChartStacked();
-  renderizarChartRespostasPorQuestao();
+/* ===== CHARTS ===== */
+function _criarChart(canvasId, config){
+  const el = document.getElementById(canvasId); if(!el) return;
+  if(charts[canvasId]) charts[canvasId].destroy();
+  charts[canvasId] = new Chart(el.getContext('2d'), config);
 }
-
 function _agruparPor(dados, fnKey){
   const g = {};
   dados.forEach(r=>{
@@ -1550,13 +1542,14 @@ function _agruparPor(dados, fnKey){
   });
   return Object.values(g).map(x=>({ ...x, pct: x.itens>0 ? (x.acertos/x.itens)*100 : 0 }));
 }
-
-function _criarChart(canvasId, config){
-  const el = document.getElementById(canvasId); if(!el) return;
-  if(charts[canvasId]) charts[canvasId].destroy();
-  charts[canvasId] = new Chart(el.getContext('2d'), config);
+function atualizarGerenciamentoCompleto(){
+  _atualizarKPIsAdmin();
+  renderizarChartEscolas();
+  renderizarChartPizza();
+  renderizarChartDescritores();
+  renderizarChartStacked();
+  renderizarChartRespostasPorQuestao();
 }
-
 function renderizarChartEscolas(){
   const dados = getDadosFiltradosAdmin();
   const grp = _agruparPor(dados, r=>r.Escola).sort((a,b)=>b.pct-a.pct).slice(0,15);
@@ -1576,12 +1569,11 @@ function renderizarChartPizza(){
   _criarChart('chartPizza', {
     type:'doughnut',
     data:{ labels:['Acertos','Erros'], datasets:[{ data:[acertos,erros], backgroundColor:['#10b981','#ef4444'], borderWidth:2 }] },
-    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom' }, datalabels:{ color:'#fff', font:{weight:'800', size:14}, formatter:(v,ctx)=>{ const t=ctx.dataset.data.reduce((a,b)=>a+b,0); return v+' ('+Math.round((v/t)*100)+'%)'; } } } }
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom' }, datalabels:{ color:'#fff', font:{weight:'800'}, formatter:(v,ctx)=>{ const t=ctx.dataset.data.reduce((a,b)=>a+b,0); return v+' ('+Math.round((v/t)*100)+'%)'; } } } }
   });
 }
 function renderizarChartDescritores(){
   const dados = getDadosFiltradosAdmin();
-  const gab = getGabaritoAtivo(filtrosAdmin.serie||'1º Ano', filtrosAdmin.disciplina||'Matemática');
   const desc = {};
   dados.forEach(r=>{
     const tq = getTotalQuestoes(r.Serie, r.Disciplina);
@@ -1600,7 +1592,7 @@ function renderizarChartDescritores(){
   _criarChart('chartDescritores', {
     type:'bar',
     data:{ labels:arr.map(a=>a.k.length>30?a.k.substring(0,30)+'…':a.k), datasets:[{ label:'% Acerto', data:arr.map(a=>+a.pct.toFixed(1)), backgroundColor:arr.map(a=>a.pct>=70?'#10b981':a.pct>=50?'#f59e0b':'#ef4444'), borderRadius:6 }] },
-    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false }, datalabels:{ anchor:'end', align:'end', color:'#0f172a', font:{weight:'800'}, formatter:v=>v+'%' } }, scales:{ y:{ beginAtZero:true, max:100, ticks:{ callback:v=>v+'%' } }, x:{ ticks:{ maxRotation:45, minRotation:0, autoSkip:false, font:{size:10} } } } }
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false }, datalabels:{ anchor:'end', align:'end', color:'#0f172a', font:{weight:'800'}, formatter:v=>v+'%' } }, scales:{ y:{ beginAtZero:true, max:100, ticks:{ callback:v=>v+'%' } }, x:{ ticks:{ maxRotation:45, minRotation:0, autoSkip:false, font:{size:11} } } } }
   });
 }
 function renderizarChartStacked(){
@@ -1657,7 +1649,7 @@ function renderizarChartRespostasPorQuestao(){
   });
 }
 
-/* ===== RELATÓRIOS ===== */
+/* ===== RELATÓRIOS (com tfoot totals — req. 6) ===== */
 function atualizarRelatorioEscola(){
   const tbody = document.querySelector('#tabelaRelatorioEscola tbody'); if(!tbody) return;
   const dados = getDadosFiltradosAdmin();
@@ -1673,8 +1665,8 @@ function atualizarRelatorioEscola(){
   });
   const linhas = Object.values(grupos).map(g=>{ const pct = g.itens>0?(g.acertos/g.itens)*100:0; const prof = Math.round(250+(pct-50)*1.2); return { ...g, pct, prof }; });
   linhas.sort((a,b)=>(a.escola||'').localeCompare(b.escola||'','pt-BR'));
-  if(linhas.length===0){ tbody.innerHTML='<tr><td colspan="7" class="text-center text-muted py-3">Nenhum dado no filtro atual.</td></tr>'; return; }
-  tbody.innerHTML = linhas.map(g=>`
+  if(linhas.length===0){ tbody.innerHTML='<tr><td colspan="7" class="text-center text-muted py-3">Nenhum dado no filtro atual.</td></tr>'; }
+  else tbody.innerHTML = linhas.map(g=>`
     <tr>
       <td data-sort="${escapeHtml(g.escola)}">${escapeHtml(g.escola)}</td>
       <td class="text-center" data-sort="${escapeHtml(g.componente)}">${escapeHtml(g.componente)}</td>
@@ -1684,6 +1676,25 @@ function atualizarRelatorioEscola(){
       <td class="text-center" data-sort="${g.pct.toFixed(1)}"><span class="pct-badge ${g.pct>=70?'pct-high':g.pct>=50?'pct-mid':'pct-low'}">${g.pct.toFixed(1)}%</span></td>
       <td class="text-center" data-sort="${g.prof}"><span class="media-badge ${g.prof>=275?'alta':g.prof>=225?'media':'baixa'}">${g.prof}</span></td>
     </tr>`).join('');
+  const tfoot = document.querySelector('#tabelaRelatorioEscola tfoot');
+  if(tfoot){
+    if(linhas.length===0){ tfoot.innerHTML=''; return; }
+    const totTurmas = linhas.reduce((s,g)=>s+g.turmas.size,0);
+    const totAlunos = linhas.reduce((s,g)=>s+g.alunos,0);
+    const totAcertos = linhas.reduce((s,g)=>s+g.acertos,0);
+    const totItens = linhas.reduce((s,g)=>s+g.itens,0);
+    const pctGeral = totItens>0?(totAcertos/totItens)*100:0;
+    const profGeral = Math.round(250+(pctGeral-50)*1.2);
+    tfoot.innerHTML = `<tr>
+      <td><strong>TOTAL</strong></td>
+      <td class="text-center">${linhas.length} comp.</td>
+      <td class="text-center">${totTurmas}</td>
+      <td class="text-center">${totAlunos}</td>
+      <td class="text-center">${totAcertos}/${totItens}</td>
+      <td class="text-center">${pctGeral.toFixed(1)}%</td>
+      <td class="text-center">${profGeral}</td>
+    </tr>`;
+  }
 }
 
 function atualizarRelatorioTurma(){
@@ -1700,8 +1711,8 @@ function atualizarRelatorioTurma(){
   });
   const linhas = Object.values(grupos).map(g=>{ const pct = g.itens>0?(g.acertos/g.itens)*100:0; const prof = Math.round(250+(pct-50)*1.2); return { ...g, pct, prof }; });
   linhas.sort((a,b)=>{ const c=(a.escola||'').localeCompare(b.escola||'','pt-BR'); return c!==0?c:(a.turma||'').localeCompare(b.turma||'','pt-BR'); });
-  if(linhas.length===0){ tbody.innerHTML='<tr><td colspan="8" class="text-center text-muted py-3">Nenhum dado no filtro atual.</td></tr>'; return; }
-  tbody.innerHTML = linhas.map(g=>`
+  if(linhas.length===0){ tbody.innerHTML='<tr><td colspan="8" class="text-center text-muted py-3">Nenhum dado no filtro atual.</td></tr>'; }
+  else tbody.innerHTML = linhas.map(g=>`
     <tr>
       <td data-sort="${escapeHtml(g.escola)}">${escapeHtml(g.escola)}</td>
       <td class="text-center" data-sort="${escapeHtml(g.turma)}">${escapeHtml(g.turma)}</td>
@@ -1712,8 +1723,23 @@ function atualizarRelatorioTurma(){
       <td class="text-center" data-sort="${g.pct.toFixed(1)}"><span class="pct-badge ${g.pct>=70?'pct-high':g.pct>=50?'pct-mid':'pct-low'}">${g.pct.toFixed(1)}%</span></td>
       <td class="text-center" data-sort="${g.prof}"><span class="media-badge ${g.prof>=275?'alta':g.prof>=225?'media':'baixa'}">${g.prof}</span></td>
     </tr>`).join('');
+  const tfoot = document.querySelector('#tabelaRelatorioTurma tfoot');
+  if(tfoot){
+    if(linhas.length===0){ tfoot.innerHTML=''; return; }
+    const totQtd = linhas.reduce((s,g)=>s+g.qtd,0);
+    const totAc = linhas.reduce((s,g)=>s+g.acertos,0);
+    const totIt = linhas.reduce((s,g)=>s+g.itens,0);
+    const pctGeral = totIt>0?(totAc/totIt)*100:0;
+    const profGeral = Math.round(250+(pctGeral-50)*1.2);
+    tfoot.innerHTML = `<tr>
+      <td colspan="4"><strong>TOTAL</strong></td>
+      <td class="text-center">${totQtd}</td>
+      <td class="text-center">${totAc}</td>
+      <td class="text-center">${pctGeral.toFixed(1)}%</td>
+      <td class="text-center">${profGeral}</td>
+    </tr>`;
+  }
 }
-
 function filtrarTabelaTurma(){
   const sel = document.getElementById('filtroTurmaEscola'); const escola = sel?sel.value:'';
   const rows = document.querySelectorAll('#tabelaRelatorioTurma tbody tr');
@@ -1760,8 +1786,8 @@ function atualizarRelatorioQuestoes(){
     const pctD = respondidas>0?(contagem.D/respondidas)*100:0;
     linhas.push({ q, gabLetra, gabNum, descritor, descricao, respondidas, ausentes, pctA, pctB, pctC, pctD, pctAcerto });
   }
-  if(linhas.length===0){ tbody.innerHTML='<tr><td colspan="11" class="text-center text-muted py-3">Sem dados para o filtro.</td></tr>'; return; }
-  tbody.innerHTML = linhas.map(l=>{
+  if(linhas.length===0){ tbody.innerHTML='<tr><td colspan="11" class="text-center text-muted py-3">Sem dados para o filtro.</td></tr>'; }
+  else tbody.innerHTML = linhas.map(l=>{
     const optCell = (pct, letra) => {
       const isCorrect = l.gabLetra===letra;
       const isZero = pct===0;
@@ -1788,19 +1814,29 @@ function atualizarRelatorioQuestoes(){
     const totalAus = linhas.reduce((s,l)=>s+l.ausentes,0);
     resumo.innerHTML = `<span class="badge bg-primary">${linhas.length} questões</span><span class="badge bg-info">${totalResp} respostas</span><span class="badge bg-secondary">${totalAus} ausências</span>`;
   }
+  const tfoot = document.querySelector('#tabelaRelatorioQuestoes tfoot');
+  if(tfoot){
+    if(linhas.length===0){ tfoot.innerHTML=''; return; }
+    const totResp = linhas.reduce((s,l)=>s+l.respondidas,0);
+    const totAus = linhas.reduce((s,l)=>s+l.ausentes,0);
+    const mediaAcerto = linhas.length>0 ? linhas.reduce((s,l)=>s+l.pctAcerto,0)/linhas.length : 0;
+    tfoot.innerHTML = `<tr>
+      <td colspan="4"><strong>TOTAL / MÉDIA</strong></td>
+      <td class="text-center">${totResp}</td>
+      <td class="text-center">${totAus}</td>
+      <td colspan="4" class="text-center">—</td>
+      <td class="text-center">${mediaAcerto.toFixed(1)}%</td>
+    </tr>`;
+  }
 }
 
 /* ===== TRI 3PL ===== */
 function _p3pl(theta, a, b, c){ return c + (1-c)/(1+Math.exp(-a*(theta-b))); }
 function _info3pl(theta, a, b, c){ const p=_p3pl(theta,a,b,c); if(p<=c||p>=1) return 0; return Math.pow(a,2)*Math.pow(p-c,2)*(1-p)/(p*Math.pow(1-c,2)); }
-
 function _estimarParametros(dados, maxQ, gabMap){
   const params = [];
   for(let q=1;q<=maxQ;q++){
-    const qKey='Q'+q;
-    let n=0, acertos=0;
-    let somaP=0, somaP2=0;
-    const respostas=[];
+    const qKey='Q'+q; let n=0, acertos=0;
     dados.forEach(r=>{
       const tq = getTotalQuestoes(r.Serie, r.Disciplina); if(q>tq) return;
       const orig=r['OriginalQ'+q]; if(orig===undefined||orig===null||orig==='') return;
@@ -1808,21 +1844,17 @@ function _estimarParametros(dados, maxQ, gabMap){
       n++;
       const gmap = getGabaritoAtivo(r.Serie, r.Disciplina); const g = gmap[qKey];
       if(!g) return;
-      const ac = String(nv)===String(g.num) ? 1 : 0;
-      if(ac) acertos++;
-      respostas.push({ r, ac });
+      if(String(nv)===String(g.num)) acertos++;
     });
     const p = n>0 ? acertos/n : 0.5;
     const pClamped = Math.min(0.98, Math.max(0.02, p));
     const b = -Math.log((1-pClamped)/pClamped)/1.7;
-    // discriminação aproximada via variância do traço
     const c = 0.25;
     const a = 1.0 + Math.min(1.5, Math.abs(p-0.5)*3);
     params.push({ q, qKey, gab:gabMap[qKey]||{}, p, a, b, c, N:n });
   }
   return params;
 }
-
 function _estimarThetaEAP(respostas, params){
   const grid = []; for(let t=-4; t<=4; t+=0.2) grid.push(t);
   const pesos = grid.map(t=>Math.exp(-t*t/2));
@@ -1837,13 +1869,12 @@ function _estimarThetaEAP(respostas, params){
     return p;
   });
   const soma = post.reduce((a,b)=>a+b,0);
-  if(soma<=0) return 0;
+  if(soma<=0) return { theta:0, se:1 };
   let eap=0, varT=0;
   grid.forEach((t,i)=>{ eap += t*post[i]/soma; });
   grid.forEach((t,i)=>{ varT += Math.pow(t-eap,2)*post[i]/soma; });
   return { theta:eap, se:Math.sqrt(varT) };
 }
-
 function atualizarTRI(){
   const dados = getDadosFiltradosAdmin();
   if(dados.length===0){ ['triItens','triAMedia','triBMedia','triThetaMedia','triProfMedia','triMaxInfo','triReliability','triMSE'].forEach(id=>{ const el=document.getElementById(id); if(el) el.textContent='—'; }); return; }
@@ -1851,7 +1882,6 @@ function atualizarTRI(){
   if(maxQ===0){ maxQ = getTotalQuestoes(filtrosAdmin.serie||'1º Ano', filtrosAdmin.disciplina||'Matemática'); }
   const gabMap = getGabaritoAtivo(filtrosAdmin.serie||'1º Ano', filtrosAdmin.disciplina||'Matemática');
   const params = _estimarParametros(dados, maxQ, gabMap);
-  // respostas por aluno
   const alunos = [];
   dados.forEach(r=>{
     const tq = getTotalQuestoes(r.Serie, r.Disciplina);
@@ -1868,26 +1898,19 @@ function atualizarTRI(){
     const est = _estimarThetaEAP(respostas, params);
     alunos.push({ r, acertos, theta:est.theta, se:est.se, prof:thetaToProf(est.theta) });
   });
-  // stats
-  const aMedia = params.reduce((s,p)=>s+p.a,0)/params.length;
-  const bMedia = params.reduce((s,p)=>s+p.b,0)/params.length;
-  const thetaMedia = alunos.reduce((s,a)=>s+a.theta,0)/alunos.length;
+  const aMedia = params.reduce((s,p)=>s+p.a,0)/Math.max(1,params.length);
+  const bMedia = params.reduce((s,p)=>s+p.b,0)/Math.max(1,params.length);
+  const thetaMedia = alunos.length>0?alunos.reduce((s,a)=>s+a.theta,0)/alunos.length:0;
   const profMedia = thetaToProf(thetaMedia);
-  const meanSE = alunos.reduce((s,a)=>s+a.se,0)/alunos.length;
+  const meanSE = alunos.length>0?alunos.reduce((s,a)=>s+a.se,0)/alunos.length:0;
   let maxInfo = 0;
   for(let t=-4;t<=4;t+=0.2){ let info=0; params.forEach(p=>info+=_info3pl(t,p.a,p.b,p.c)); if(info>maxInfo) maxInfo=info; }
   const reliability = maxInfo>0 ? Math.max(0, Math.min(1, 1 - (meanSE*meanSE))) : 0;
   const set=(id,v)=>{ const el=document.getElementById(id); if(el) el.textContent=v; };
-  set('triItens', params.length);
-  set('triAMedia', aMedia.toFixed(2));
-  set('triBMedia', bMedia.toFixed(2));
-  set('triThetaMedia', thetaMedia.toFixed(2));
-  set('triProfMedia', profMedia);
-  set('triMaxInfo', maxInfo.toFixed(2));
-  set('triReliability', reliability.toFixed(2));
-  set('triMSE', meanSE.toFixed(2));
+  set('triItens', params.length); set('triAMedia', aMedia.toFixed(2)); set('triBMedia', bMedia.toFixed(2));
+  set('triThetaMedia', thetaMedia.toFixed(2)); set('triProfMedia', profMedia);
+  set('triMaxInfo', maxInfo.toFixed(2)); set('triReliability', reliability.toFixed(2)); set('triMSE', meanSE.toFixed(2));
   TRI = { params, alunos, maxQ, gabMap, reliability, meanSE, maxInfo };
-  // selects
   ['triSelectItemCCI','triSelectItemCII'].forEach(sid=>{
     const sel = document.getElementById(sid); if(!sel) return;
     sel.innerHTML = '';
@@ -1895,7 +1918,6 @@ function atualizarTRI(){
   });
   renderTRI_CCI(); renderTRI_CII(); renderTRI_TIC(); renderTRI_HistTheta(); renderTRI_CurvasItens(); renderTRI_Tabela(); renderTRI_Proficiencias();
 }
-
 function renderTRI_CCI(){
   const sel = document.getElementById('triSelectItemCCI'); const q = sel?parseInt(sel.value,10):1;
   const par = TRI.params.find(p=>p.q===q); if(!par) return;
@@ -1943,7 +1965,7 @@ function renderTRI_CurvasItens(){
   _criarChart('chartCurvasItens', {
     type:'line',
     data:{ labels:xs, datasets },
-    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'top', labels:{ boxWidth:10, font:{size:11} } }, datalabels:{ display:false } }, scales:{ x:{ title:{ display:true, text:'θ' } }, y:{ min:0, max:1 } } }
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'top', labels:{ boxWidth:10, font:{size:12} } }, datalabels:{ display:false } }, scales:{ x:{ title:{ display:true, text:'θ' } }, y:{ min:0, max:1 } } }
   });
 }
 function renderTRI_Tabela(){
@@ -1978,7 +2000,6 @@ function renderTRI_Proficiencias(){
     </tr>`;
   }).join('');
 }
-
 function atualizarParametros(){
   if(TRI.params.length===0 || !TRI.params) atualizarTRI();
   const kpiRow = document.getElementById('kpiParametros');
@@ -1993,7 +2014,7 @@ function atualizarParametros(){
       <div class="kpi-card" style="border-left-color:#4f46e5"><small>Itens</small><h3>${n}</h3></div>
       <div class="kpi-card" style="border-left-color:#10b981"><small>a médio</small><h3>${aM.toFixed(2)}</h3></div>
       <div class="kpi-card" style="border-left-color:#f59e0b"><small>b médio</small><h3>${bM.toFixed(2)}</h3></div>
-      <div class="kpi-card" style="border-left-color:#06b6d4"><small>Discriminativos (a≥0.8)</small><h3>${disc}</h3></div>
+      <div class="kpi-card" style="border-left-color:#06b6d4"><small>Discriminativos</small><h3>${disc}</h3></div>
       <div class="kpi-card" style="border-left-color:#ec4899"><small>Fáceis (p≥70%)</small><h3>${facil}</h3></div>
       <div class="kpi-card" style="border-left-color:#ef4444"><small>Difíceis (p≤30%)</small><h3>${dificil}</h3></div>
     `;
@@ -2036,7 +2057,7 @@ function atualizarParametros(){
   }
 }
 
-/* ===== ORDENAÇÃO DE TABELAS ===== */
+/* ===== ORDENAÇÃO ===== */
 function ordenarTabela(tableId, colIndex){
   const table = document.getElementById(tableId); if(!table) return;
   const tbody = table.querySelector('tbody'); const headers = table.querySelectorAll('thead th'); const th = headers[colIndex];
@@ -2062,9 +2083,373 @@ function ordenarTabela(tableId, colIndex){
   rows.forEach(r=>tbody.appendChild(r));
 }
 
+/* ===== PDF HELPERS (req. 1, 2, 3, 5) ===== */
+function _pdfHeader(doc, titulo){
+  const agora = new Date();
+  const dataHora = agora.toLocaleString('pt-BR');
+  doc.setFontSize(18); doc.setFont(undefined,'bold'); doc.setTextColor(0,0,0);
+  doc.text(titulo, 14, 18);
+  doc.setFontSize(12); doc.setFont(undefined,'normal'); doc.setTextColor(0,0,0);
+  const f = filtrosAdmin;
+  const partes = [
+    'Escola: ' + (f.escola || '(todas)'),
+    'Turma: ' + (f.turma || '(todas)'),
+    'Série: ' + (f.serie || '(todas)'),
+    'Componente: ' + (f.disciplina || '(todos)')
+  ];
+  const filtroStr = partes.join('   |   ');
+  const lines = doc.splitTextToSize(filtroStr, 265);
+  let y = 26;
+  lines.forEach(l=>{ doc.text(l, 14, y); y += 6; });
+  doc.text('Gerado em: ' + dataHora, 14, y);
+  return y + 6;
+}
+function _nomePDF(base){
+  const f = filtrosAdmin;
+  const parts = [base];
+  if(f.escola) parts.push(f.escola.replace(/[^A-Za-z0-9]+/g,'_').substring(0,25));
+  if(f.turma) parts.push('T'+f.turma);
+  if(f.serie) parts.push(f.serie.replace(/[^A-Za-z0-9]+/g,''));
+  if(f.disciplina) parts.push(f.disciplina.substring(0,4).toUpperCase().replace(/[^A-Z0-9]/g,''));
+  const ts = new Date().toISOString().slice(0,19).replace(/[:T]/g,'-');
+  return parts.join('_') + '_' + ts + '.pdf';
+}
+function _tabelaParaPDF(tableId){
+  const table = document.getElementById(tableId);
+  if(!table) return { head:[[]], body:[] };
+  const head = [[]];
+  table.querySelectorAll('thead th').forEach(th=>{
+    head[0].push(th.textContent.replace(/[▼▲]/g,'').trim());
+  });
+  const body = [];
+  table.querySelectorAll('tbody tr').forEach(tr=>{
+    const row = [];
+    tr.querySelectorAll('td').forEach(td=>{
+      let fill = null;
+      const styled = td.querySelector('.pct-badge, .pct-opt, .acerto-cell, .media-badge, .item-opt-badge, .badge, .turma-badge');
+      if(styled){
+        // Prioridade para turma-badge
+        if(td.querySelector('.turma-missing')) fill = [239,68,68];
+        else if(td.querySelector('.turma-ok')) fill = [16,185,129];
+        else if(td.querySelector('.status-vazio')) fill = [239,68,68];
+        else if(td.querySelector('.status-completo')) fill = [16,185,129];
+        else if(td.querySelector('.status-parcial')) fill = [245,158,11];
+        else if(td.querySelector('.pct-high')||td.querySelector('.acerto-high')||td.querySelector('.is-correct')||td.querySelector('.alta')||td.querySelector('.bg-success')) fill = [16,185,129];
+        else if(td.querySelector('.pct-mid')||td.querySelector('.media')||td.querySelector('.bg-warning')) fill = [245,158,11];
+        else if(td.querySelector('.pct-low')||td.querySelector('.baixa')||td.querySelector('.bg-danger')) fill = [239,68,68];
+        else if(td.querySelector('.is-gabarito')) fill = [209,250,229];
+        else if(td.querySelector('.bg-primary')||td.querySelector('.bg-info')) fill = [79,70,229];
+      }
+      const content = td.textContent.trim();
+      if(fill) row.push({ content, styles: { fillColor: fill, textColor: [0,0,0] } });
+      else row.push(content);
+    });
+    body.push(row);
+  });
+  const foot = [];
+  const tfoot = table.querySelector('tfoot');
+  if(tfoot){
+    tfoot.querySelectorAll('tr').forEach(tr=>{
+      const row = [];
+      tr.querySelectorAll('td,th').forEach(td=>{
+        row.push({ content: td.textContent.trim(), styles: { fillColor: [226,232,240], textColor: [0,0,0], fontStyle: 'bold' } });
+      });
+      foot.push(row);
+    });
+  }
+  return { head, body, foot };
+}
+function _exportarPDFTabela(tableId, titulo, filenameBase, options){
+  options = options || {};
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF('l','mm','a4');
+  let y = _pdfHeader(doc, titulo);
+  const { head, body, foot } = _tabelaParaPDF(tableId);
+  if(body.length === 0){ doc.setFontSize(11); doc.text('Sem dados para o filtro selecionado.', 14, y); }
+  else {
+    const pdfOpts = {
+      startY: y,
+      head,
+      body,
+      styles: { fontSize: 10, textColor: [0,0,0], cellPadding: 2 },
+      headStyles: { fillColor: [79,70,229], textColor: [255,255,255], fontSize: 10, fontStyle: 'bold' },
+      alternateRowStyles: { fillColor: [248,250,252] },
+      margin: { left: 10, right: 10 }
+    };
+    if(foot.length > 0) pdfOpts.foot = foot;
+    if(options.columnStyles) pdfOpts.columnStyles = options.columnStyles;
+    doc.autoTable(pdfOpts);
+  }
+  doc.save(_nomePDF(filenameBase));
+}
+
+/* ===== EXPORTS PDF ===== */
+function exportarPDFGraficos(){
+  const { jsPDF } = window.jspdf; const doc = new jsPDF('p','mm','a4');
+  let y = _pdfHeader(doc, 'Relatório de Gráficos');
+  ['chartEscolas','chartPizza','chartDescritores','chartStacked','chartRespostasPorQuestao'].forEach((id, i)=>{
+    const c = document.getElementById(id); if(!c) return;
+    const img = c.toDataURL('image/png');
+    if(y+80 > 280){ doc.addPage(); y=20; }
+    doc.setFontSize(11); doc.setTextColor(0,0,0); doc.text(id, 14, y); y+=5;
+    try{ doc.addImage(img, 'PNG', 14, y, 180, 70); y+=78; }catch(e){}
+  });
+  doc.save(_nomePDF('graficos_avaliacao'));
+}
+function exportarPDFEscola(){
+  _exportarPDFTabela('tabelaRelatorioEscola', 'Relatório por Escola', 'relatorio_escola', {
+    columnStyles: { 0:{cellWidth:55}, 1:{cellWidth:30}, 2:{cellWidth:18}, 3:{cellWidth:18}, 4:{cellWidth:28}, 5:{cellWidth:30}, 6:{cellWidth:30} }
+  });
+}
+function exportarPDFTurma(){
+  _exportarPDFTabela('tabelaRelatorioTurma', 'Relatório por Turma', 'relatorio_turma', {
+    columnStyles: { 0:{cellWidth:50}, 1:{cellWidth:15}, 2:{cellWidth:22}, 3:{cellWidth:32}, 4:{cellWidth:14}, 5:{cellWidth:18}, 6:{cellWidth:22}, 7:{cellWidth:28} }
+  });
+}
+function exportarPDFQuestoes(){
+  _exportarPDFTabela('tabelaRelatorioQuestoes', 'Relatório por Questões', 'relatorio_questoes', {
+    columnStyles: { 0:{cellWidth:16}, 1:{cellWidth:14}, 2:{cellWidth:42}, 3:{cellWidth:70}, 4:{cellWidth:18}, 5:{cellWidth:18}, 6:{cellWidth:18}, 7:{cellWidth:18}, 8:{cellWidth:18}, 9:{cellWidth:18}, 10:{cellWidth:22} }
+  });
+}
+function exportarPDFContabilizacao(){
+  _exportarPDFTabela('tabelaContabilizacao', 'Contabilização por Escola × Série', 'contabilizacao', {
+    columnStyles: { 0:{cellWidth:70}, 1:{cellWidth:22}, 2:{cellWidth:35}, 3:{cellWidth:45}, 4:{cellWidth:40}, 5:{cellWidth:35} }
+  });
+}
+function exportarPDFTRI(){
+  const { jsPDF } = window.jspdf; const doc = new jsPDF('p','mm','a4');
+  let y = _pdfHeader(doc, 'Relatório TRI 3PL');
+  doc.setFontSize(11); doc.setTextColor(0,0,0);
+  doc.text('Itens: '+TRI.params.length, 14, y); y+=6;
+  doc.text('Confiabilidade: '+TRI.reliability.toFixed(2)+' | Erro médio (SE): '+TRI.meanSE.toFixed(2), 14, y); y+=10;
+  const rows = TRI.params.map(p=>['Q'+p.q, p.gab.letra||'—', p.gab.descritor||'—', p.a.toFixed(2), p.b.toFixed(2), p.c.toFixed(2), (p.p*100).toFixed(1)+'%', p.N]);
+  doc.autoTable({ startY:y, head:[['Item','Gab','Descritor','a','b','c','p (%)','N']], body:rows, styles:{ fontSize:10, textColor:[0,0,0] }, headStyles:{ fillColor:[79,70,229], textColor:[255,255,255] } });
+  doc.addPage(); y=20;
+  doc.setFontSize(14); doc.setTextColor(0,0,0); doc.text('Proficiências por Aluno (EAP)', 14, y); y+=8;
+  const rows2 = TRI.alunos.map(a=>['Est. '+(a.r.Estudante||''), a.r.Escola||'', a.r.Turma||'', a.acertos+'/'+TRI.maxQ, a.theta.toFixed(2), String(a.prof)]);
+  doc.autoTable({ startY:y, head:[['Aluno','Escola','Turma','Acertos','θ','Prof. SAEB']], body:rows2, styles:{ fontSize:9, textColor:[0,0,0] }, headStyles:{ fillColor:[124,58,237], textColor:[255,255,255] } });
+  doc.save(_nomePDF('relatorio_tri'));
+}
+function exportarPDFParametros(){
+  const { jsPDF } = window.jspdf; const doc = new jsPDF('p','mm','a4');
+  let y = _pdfHeader(doc, 'Parâmetros TRI 3PL');
+  const rows = TRI.params.map(p=>['Q'+p.q, p.gab.letra||'—', p.gab.descritor||'—', p.a.toFixed(2), p.b.toFixed(2), p.c.toFixed(2), (p.p*100).toFixed(1)+'%', p.N]);
+  doc.autoTable({ startY:y, head:[['Item','Gab','Descritor','a','b','c','p (%)','N']], body:rows, styles:{ fontSize:10, textColor:[0,0,0] }, headStyles:{ fillColor:[79,70,229], textColor:[255,255,255] } });
+  doc.save(_nomePDF('relatorio_parametros'));
+}
+
+/* ===== EXPORT XLSX ===== */
+function _exportarXLSXGenerico(dados, nomeArq){
+  const wb = XLSX.utils.book_new();
+  const headers = ['Escola','Turma','Serie','Disciplina','Estudante','Acertos','Total'];
+  const rows = dados.map(r=>{
+    const s = _calcularStatsRegistro(r);
+    return [r.Escola||'', r.Turma||'', r.Serie||'', r.Disciplina||'', r.Estudante||'', s.acertos, s.respondidas+s.ausentes];
+  });
+  const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+  XLSX.utils.book_append_sheet(wb, ws, 'Respostas');
+  XLSX.writeFile(wb, nomeArq);
+}
+function exportarXLSX(){
+  const dados = getDadosFiltradosAdmin();
+  _exportarXLSXGenerico(dados, 'avaliacao_admin.xlsx');
+  toastOk('XLSX exportado.');
+}
+function exportarXLSXDashboard(){
+  const dados = getDadosFiltradosDashboard();
+  _exportarXLSXGenerico(dados, 'avaliacao_dashboard.xlsx');
+  toastOk('XLSX exportado.');
+}
+
+/* ===== adm.xlsx / CONTABILIZAÇÃO (req. 7) ===== */
+async function carregarAdmXLSX(){
+  try{
+    const resp = await fetch('./adm.xlsx?t='+Date.now(), { cache:'no-store' });
+    if(!resp.ok) throw new Error('adm.xlsx não encontrado');
+    const ab = await resp.arrayBuffer();
+    const wb = XLSX.read(new Uint8Array(ab), { type:'array' });
+    const novo = [];
+    wb.SheetNames.forEach(sheetName=>{
+      const ws = wb.Sheets[sheetName];
+      const rows = XLSX.utils.sheet_to_json(ws, { defval:'' });
+      const serieCanon = normalizarEtapaCanon(sheetName);
+      rows.forEach(row=>{
+        let escola='', qtdTurmas='', qtdEstudantes='', etapa='';
+        Object.keys(row).forEach(col=>{
+          const c = normalizarChave(col);
+          if(c.includes('ESCOLA')) escola = String(row[col]||'').trim();
+          else if(c.includes('TURMA')) qtdTurmas = row[col];
+          else if(c.includes('ESTUDANTE')) qtdEstudantes = row[col];
+          else if(c.includes('ETAPA') || c.includes('SERIE')) etapa = String(row[col]||'').trim();
+        });
+        if(escola){
+          novo.push({
+            escola,
+            serie: serieCanon,
+            serieLabel: sheetName,
+            qtdTurmas: parseInt(qtdTurmas,10) || 0,
+            qtdEstudantes: parseInt(qtdEstudantes,10) || 0,
+            etapa: etapa || sheetName
+          });
+        }
+      });
+    });
+    ADM_DATA = novo;
+    console.log('adm.xlsx carregado:', ADM_DATA.length, 'linhas');
+    return ADM_DATA.length;
+  }catch(e){
+    console.warn('adm.xlsx não carregado:', e.message);
+    ADM_DATA = [];
+    return 0;
+  }
+}
+async function recarregarAdmXLSX(){
+  setLoading(true, 'Carregando adm.xlsx...');
+  const n = await carregarAdmXLSX();
+  setLoading(false);
+  if(n>0){ toastOk('adm.xlsx recarregado ('+n+' linhas).'); atualizarContabilizacao(); }
+  else toastErr('adm.xlsx não encontrado.');
+}
+
+function atualizarContabilizacao(){
+  // Coleta dados submetidos agrupados por escola||serie
+  const submetidos = {}; // { escola||serie: Set(turmas) }
+  dadosGlobais.forEach(r=>{
+    if(!r.Escola || !r.Serie) return;
+    const serieC = normalizarEtapaCanon(r.Serie);
+    const k = r.Escola+'||'+serieC;
+    if(!submetidos[k]) submetidos[k] = new Set();
+    if(r.Turma) submetidos[k].add(String(r.Turma).toUpperCase());
+  });
+
+  // Aplica filtros (escola e serie) na exibição — turma/disciplina não afetam contabilização
+  const fEsc = filtrosAdmin.escola;
+  const fSer = filtrosAdmin.serie ? normalizarEtapaCanon(filtrosAdmin.serie) : '';
+  const filtrosAplicadosEl = document.getElementById('contFiltrosAplicados');
+  if(filtrosAplicadosEl){
+    const partes = [];
+    if(fEsc) partes.push('Escola: <strong>'+escapeHtml(fEsc)+'</strong>');
+    if(fSer) partes.push('Série: <strong>'+escapeHtml(filtrosAdmin.serie)+'</strong>');
+    if(partes.length === 0) filtrosAplicadosEl.innerHTML = 'nenhum (exibindo todos)';
+    else filtrosAplicadosEl.innerHTML = partes.join(' · ') + ' <em class="small text-muted">(filtros de turma/componente não afetam a contabilização)</em>';
+  }
+
+  const admFiltrado = ADM_DATA.filter(item=>{
+    if(fEsc && item.escola !== fEsc) return false;
+    if(fSer && item.serie !== fSer) return false;
+    return true;
+  });
+
+  let totalEscolas = 0, escolasCompletas = 0;
+  let totalTurmas = 0, turmasEnviadas = 0;
+
+  const linhas = admFiltrado.map(item=>{
+    const k = item.escola+'||'+item.serie;
+    const setSub = submetidos[k] || new Set();
+    const esperadas = CONFIG.TURMAS.slice(0, item.qtdTurmas);
+    const faltando = esperadas.filter(t=>!setSub.has(t));
+    const enviadas = esperadas.filter(t=>setSub.has(t));
+    const ok = faltando.length===0 && item.qtdTurmas>0;
+    totalEscolas++;
+    if(ok) escolasCompletas++;
+    totalTurmas += item.qtdTurmas;
+    turmasEnviadas += enviadas.length;
+    return { ...item, esperadas, enviadas, faltando, ok };
+  });
+
+  // Ordenar por escola, depois série
+  linhas.sort((a,b)=>{
+    const c = (a.escola||'').localeCompare(b.escola||'','pt-BR');
+    if(c!==0) return c;
+    return (a.serie||'').localeCompare(b.serie||'','pt-BR');
+  });
+
+  // KPIs
+  const pctEscolas = totalEscolas>0 ? Math.round((escolasCompletas/totalEscolas)*100) : 0;
+  const pctTurmas = totalTurmas>0 ? Math.round((turmasEnviadas/totalTurmas)*100) : 0;
+  const set=(id,v)=>{ const el=document.getElementById(id); if(el) el.textContent=v; };
+  set('contEscolasEsperadas', totalEscolas);
+  set('contEscolasCompletas', escolasCompletas);
+  set('contPctEscolas', pctEscolas+'%');
+  set('contTurmasEsperadas', totalTurmas);
+  set('contTurmasEnviadas', turmasEnviadas);
+  set('contPctTurmas', pctTurmas+'%');
+
+  // Tabela
+  const tbody = document.querySelector('#tabelaContabilizacao tbody');
+  const tfoot = document.querySelector('#tabelaContabilizacao tfoot');
+  if(!tbody) return;
+  if(ADM_DATA.length === 0){
+    tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-3">adm.xlsx não carregado. <button class="btn btn-sm btn-primary" onclick="recarregarAdmXLSX()"><i class="bi bi-arrow-repeat"></i> Tentar novamente</button></td></tr>';
+    if(tfoot) tfoot.innerHTML = '';
+    return;
+  }
+  if(linhas.length === 0){
+    tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-3">Nenhum registro no filtro atual.</td></tr>';
+    if(tfoot) tfoot.innerHTML = '';
+    return;
+  }
+  tbody.innerHTML = linhas.map(l=>{
+    const esperaBadges = l.esperadas.map(t=>`<span class="turma-badge ${l.enviadas.includes(t)?'turma-ok':'turma-missing'}">${t}</span>`).join(' ');
+    const enviadasBadges = l.enviadas.length>0 ? l.enviadas.map(t=>`<span class="turma-badge turma-ok">${t}</span>`).join(' ') : '<span class="text-muted">—</span>';
+    const faltandoBadges = l.faltando.length>0 ? l.faltando.map(t=>`<span class="turma-badge turma-missing">${t}</span>`).join(' ') : '<span class="text-success fw-bold">—</span>';
+    const situacao = l.ok
+      ? '<span class="status-badge status-completo"><i class="bi bi-check-circle-fill"></i> Completo</span>'
+      : l.enviadas.length === 0
+        ? '<span class="status-badge status-vazio"><i class="bi bi-x-circle-fill"></i> Sem envios</span>'
+        : `<span class="status-badge status-parcial"><i class="bi bi-exclamation-triangle-fill"></i> Faltam ${l.faltando.length}</span>`;
+    return `<tr>
+      <td data-sort="${escapeHtml(l.escola)}">${escapeHtml(l.escola)}</td>
+      <td class="text-center" data-sort="${escapeHtml(l.serieLabel||l.serie)}">${escapeHtml(l.serieLabel||l.serie)}</td>
+      <td class="text-center" data-sort="${l.esperadas.length}"><strong>${l.qtdTurmas}</strong> <div class="cont-cell-badges mt-1">${esperaBadges}</div></td>
+      <td class="text-center" data-sort="${l.enviadas.length}"><strong>${l.enviadas.length}</strong> <div class="cont-cell-badges mt-1">${enviadasBadges}</div></td>
+      <td class="text-center" data-sort="${l.faltando.length}"><strong>${l.faltando.length}</strong> <div class="cont-cell-badges mt-1">${faltandoBadges}</div></td>
+      <td class="text-center" data-sort="${l.ok?1:l.enviadas.length===0?0:2}">${situacao}</td>
+    </tr>`;
+  }).join('');
+  if(tfoot){
+    const totEsperadas = linhas.reduce((s,l)=>s+l.qtdTurmas,0);
+    const totEnviadas = linhas.reduce((s,l)=>s+l.enviadas.length,0);
+    const totFaltando = linhas.reduce((s,l)=>s+l.faltando.length,0);
+    tfoot.innerHTML = `<tr>
+      <td><strong>TOTAL</strong></td>
+      <td class="text-center">${linhas.length} linhas</td>
+      <td class="text-center">${totEsperadas}</td>
+      <td class="text-center">${totEnviadas}</td>
+      <td class="text-center">${totFaltando}</td>
+      <td class="text-center">${escolasCompletas}/${totalEscolas} completas (${pctEscolas}%)</td>
+    </tr>`;
+  }
+}
+
+/* ===== CHART MODAL ===== */
+function ampliarGrafico(canvasId, title){
+  const src = document.getElementById(canvasId); if(!src) return;
+  modalCanvasId = canvasId;
+  document.getElementById('chartModalTitle').textContent = title||'Gráfico';
+  document.getElementById('chartModal').classList.add('active');
+  setTimeout(()=>{
+    const srcChart = charts[canvasId]; if(!srcChart) return;
+    const modalCanvas = document.getElementById('chartModalCanvas');
+    if(modalChart) modalChart.destroy();
+    const cfg = JSON.parse(JSON.stringify(srcChart.config, (k,v)=> typeof v === 'function' ? undefined : v));
+    cfg.options = cfg.options||{};
+    cfg.options.responsive = true; cfg.options.maintainAspectRatio = false;
+    modalChart = new Chart(modalCanvas.getContext('2d'), cfg);
+  }, 100);
+}
+function fecharChartModal(){ document.getElementById('chartModal').classList.remove('active'); if(modalChart){ modalChart.destroy(); modalChart=null; } }
+function baixarGrafico(canvasId, format){
+  const c = document.getElementById(canvasId); if(!c) return;
+  const link = document.createElement('a'); link.download = canvasId+'.'+(format||'png'); link.href = c.toDataURL('image/png'); link.click();
+}
+function baixarGraficoModal(){
+  const c = document.getElementById('chartModalCanvas'); if(!c) return;
+  const link = document.createElement('a'); link.download = 'grafico.png'; link.href = c.toDataURL('image/png'); link.click();
+}
+
 /* ===== DASHBOARD PÚBLICO ===== */
 function abrirDashboardPublico(){ showView('dashboard'); carregarDashboardPublico(true); }
-
 async function carregarDashboardPublico(forcar){
   setLoading(true, 'Carregando dashboard...');
   try{
@@ -2077,7 +2462,6 @@ async function carregarDashboardPublico(forcar){
   }catch(e){ toastErr('Erro: '+e.message); }
   finally{ setLoading(false); }
 }
-
 function popularFiltrosDashboard(){
   const escolas = new Set(), turmas = new Set(), series = new Set(), disc = new Set();
   dadosGlobais.forEach(r=>{
@@ -2097,7 +2481,6 @@ function popularFiltrosDashboard(){
   fill('dashSerie', Array.from(series));
   fill('dashDisciplina', Array.from(disc));
 }
-
 function aplicarFiltrosDashboard(){
   const elEsc=document.getElementById('dashEscola'), elTur=document.getElementById('dashTurma'), elSer=document.getElementById('dashSerie'), elDis=document.getElementById('dashDisciplina');
   filtrosDash.escola = elEsc?elEsc.value:'';
@@ -2115,33 +2498,20 @@ function aplicarFiltrosDashboard(){
   renderDashCharts(dados);
   renderDashTabelas(dados);
 }
-
 function limparFiltrosDashboard(){
   ['dashEscola','dashTurma','dashSerie','dashDisciplina'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
   aplicarFiltrosDashboard();
   toastInfo('Filtros limpos.');
 }
-
-function _cores(){ return { blue:'#3b82f6', green:'#10b981', orange:'#f59e0b', red:'#ef4444', purple:'#7c3aed', cyan:'#06b6d4' }; }
-
 function renderDashCharts(dados){
-  // Chart por escola
   const grpEsc = _agruparPor(dados, r=>r.Escola).sort((a,b)=>b.pct-a.pct).slice(0,12);
   if(grpEsc.length>0) _criarChart('dashChartEscolas', { type:'bar', data:{ labels:grpEsc.map(g=>g.key.length>22?g.key.substring(0,22)+'…':g.key), datasets:[{ label:'% Acerto', data:grpEsc.map(g=>+g.pct.toFixed(1)), backgroundColor:'#4f46e5', borderRadius:6 }] }, options:{ indexAxis:'y', responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false }, datalabels:{ anchor:'end', align:'right', color:'#0f172a', font:{weight:'800'}, formatter:v=>v+'%' } }, scales:{ x:{ beginAtZero:true, max:100, ticks:{ callback:v=>v+'%' } } } } });
-
-  // Chart por turma
   const grpTur = _agruparPor(dados, r=>r.Turma ? ('Turma '+r.Turma) : null).sort((a,b)=>b.pct-a.pct).slice(0,15);
   if(grpTur.length>0) _criarChart('dashChartTurmas', { type:'bar', data:{ labels:grpTur.map(g=>g.key), datasets:[{ label:'% Acerto', data:grpTur.map(g=>+g.pct.toFixed(1)), backgroundColor:'#7c3aed', borderRadius:6 }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false }, datalabels:{ anchor:'end', align:'end', color:'#0f172a', font:{weight:'800'}, formatter:v=>v+'%' } }, scales:{ y:{ beginAtZero:true, max:100, ticks:{ callback:v=>v+'%' } } } } });
-
-  // Chart por componente
   const grpComp = _agruparPor(dados, r=>r.Disciplina).sort((a,b)=>b.pct-a.pct);
   if(grpComp.length>0) _criarChart('dashChartComponentes', { type:'bar', data:{ labels:grpComp.map(g=>g.key), datasets:[{ label:'% Acerto', data:grpComp.map(g=>+g.pct.toFixed(1)), backgroundColor:'#06b6d4', borderRadius:6 }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false }, datalabels:{ anchor:'end', align:'end', color:'#0f172a', font:{weight:'800'}, formatter:v=>v+'%' } }, scales:{ y:{ beginAtZero:true, max:100, ticks:{ callback:v=>v+'%' } } } } });
-
-  // Pizza acertos vs erros
   let ac=0, it=0; dados.forEach(r=>{ const s=_calcularStatsRegistro(r); ac+=s.acertos; it+=(s.respondidas+s.ausentes); });
-  if(it>0) _criarChart('dashChartPizza', { type:'doughnut', data:{ labels:['Acertos','Erros'], datasets:[{ data:[ac, it-ac], backgroundColor:['#10b981','#ef4444'], borderWidth:2 }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom' }, datalabels:{ color:'#fff', font:{weight:'800',size:14}, formatter:(v,ctx)=>{ const t=ctx.dataset.data.reduce((a,b)=>a+b,0); return v+' ('+Math.round((v/t)*100)+'%)'; } } } } });
-
-  // Distribuição A/B/C/D
+  if(it>0) _criarChart('dashChartPizza', { type:'doughnut', data:{ labels:['Acertos','Erros'], datasets:[{ data:[ac, it-ac], backgroundColor:['#10b981','#ef4444'], borderWidth:2 }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom' }, datalabels:{ color:'#fff', font:{weight:'800'}, formatter:(v,ctx)=>{ const t=ctx.dataset.data.reduce((a,b)=>a+b,0); return v+' ('+Math.round((v/t)*100)+'%)'; } } } } });
   let maxQ=0; dados.forEach(r=>{ const tq=getTotalQuestoes(r.Serie, r.Disciplina); if(tq>maxQ) maxQ=tq; });
   if(maxQ===0) maxQ = getTotalQuestoes(filtrosDash.serie||'1º Ano', filtrosDash.disciplina||'Matemática');
   const pA=[],pB=[],pC=[],pD=[], pAcerto=[], pErro=[];
@@ -2160,15 +2530,12 @@ function renderDashCharts(dados){
     pAcerto.push((acQ+errQ)>0?(acQ/(acQ+errQ))*100:0); pErro.push((acQ+errQ)>0?(errQ/(acQ+errQ))*100:0);
   }
   _criarChart('dashChartDistribuicao', { type:'bar', data:{ labels:Array.from({length:maxQ},(_,i)=>'Q'+(i+1)), datasets:[{ label:'A', data:pA.map(v=>+v.toFixed(1)), backgroundColor:'#3b82f6', stack:'s' }, { label:'B', data:pB.map(v=>+v.toFixed(1)), backgroundColor:'#10b981', stack:'s' }, { label:'C', data:pC.map(v=>+v.toFixed(1)), backgroundColor:'#f59e0b', stack:'s' }, { label:'D', data:pD.map(v=>+v.toFixed(1)), backgroundColor:'#ef4444', stack:'s' }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'top' }, datalabels:{ color:'#fff', font:{weight:'800'}, formatter:v=>v<8?'':Math.round(v)+'%' } }, scales:{ y:{ stacked:true, beginAtZero:true, max:100, ticks:{ callback:v=>v+'%' } }, x:{ stacked:true } } } });
-
   _criarChart('dashChartStacked', { type:'bar', data:{ labels:Array.from({length:maxQ},(_,i)=>'Q'+(i+1)), datasets:[{ label:'Acertos %', data:pAcerto.map(v=>+v.toFixed(1)), backgroundColor:'#10b981', stack:'s' }, { label:'Erros %', data:pErro.map(v=>+v.toFixed(1)), backgroundColor:'#ef4444', stack:'s' }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'top' }, datalabels:{ color:'#fff', font:{weight:'800'}, formatter:v=>v<5?'':Math.round(v)+'%' } }, scales:{ y:{ stacked:true, beginAtZero:true, max:100, ticks:{ callback:v=>v+'%' } }, x:{ stacked:true } } } });
-
-  // Escola × Componente (agrupado)
   const mapEC = {};
   dados.forEach(r=>{
     if(!r.Escola||!r.Disciplina) return;
     const k = r.Escola;
-    if(!mapEC[k]) mapEC[k] = { escola:r.Escola, comp:{}, };
+    if(!mapEC[k]) mapEC[k] = { escola:r.Escola, comp:{} };
     if(!mapEC[k].comp[r.Disciplina]) mapEC[k].comp[r.Disciplina] = { acertos:0, itens:0 };
     const s = _calcularStatsRegistro(r);
     mapEC[k].comp[r.Disciplina].acertos += s.acertos; mapEC[k].comp[r.Disciplina].itens += (s.respondidas+s.ausentes);
@@ -2179,12 +2546,12 @@ function renderDashCharts(dados){
   const datasets = comps.map((comp, i)=>{
     return { label:comp, data:escolas.map(e=>{ const c=e.comp[comp]; return c&&c.itens>0 ? +(c.acertos/c.itens*100).toFixed(1) : 0; }), backgroundColor:paleta[i%paleta.length], borderRadius:4 };
   });
-  if(escolas.length>0) _criarChart('dashChartEscolaComp', { type:'bar', data:{ labels:escolas.map(e=>e.escola.length>22?e.escola.substring(0,22)+'…':e.escola), datasets }, options:{ indexAxis:'y', responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'top' }, datalabels:{ color:'#0f172a', font:{weight:'800', size:10}, formatter:v=>v>0?v+'%':'' } }, scales:{ x:{ beginAtZero:true, max:100, ticks:{ callback:v=>v+'%' } } } } });
+  if(escolas.length>0) _criarChart('dashChartEscolaComp', { type:'bar', data:{ labels:escolas.map(e=>e.escola.length>22?e.escola.substring(0,22)+'…':e.escola), datasets }, options:{ indexAxis:'y', responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'top' }, datalabels:{ color:'#0f172a', font:{weight:'800', size:11}, formatter:v=>v>0?v+'%':'' } }, scales:{ x:{ beginAtZero:true, max:100, ticks:{ callback:v=>v+'%' } } } } });
 }
-
 function renderDashTabelas(dados){
   // Tabela Escola/Componente
   const tEsc = document.querySelector('#dashTabelaEscola tbody');
+  const tEscFoot = document.querySelector('#dashTabelaEscola tfoot');
   if(tEsc){
     const grupos = {};
     dados.forEach(r=>{
@@ -2197,19 +2564,39 @@ function renderDashTabelas(dados){
     });
     const linhas = Object.values(grupos).map(g=>{ const pct=g.itens>0?(g.acertos/g.itens)*100:0; const prof=Math.round(250+(pct-50)*1.2); return { ...g, pct, prof }; });
     linhas.sort((a,b)=>(a.escola||'').localeCompare(b.escola||'','pt-BR'));
-    if(linhas.length===0){ tEsc.innerHTML='<tr><td colspan="7" class="text-center text-muted py-3">Sem dados.</td></tr>'; }
-    else tEsc.innerHTML = linhas.map(g=>`<tr>
-      <td data-sort="${escapeHtml(g.escola)}">${escapeHtml(g.escola)}</td>
-      <td class="text-center" data-sort="${escapeHtml(g.componente)}">${escapeHtml(g.componente)}</td>
-      <td class="text-center">${g.turmas.size}</td>
-      <td class="text-center">${g.alunos}</td>
-      <td class="text-center">${g.acertos}/${g.itens}</td>
-      <td class="text-center" data-sort="${g.pct.toFixed(1)}"><span class="pct-badge ${g.pct>=70?'pct-high':g.pct>=50?'pct-mid':'pct-low'}">${g.pct.toFixed(1)}%</span></td>
-      <td class="text-center" data-sort="${g.prof}"><span class="media-badge ${g.prof>=275?'alta':g.prof>=225?'media':'baixa'}">${g.prof}</span></td>
-    </tr>`).join('');
+    if(linhas.length===0){ tEsc.innerHTML='<tr><td colspan="7" class="text-center text-muted py-3">Sem dados.</td></tr>'; if(tEscFoot) tEscFoot.innerHTML=''; }
+    else {
+      tEsc.innerHTML = linhas.map(g=>`<tr>
+        <td data-sort="${escapeHtml(g.escola)}">${escapeHtml(g.escola)}</td>
+        <td class="text-center" data-sort="${escapeHtml(g.componente)}">${escapeHtml(g.componente)}</td>
+        <td class="text-center">${g.turmas.size}</td>
+        <td class="text-center">${g.alunos}</td>
+        <td class="text-center">${g.acertos}/${g.itens}</td>
+        <td class="text-center" data-sort="${g.pct.toFixed(1)}"><span class="pct-badge ${g.pct>=70?'pct-high':g.pct>=50?'pct-mid':'pct-low'}">${g.pct.toFixed(1)}%</span></td>
+        <td class="text-center" data-sort="${g.prof}"><span class="media-badge ${g.prof>=275?'alta':g.prof>=225?'media':'baixa'}">${g.prof}</span></td>
+      </tr>`).join('');
+      if(tEscFoot){
+        const totTurmas = linhas.reduce((s,g)=>s+g.turmas.size,0);
+        const totAlunos = linhas.reduce((s,g)=>s+g.alunos,0);
+        const totAc = linhas.reduce((s,g)=>s+g.acertos,0);
+        const totIt = linhas.reduce((s,g)=>s+g.itens,0);
+        const pctG = totIt>0?(totAc/totIt)*100:0;
+        const profG = Math.round(250+(pctG-50)*1.2);
+        tEscFoot.innerHTML = `<tr>
+          <td><strong>TOTAL</strong></td>
+          <td class="text-center">${linhas.length} comp.</td>
+          <td class="text-center">${totTurmas}</td>
+          <td class="text-center">${totAlunos}</td>
+          <td class="text-center">${totAc}/${totIt}</td>
+          <td class="text-center">${pctG.toFixed(1)}%</td>
+          <td class="text-center">${profG}</td>
+        </tr>`;
+      }
+    }
   }
   // Tabela Turma
   const tTur = document.querySelector('#dashTabelaTurma tbody');
+  const tTurFoot = document.querySelector('#dashTabelaTurma tfoot');
   if(tTur){
     const grupos = {};
     dados.forEach(r=>{
@@ -2221,148 +2608,35 @@ function renderDashTabelas(dados){
     });
     const linhas = Object.values(grupos).map(g=>{ const pct=g.itens>0?(g.acertos/g.itens)*100:0; const prof=Math.round(250+(pct-50)*1.2); return { ...g, pct, prof }; });
     linhas.sort((a,b)=>{ const c=(a.escola||'').localeCompare(b.escola||'','pt-BR'); return c!==0?c:(a.turma||'').localeCompare(b.turma||'','pt-BR'); });
-    if(linhas.length===0){ tTur.innerHTML='<tr><td colspan="8" class="text-center text-muted py-3">Sem dados.</td></tr>'; }
-    else tTur.innerHTML = linhas.map(g=>`<tr>
-      <td data-sort="${escapeHtml(g.escola)}">${escapeHtml(g.escola)}</td>
-      <td class="text-center" data-sort="${escapeHtml(g.turma)}">${escapeHtml(g.turma)}</td>
-      <td class="text-center">${escapeHtml(g.serie||'—')}</td>
-      <td class="text-center">${escapeHtml(g.disciplina||'—')}</td>
-      <td class="text-center">${g.qtd}</td>
-      <td class="text-center">${g.acertos}</td>
-      <td class="text-center" data-sort="${g.pct.toFixed(1)}"><span class="pct-badge ${g.pct>=70?'pct-high':g.pct>=50?'pct-mid':'pct-low'}">${g.pct.toFixed(1)}%</span></td>
-      <td class="text-center" data-sort="${g.prof}"><span class="media-badge ${g.prof>=275?'alta':g.prof>=225?'media':'baixa'}">${g.prof}</span></td>
-    </tr>`).join('');
+    if(linhas.length===0){ tTur.innerHTML='<tr><td colspan="8" class="text-center text-muted py-3">Sem dados.</td></tr>'; if(tTurFoot) tTurFoot.innerHTML=''; }
+    else {
+      tTur.innerHTML = linhas.map(g=>`<tr>
+        <td data-sort="${escapeHtml(g.escola)}">${escapeHtml(g.escola)}</td>
+        <td class="text-center" data-sort="${escapeHtml(g.turma)}">${escapeHtml(g.turma)}</td>
+        <td class="text-center">${escapeHtml(g.serie||'—')}</td>
+        <td class="text-center">${escapeHtml(g.disciplina||'—')}</td>
+        <td class="text-center">${g.qtd}</td>
+        <td class="text-center">${g.acertos}</td>
+        <td class="text-center" data-sort="${g.pct.toFixed(1)}"><span class="pct-badge ${g.pct>=70?'pct-high':g.pct>=50?'pct-mid':'pct-low'}">${g.pct.toFixed(1)}%</span></td>
+        <td class="text-center" data-sort="${g.prof}"><span class="media-badge ${g.prof>=275?'alta':g.prof>=225?'media':'baixa'}">${g.prof}</span></td>
+      </tr>`).join('');
+      if(tTurFoot){
+        const totQtd = linhas.reduce((s,g)=>s+g.qtd,0);
+        const totAc = linhas.reduce((s,g)=>s+g.acertos,0);
+        const totIt = linhas.reduce((s,g)=>s+g.itens,0);
+        const pctG = totIt>0?(totAc/totIt)*100:0;
+        const profG = Math.round(250+(pctG-50)*1.2);
+        tTurFoot.innerHTML = `<tr>
+          <td colspan="4"><strong>TOTAL</strong></td>
+          <td class="text-center">${totQtd}</td>
+          <td class="text-center">${totAc}</td>
+          <td class="text-center">${pctG.toFixed(1)}%</td>
+          <td class="text-center">${profG}</td>
+        </tr>`;
+      }
+    }
   }
 }
-
-/* ===== CHART MODAL ===== */
-function ampliarGrafico(canvasId, title){
-  const src = document.getElementById(canvasId); if(!src) return;
-  modalCanvasId = canvasId;
-  document.getElementById('chartModalTitle').textContent = title||'Gráfico';
-  document.getElementById('chartModal').classList.add('active');
-  setTimeout(()=>{
-    const srcChart = charts[canvasId]; if(!srcChart) return;
-    const modalCanvas = document.getElementById('chartModalCanvas');
-    if(modalChart) modalChart.destroy();
-    // Clone config
-    const cfg = JSON.parse(JSON.stringify(srcChart.config, (k,v)=> typeof v === 'function' ? undefined : v));
-    cfg.options = cfg.options||{};
-    cfg.options.responsive = true; cfg.options.maintainAspectRatio = false;
-    modalChart = new Chart(modalCanvas.getContext('2d'), cfg);
-  }, 100);
-}
-function fecharChartModal(){ document.getElementById('chartModal').classList.remove('active'); if(modalChart){ modalChart.destroy(); modalChart=null; } }
-function baixarGrafico(canvasId, format){
-  const c = document.getElementById(canvasId); if(!c) return;
-  const link = document.createElement('a'); link.download = canvasId+'.'+(format||'png'); link.href = c.toDataURL('image/png'); link.click();
-}
-function baixarGraficoModal(){
-  const c = document.getElementById('chartModalCanvas'); if(!c) return;
-  const link = document.createElement('a'); link.download = 'grafico.png'; link.href = c.toDataURL('image/png'); link.click();
-}
-
-/* ===== EXPORTS PDF ===== */
-function _pdfHeader(doc, titulo){
-  const hoje = new Date().toLocaleDateString('pt-BR');
-  doc.setFontSize(16); doc.setFont(undefined,'bold'); doc.text(titulo, 14, 18);
-  doc.setFontSize(10); doc.setFont(undefined,'normal'); doc.text('Gerado em '+hoje, 14, 25);
-  return 30;
-}
-
-function exportarPDFGraficos(){
-  const { jsPDF } = window.jspdf; const doc = new jsPDF('p','mm','a4');
-  let y = _pdfHeader(doc, 'Relatório de Gráficos');
-  ['chartEscolas','chartPizza','chartDescritores','chartStacked','chartRespostasPorQuestao'].forEach((id, i)=>{
-    const c = document.getElementById(id); if(!c) return;
-    const img = c.toDataURL('image/png');
-    if(y+80 > 280){ doc.addPage(); y=20; }
-    doc.setFontSize(11); doc.text(id, 14, y); y+=5;
-    try{ doc.addImage(img, 'PNG', 14, y, 180, 70); y+=78; }catch(e){}
-  });
-  doc.save('graficos_avaliacao.pdf');
-}
-
-function exportarPDFEscola(){
-  const { jsPDF } = window.jspdf; const doc = new jsPDF('l','mm','a4');
-  let y = _pdfHeader(doc, 'Relatório por Escola');
-  const rows = [];
-  document.querySelectorAll('#tabelaRelatorioEscola tbody tr').forEach(tr=>{
-    const arr = []; tr.querySelectorAll('td').forEach(td=>arr.push(td.textContent.trim())); rows.push(arr);
-  });
-  doc.autoTable({ startY:y, head:[['Escola','Componente','Turmas','Alunos','Acertos/Itens','% Acerto','Proficiência']], body:rows, styles:{ fontSize:8 }, headStyles:{ fillColor:[79,70,229] } });
-  doc.save('relatorio_escola.pdf');
-}
-
-function exportarPDFTurma(){
-  const { jsPDF } = window.jspdf; const doc = new jsPDF('l','mm','a4');
-  let y = _pdfHeader(doc, 'Relatório por Turma');
-  const rows = [];
-  document.querySelectorAll('#tabelaRelatorioTurma tbody tr').forEach(tr=>{ const arr=[]; tr.querySelectorAll('td').forEach(td=>arr.push(td.textContent.trim())); rows.push(arr); });
-  doc.autoTable({ startY:y, head:[['Escola','Turma','Série','Componente','Qtd','Acertos','%','Proficiência']], body:rows, styles:{ fontSize:8 }, headStyles:{ fillColor:[79,70,229] } });
-  doc.save('relatorio_turma.pdf');
-}
-
-function exportarPDFQuestoes(){
-  const { jsPDF } = window.jspdf; const doc = new jsPDF('l','mm','a4');
-  let y = _pdfHeader(doc, 'Relatório por Questões');
-  const rows = [];
-  document.querySelectorAll('#tabelaRelatorioQuestoes tbody tr').forEach(tr=>{ const arr=[]; tr.querySelectorAll('td').forEach(td=>arr.push(td.textContent.trim())); rows.push(arr); });
-  doc.autoTable({ startY:y, head:[['Q','Gab','Descritor','Descrição','Resp','Aus','A%','B%','C%','D%','%Acerto']], body:rows, styles:{ fontSize:7 }, headStyles:{ fillColor:[79,70,229] } });
-  doc.save('relatorio_questoes.pdf');
-}
-
-function exportarPDFTRI(){
-  const { jsPDF } = window.jspdf; const doc = new jsPDF('p','mm','a4');
-  let y = _pdfHeader(doc, 'Relatório TRI 3PL');
-  doc.setFontSize(10);
-  doc.text('Itens: '+TRI.params.length, 14, y); y+=5;
-  doc.text('Confiabilidade: '+TRI.reliability.toFixed(2)+' | Erro médio (SE): '+TRI.meanSE.toFixed(2), 14, y); y+=8;
-  const rows = TRI.params.map(p=>['Q'+p.q, p.gab.letra||'—', p.gab.descritor||'—', p.a.toFixed(2), p.b.toFixed(2), p.c.toFixed(2), (p.p*100).toFixed(1)+'%', p.N]);
-  doc.autoTable({ startY:y, head:[['Item','Gab','Descritor','a','b','c','p (%)','N']], body:rows, styles:{ fontSize:8 }, headStyles:{ fillColor:[79,70,229] } });
-  doc.addPage(); y=20;
-  doc.setFontSize(12); doc.text('Proficiências por Aluno (EAP)', 14, y); y+=6;
-  const rows2 = TRI.alunos.map(a=>['Est. '+(a.r.Estudante||''), a.r.Escola||'', a.r.Turma||'', a.acertos+'/'+TRI.maxQ, a.theta.toFixed(2), String(a.prof)]);
-  doc.autoTable({ startY:y, head:[['Aluno','Escola','Turma','Acertos','θ','Prof. SAEB']], body:rows2, styles:{ fontSize:7 }, headStyles:{ fillColor:[124,58,237] } });
-  doc.save('relatorio_tri.pdf');
-}
-
-function exportarPDFParametros(){
-  const { jsPDF } = window.jspdf; const doc = new jsPDF('p','mm','a4');
-  let y = _pdfHeader(doc, 'Parâmetros TRI 3PL');
-  const rows = TRI.params.map(p=>['Q'+p.q, p.gab.letra||'—', p.gab.descritor||'—', p.a.toFixed(2), p.b.toFixed(2), p.c.toFixed(2), (p.p*100).toFixed(1)+'%', p.N]);
-  doc.autoTable({ startY:y, head:[['Item','Gab','Descritor','a','b','c','p (%)','N']], body:rows, styles:{ fontSize:8 }, headStyles:{ fillColor:[79,70,229] } });
-  doc.save('relatorio_parametros.pdf');
-}
-
-/* ===== EXPORT XLSX ===== */
-function _exportarXLSXGenerico(dados, nomeArq){
-  const wb = XLSX.utils.book_new();
-  const headers = ['Escola','Turma','Serie','Disciplina','Estudante','Acertos','Total'];
-  const rows = dados.map(r=>{
-    const s = _calcularStatsRegistro(r);
-    return [r.Escola||'', r.Turma||'', r.Serie||'', r.Disciplina||'', r.Estudante||'', s.acertos, s.respondidas+s.ausentes];
-  });
-  const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
-  XLSX.utils.book_append_sheet(wb, ws, 'Respostas');
-  XLSX.writeFile(wb, nomeArq);
-}
-
-function exportarXLSX(){
-  const dados = getDadosFiltradosAdmin();
-  _exportarXLSXGenerico(dados, 'avaliacao_admin.xlsx');
-  toastOk('XLSX exportado.');
-}
-function exportarXLSXDashboard(){
-  const dados = getDadosFiltradosDashboard();
-  _exportarXLSXGenerico(dados, 'avaliacao_dashboard.xlsx');
-  toastOk('XLSX exportado.');
-}
-
-/* ===== SIDEBAR ===== */
-function expandirEFocar(id){ const sb=document.getElementById('sidebar'); sb.classList.remove('collapsed'); setTimeout(()=>{ const el=document.getElementById(id); if(el){ el.focus(); el.click(); } }, 300); }
-function atualizarIconesSidebar(){ ['selEscola','selTurma','selDisciplina','selSerie'].forEach(id=>{ const sel=document.getElementById(id); const btn=document.querySelector('.sidebar-icon-btn[data-focus="'+id+'"]'); if(sel && btn) btn.classList.toggle('has-value', !!sel.value); }); }
-function aoMudarFiltro(){ cancelarTodosAutoSaves(); montarCabecalhoTabela(); renderizarTabela([]); atualizarBadgeGabaritoFiltro(); atualizarIconesSidebar(); salvarFiltros(); carregarDadosFiltro(false); }
 
 /* ===== AUTO-SYNC ===== */
 function iniciarAutoSync(){
@@ -2379,7 +2653,11 @@ function iniciarAutoSync(){
           const sigAnt = dadosGlobais.map(r=>(r.ID||'')+'|'+(r.Timestamp||'')+'|'+(r.OriginalQ1||'')).join('§');
           const sigNov = resp.data.map(r=>(r.ID||'')+'|'+(r.Timestamp||'')+'|'+(r.OriginalQ1||'')).join('§');
           dadosGlobais = resp.data; adminCarregado = true;
-          if(sigAnt !== sigNov){ aplicarFiltrosAdmin(); atualizarGerenciamentoCompleto(); }
+          if(sigAnt !== sigNov){
+            aplicarFiltrosAdmin();
+            atualizarGerenciamentoCompleto();
+            if(document.querySelector('#subtab-contabilizacao.active')) atualizarContabilizacao();
+          }
         }
       }catch(e){}
       finally{ _mostrarSync(false); }
@@ -2392,6 +2670,11 @@ function iniciarAutoSync(){
     }
   }, 30000);
 }
+
+/* ===== SIDEBAR ===== */
+function expandirEFocar(id){ const sb=document.getElementById('sidebar'); sb.classList.remove('collapsed'); setTimeout(()=>{ const el=document.getElementById(id); if(el){ el.focus(); el.click(); } }, 300); }
+function atualizarIconesSidebar(){ ['selEscola','selTurma','selDisciplina','selSerie'].forEach(id=>{ const sel=document.getElementById(id); const btn=document.querySelector('.sidebar-icon-btn[data-focus="'+id+'"]'); if(sel && btn) btn.classList.toggle('has-value', !!sel.value); }); }
+function aoMudarFiltro(){ cancelarTodosAutoSaves(); montarCabecalhoTabela(); renderizarTabela([]); atualizarBadgeGabaritoFiltro(); atualizarIconesSidebar(); salvarFiltros(); carregarDadosFiltro(false); }
 
 /* ===== INIT ===== */
 document.addEventListener('DOMContentLoaded', async function(){
@@ -2427,11 +2710,11 @@ document.addEventListener('DOMContentLoaded', async function(){
 
   const tinhaFiltros = restaurarFiltros();
   await carregarGabaritoAutomatico();
+  await carregarAdmXLSX();
   await pingServidor();
 
   if(tinhaFiltros){ abrirSecao('insercao'); await carregarDadosFiltro(false); toastInfo('Sessão restaurada.'); }
 
-  // Inicia auto-sync
   setTimeout(()=>{ iniciarAutoSync(); }, 4000);
 });
 </script>
