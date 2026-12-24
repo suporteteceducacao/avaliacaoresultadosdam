@@ -471,7 +471,7 @@
       <form id="escolaLoginForm" onsubmit="fazerLoginEscola(event)">
         <div class="login-form-group">
           <i class="bi bi-person-fill form-icon"></i>
-          <input type="text" class="form-control" id="escolaUser" required autocomplete="username" placeholder="Usuário / Escola">
+          <input type="text" class="form-control" id="escolaUser" required autocomplete="username" placeholder="Usuário ou nome da escola">
         </div>
         <div class="login-form-group">
           <i class="bi bi-lock-fill form-icon"></i>
@@ -1132,7 +1132,7 @@
     </main>
   </div>
   <footer class="app-footer">
-    <div><strong>Setor de Processamento e Monitoramento de Resultados (SPRM/DAM) </strong> &copy; <span id="anoAtual"></span></div>
+    <div><strong>Setor de Processamento e Monitoramento de Resultados (SPRM/DAM)</strong> &copy; <span id="anoAtual"></span></div>
     <div>Sistema de Avaliação e Análise Pedagógica</div>
   </footer>
 </div>
@@ -1205,9 +1205,7 @@ let escolaLogada = null;
 let filtrosEscola = { escola:'', turma:'', serie:'', disciplina:'', estudante:'' };
 
 /* ===== FIX #1: Cache de respostas originais ===== */
-function _makeRecKey(r){
-  return [r.Escola||'', r.Turma||'', r.Serie||'', r.Disciplina||'', String(r.Estudante||'')].join('|');
-}
+function _makeRecKey(r){ return [r.Escola||'', r.Turma||'', r.Serie||'', r.Disciplina||'', String(r.Estudante||'')].join('|'); }
 function _cacheOriginals(recKey, respostas){
   try{
     const cache = JSON.parse(localStorage.getItem(STORAGE.ORIGINALS_CACHE) || '{}');
@@ -1642,8 +1640,6 @@ function renderizarTabela(registrosSalvos){
   for(let i=0;i<totalLinhasAtual;i++) frag.appendChild(criarLinha(i, porNumero[i]||null));
   tbody.appendChild(frag);
 }
-
-/* FIX #1: Priorizar OriginalQ → cache → gabarito → binário */
 function criarLinha(idx, reg){
   const totalQ = getTotalQuestoes(); const tr = document.createElement('tr'); tr.dataset.rowIdx = idx;
   if(reg && reg.ID){ tr.dataset.id=reg.ID; tr.classList.add('row-saved'); }
@@ -2782,8 +2778,6 @@ async function recarregarAdmXLSX(){
   if(n>0){ toastOk('adm.xlsx recarregado ('+n+' linhas).'); atualizarContabilizacao(); }
   else toastErr('adm.xlsx não encontrado.');
 }
-
-/* FIX #3: filtro situação (completas/incompletas/vazio) */
 function atualizarContabilizacao(){
   const submetidos = {};
   dadosGlobais.forEach(r=>{
@@ -2995,8 +2989,6 @@ function renderDashCharts(dados){
   const datasets = comps.map((comp, i)=>({ label:comp, data:escolas.map(e=>{ const c=e.comp[comp]; return c&&c.itens>0 ? +(c.acertos/c.itens*100).toFixed(1) : 0; }), backgroundColor:paleta[i%paleta.length], borderRadius:4 }));
   if(escolas.length>0) _criarChart('dashChartEscolaComp', { type:'bar', data:{ labels:escolas.map(e=>e.escola.length>22?e.escola.substring(0,22)+'…':e.escola), datasets }, options:{ indexAxis:'y', responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'top' }, datalabels:{ color:'#0f172a', font:{weight:'800', size:11}, formatter:v=>v>0?v+'%':'' } }, scales:{ x:{ beginAtZero:true, max:100, ticks:{ callback:v=>v+'%' } } } } });
 }
-
-/* FIX #5: extração + filtros */
 function renderDashTabelaEscola(dados){
   if(!dados) dados = getDadosFiltradosDashboard();
   const filtroEscola = (document.getElementById('dashTabelaEscolaEscola') || {}).value || '';
@@ -3091,42 +3083,96 @@ function renderDashTabelaTurma(dados){
     </tr>`;
   }
 }
-function renderDashTabelas(dados){
-  renderDashTabelaEscola(dados);
-  renderDashTabelaTurma(dados);
+
+/* ===== LOGIN.XLSX — LEITURA ROBUSTA ===== */
+function _linhasTemSenha(rows){
+  if(!rows || rows.length === 0) return false;
+  const firstRow = rows[0];
+  return Object.keys(firstRow).some(col => {
+    const c = normalizarChave(col);
+    return c.includes('SENHA') || c.includes('PASS') || c.includes('PWD');
+  });
 }
 
-/* ===== ÁREA DA ESCOLA ===== */
 async function carregarLoginXLSX(){
   try{
     const resp = await fetch('./login.xlsx?t='+Date.now(), { cache:'no-store' });
-    if(!resp.ok) throw new Error('login.xlsx não encontrado');
+    if(!resp.ok){
+      throw new Error('HTTP '+resp.status+' — arquivo login.xlsx não encontrado na pasta do HTML');
+    }
     const ab = await resp.arrayBuffer();
     const wb = XLSX.read(new Uint8Array(ab), { type:'array' });
     const novo = [];
-    wb.SheetNames.forEach(name=>{
+
+    wb.SheetNames.forEach(name => {
       const ws = wb.Sheets[name];
-      const rows = XLSX.utils.sheet_to_json(ws, { defval:'', raw: false });
-      rows.forEach(row=>{
-        let usuario='', senha='', escola='';
-        Object.keys(row).forEach(col=>{
+      let rows = XLSX.utils.sheet_to_json(ws, { defval:'', raw: false });
+
+      // Fallback: detectar cabeçalho em qualquer linha (planilhas com título)
+      if(rows.length === 0 || !_linhasTemSenha(rows)){
+        const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval:'', raw: false });
+        let headerIdx = -1;
+        for(let i = 0; i < Math.min(aoa.length, 15); i++){
+          const linha = (aoa[i] || []).map(x => normalizarChave(x));
+          if(linha.some(c => c.includes('SENHA') || c.includes('PASS') || c.includes('PWD'))){
+            headerIdx = i; break;
+          }
+        }
+        if(headerIdx >= 0){
+          const headers = (aoa[headerIdx] || []).map(x => String(x || '').trim());
+          rows = [];
+          for(let i = headerIdx + 1; i < aoa.length; i++){
+            const rowObj = {};
+            for(let j = 0; j < headers.length; j++){
+              if(headers[j]) rowObj[headers[j]] = (aoa[i] || [])[j];
+            }
+            rows.push(rowObj);
+          }
+        }
+      }
+
+      if(rows.length === 0) return;
+      console.log('[LOGIN.XLSX] Aba "'+name+'" — '+rows.length+' linha(s) · colunas:', Object.keys(rows[0]));
+
+      rows.forEach(row => {
+        let usuario = '', senha = '', escola = '';
+        Object.keys(row).forEach(col => {
           const c = normalizarChave(col);
-          if(c.includes('USUARIO')||c.includes('USER')||c.includes('LOGIN')||c==='USERNAME'||c.includes('EMAIL')) usuario = String(row[col]||'').trim();
-          else if(c.includes('SENHA')||c.includes('PASS')||c.includes('PASSWORD')||c.includes('CODIGO')) senha = String(row[col]||'').trim();
-          else if(c.includes('ESCOLA')||c.includes('SCHOOL')||c.includes('UNIDADE')||c.includes('NOME')) escola = String(row[col]||'').trim();
+          const val = String(row[col] == null ? '' : row[col]).trim();
+          if(!val) return;
+          if(c.includes('SENHA') || c.includes('PASS') || c.includes('PWD') || c.includes('CODIGO')){
+            if(!senha) senha = val;
+          } else if(c.includes('ESCOLA') || c.includes('SCHOOL') || c.includes('UNIDADE') || c.includes('ESCOLAR')){
+            if(!escola) escola = val;
+          } else if(c.includes('USUARIO') || c.includes('USER') || c.includes('LOGIN') || c.includes('EMAIL') || c.includes('NOME') || c === 'USERNAME'){
+            if(!usuario) usuario = val;
+          }
         });
         if(senha && (usuario || escola)){
-          novo.push({ usuario: (usuario || escola).toLowerCase(), senha: senha, escola: escola || usuario });
+          novo.push({
+            usuarioNorm: (usuario || escola).trim().toLowerCase(),
+            escolaNorm: (escola || usuario).trim().toLowerCase(),
+            senha: senha,
+            escola: escola || usuario,
+            usuario: usuario || escola
+          });
         }
       });
     });
+
     LOGIN_DATA = novo;
-    console.log('[LOGIN.XLSX] Credenciais carregadas:', LOGIN_DATA.length);
-    if(novo.length > 0) console.log('[LOGIN.XLSX] Exemplo (1ª):', { usuario: novo[0].usuario, escola: novo[0].escola, senha: '***' });
+    console.log('[LOGIN.XLSX] Total de credenciais válidas:', novo.length);
+    if(novo.length > 0){
+      console.log('[LOGIN.XLSX] Usuários:', novo.map(c => c.usuarioNorm).slice(0, 20).join(', '));
+      console.log('[LOGIN.XLSX] Escolas:', novo.map(c => c.escolaNorm).slice(0, 20).join(', '));
+    } else {
+      console.warn('[LOGIN.XLSX] Nenhuma credencial válida. Verifique se há colunas SENHA + (USUARIO ou ESCOLA).');
+    }
     return novo.length;
   }catch(e){
     console.error('[LOGIN.XLSX] Erro:', e.message);
-    LOGIN_DATA = []; return 0;
+    LOGIN_DATA = [];
+    return 0;
   }
 }
 
@@ -3135,14 +3181,17 @@ function abrirPortalEscola(){
   document.getElementById('escolaLogin').style.display = 'flex';
   document.getElementById('escolaPortal').style.display = 'none';
   document.getElementById('escolaLoginForm').reset();
-  setTimeout(()=>{ document.getElementById('escolaUser').focus(); }, 100);
-  if(LOGIN_DATA.length === 0){ carregarLoginXLSX(); }
+  setTimeout(() => { document.getElementById('escolaUser').focus(); }, 100);
+  carregarLoginXLSX();
 }
 
 async function fazerLoginEscola(e){
   e.preventDefault();
-  const user = document.getElementById('escolaUser').value.trim().toLowerCase();
-  const pass = document.getElementById('escolaPass').value.trim();
+  const userRaw = document.getElementById('escolaUser').value.trim();
+  const passRaw = document.getElementById('escolaPass').value;
+  const user = userRaw.toLowerCase();
+  const pass = passRaw.trim();
+
   // MASTER
   if(user === 'admin' && pass === '@admin'){
     escolaLogada = { escola: null, usuario: 'admin', isMaster: true };
@@ -3150,32 +3199,80 @@ async function fazerLoginEscola(e){
     await entrarPortalEscola();
     return;
   }
+
   if(LOGIN_DATA.length === 0){ await carregarLoginXLSX(); }
+
   if(LOGIN_DATA.length === 0){
-    Swal.fire({ icon:'error', title:'Credenciais indisponíveis', text:'login.xlsx não pôde ser carregado. Use o acesso Master (admin/@admin).' });
+    Swal.fire({
+      icon: 'error',
+      title: 'Credenciais indisponíveis',
+      html: '<p>O arquivo <code>login.xlsx</code> não pôde ser carregado.</p>' +
+            '<p class="small text-muted">• Verifique se está na mesma pasta do HTML<br>' +
+            '• Use o acesso Master: <code>admin</code> / <code>@admin</code></p>'
+    });
     return;
   }
-  const cred = LOGIN_DATA.find(c => c.usuario === user && c.senha === pass);
+
+  const cred = LOGIN_DATA.find(c =>
+    (c.usuarioNorm === user || c.escolaNorm === user) && c.senha === pass
+  );
+
   if(cred){
     escolaLogada = { escola: cred.escola, usuario: user, isMaster: false };
-    toastOk('Bem-vindo, '+cred.escola);
+    toastOk('Bem-vindo, ' + cred.escola);
     await entrarPortalEscola();
     _fixEscolaName();
   } else {
-    Swal.fire({ icon:'error', title:'Acesso negado', text:'Usuário ou senha incorretos.' });
+    Swal.fire({
+      icon: 'error',
+      title: 'Acesso negado',
+      html: '<p>Usuário ou senha incorretos.</p>' +
+            '<p class="small text-muted">Você pode usar o <b>usuário</b> OU o <b>nome da escola</b> como login.<br>' +
+            'Credenciais carregadas: <b>' + LOGIN_DATA.length + '</b></p>'
+    });
   }
 }
 
 function _fixEscolaName(){
   if(!escolaLogada || escolaLogada.isMaster) return;
   if(!dadosGlobais || dadosGlobais.length === 0) return;
-  const normLoginEscola = normalizarChave(escolaLogada.escola);
-  const found = dadosGlobais.find(r => normalizarChave(r.Escola||'') === normLoginEscola);
+  const normLogin = normalizarChave(escolaLogada.escola);
+  if(!normLogin) return;
+
+  // 1. Match exato normalizado
+  let found = dadosGlobais.find(r => normalizarChave(r.Escola || '') === normLogin);
+
+  // 2. Match parcial (contém)
+  if(!found){
+    found = dadosGlobais.find(r => {
+      const norm = normalizarChave(r.Escola || '');
+      return norm && (norm.includes(normLogin) || normLogin.includes(norm));
+    });
+  }
+
+  // 3. Match por tokens em comum (fuzzy)
+  if(!found){
+    const tokensLogin = normLogin.split(/\s+/).filter(t => t.length >= 3);
+    let bestMatch = null, bestScore = 0;
+    dadosGlobais.forEach(r => {
+      const norm = normalizarChave(r.Escola || '');
+      const tokens = norm.split(/\s+/).filter(t => t.length >= 3);
+      const common = tokensLogin.filter(t => tokens.includes(t)).length;
+      const score = common / Math.max(1, Math.max(tokensLogin.length, tokens.length));
+      if(score > bestScore && score >= 0.3){
+        bestScore = score;
+        bestMatch = r;
+      }
+    });
+    found = bestMatch;
+  }
+
   if(found && found.Escola !== escolaLogada.escola){
+    console.log('[LOGIN.XLSX] Nome da escola corrigido: "' + escolaLogada.escola + '" → "' + found.Escola + '"');
     escolaLogada.escola = found.Escola;
     document.getElementById('escolaTitulo').textContent = found.Escola;
     document.getElementById('escolaUserTag').textContent = found.Escola;
-    document.getElementById('escolaFooterInfo').textContent = 'Escola: '+found.Escola;
+    document.getElementById('escolaFooterInfo').textContent = 'Escola: ' + found.Escola;
     popularFiltrosEscola();
     aplicarFiltrosEscola();
   }
@@ -3223,7 +3320,7 @@ function popularFiltrosEscolaMaster(){
 
 function popularFiltrosEscola(){
   const baseEsc = escolaLogada.isMaster ? (document.getElementById('escEscola').value || '') : escolaLogada.escola;
-  const dadosBase = dadosGlobais.filter(r => !baseEsc || r.Escola === baseEsc);
+  const dadosBase = dadosGlobais.filter(r => !baseEsc || normalizarChave(r.Escola||'') === normalizarChave(baseEsc));
   const turmas = new Set(), series = new Set(), discs = new Set(), ests = new Set();
   dadosBase.forEach(r=>{
     if(r.Turma) turmas.add(r.Turma);
@@ -3290,7 +3387,10 @@ function getDadosFiltradosEscola(){
   return dadosGlobais.filter(r=>{
     if(!r) return false;
     const escEfetiva = f.escola || escolaPadrao;
-    if(escEfetiva && r.Escola !== escEfetiva) return false;
+    if(escEfetiva){
+      const normEfetiva = normalizarChave(escEfetiva);
+      if(normalizarChave(r.Escola || '') !== normEfetiva) return false;
+    }
     if(f.turma && r.Turma !== f.turma) return false;
     if(f.serie && r.Serie !== f.serie) return false;
     if(f.disciplina && r.Disciplina !== f.disciplina) return false;
@@ -3629,7 +3729,7 @@ function exportarPDFGraficosEscola(){
   doc.save(_nomePDFEscola('graficos_escola'));
 }
 
-/* ===== AUTO-SYNC (FIX #2: 15s + hash robusto) ===== */
+/* ===== AUTO-SYNC ===== */
 function _dadosHash(dados){
   try{
     const s = JSON.stringify(dados);
